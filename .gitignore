@@ -21,3 +21,7 @@ node_modules/
 
 # WeChat DevTools local config
 用户展示端/project.private.config.json
+
+# Spring Boot build artifacts
+springboot-backend/target/
+*.class
