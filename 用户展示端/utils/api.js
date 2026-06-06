@@ -1,0 +1,80 @@
+const { request } = require('./request')
+
+function get(url, data) {
+  return request({
+    url,
+    method: 'GET',
+    data
+  })
+}
+
+function post(url, data) {
+  return request({
+    url,
+    method: 'POST',
+    data
+  })
+}
+
+function listCategories() {
+  return get('/api/mini/category/list')
+}
+
+function listProducts(params) {
+  return get('/api/mini/product/list', params)
+}
+
+function getCart() {
+  return get('/api/mini/cart/list')
+}
+
+function addCart(data) {
+  return post('/api/mini/cart/add', data)
+}
+
+function updateCart(data) {
+  return post('/api/mini/cart/update', data)
+}
+
+function getDefaultAddress() {
+  return get('/api/mini/address/default')
+}
+
+function saveAddress(data) {
+  return post('/api/mini/address/save', data)
+}
+
+function createOrder(data) {
+  return post('/api/mini/order/create', data)
+}
+
+function listOrders(params) {
+  return get('/api/mini/order/list', params)
+}
+
+function updateOrderStatus(data) {
+  return post('/api/mini/order/status', data)
+}
+
+function unifiedOrder(data) {
+  return post('/api/mini/pay/unifiedOrder', data)
+}
+
+function mockPaySuccess(data) {
+  return post('/api/mini/pay/mock-success', data)
+}
+
+module.exports = {
+  listCategories,
+  listProducts,
+  getCart,
+  addCart,
+  updateCart,
+  getDefaultAddress,
+  saveAddress,
+  createOrder,
+  listOrders,
+  updateOrderStatus,
+  unifiedOrder,
+  mockPaySuccess
+}

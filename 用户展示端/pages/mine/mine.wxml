@@ -10,8 +10,11 @@
 
   <view class="address-card">
     <view class="address-title">默认收货地址</view>
-    <view class="address-name">{{address.receiverName}} {{address.receiverPhone}}</view>
-    <view class="address-detail">{{address.province}}{{address.city}}{{address.district}}{{address.detailAddress}}</view>
+    <block wx:if="{{address}}">
+      <view class="address-name">{{address.receiverName}} {{address.receiverPhone}}</view>
+      <view class="address-detail">{{address.province}}{{address.city}}{{address.district}}{{address.detailAddress}}</view>
+    </block>
+    <view wx:else class="address-detail">还没有默认地址，去补充一下吧。</view>
   </view>
 
   <view class="menu-card">

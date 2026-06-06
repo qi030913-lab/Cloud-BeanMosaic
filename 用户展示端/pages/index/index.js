@@ -1,49 +1,129 @@
-const { categories, goodsMap } = require('../../utils/mock')
-const store = require('../../utils/store')
+const api = require('../../utils/api')
 
 Page({
   data: {
-    categories,
-    activeCategoryId: categories[0].id,
-    goodsList: goodsMap[categories[0].id],
+    categories: [],
+    activeCategoryId: '',
+    goodsList: [],
     cartCount: 0,
-    cartAmount: '0.00'
+    cartAmount: '0.00',
+    loading: false
+  },
+
+  onLoad() {
+    this.initPage()
   },
 
   onShow() {
     this.syncCart()
   },
 
-  selectCategory(event) {
-    const { id } = event.currentTarget.dataset
+  async initPage() {
+    this.setData({ loading: true })
+
+    try {
+      const categories = await api.listCategories()
+      const activeCategoryId = categories.length ? categories[0].id : ''
+
+      this.setData({
+        categories,
+        activeCategoryId
+      })
+
+      if (activeCategoryId) {
+        await this.loadProducts(activeCategoryId)
+      }
+
+      await this.syncCart()
+    } catch (error) {
+      wx.showToast({
+        title: error.message || '首页加载失败',
+        icon: 'none'
+      })
+    } finally {
+      this.setData({ loading: false })
+    }
+  },
+
+  async loadProducts(categoryId) {
+    const goodsList = await api.listProducts({
+      categoryId
+    })
 
     this.setData({
-      activeCategoryId: id,
-      goodsList: goodsMap[id] || []
+      goodsList
     })
   },
 
-  addToCart(event) {
+  async selectCategory(event) {
     const { id } = event.currentTarget.dataset
-    const product = this.data.goodsList.find(item => item.id === id)
 
-    if (!product) {
+    if (!id || id === this.data.activeCategoryId) {
       return
     }
 
-    store.addCartProduct(product)
-    this.syncCart()
-    wx.showToast({
-      title: '已加入购物车',
-      icon: 'success'
+    this.setData({
+      activeCategoryId: id
     })
+
+    wx.showLoading({
+      title: '加载中'
+    })
+
+    try {
+      await this.loadProducts(id)
+    } catch (error) {
+      wx.showToast({
+        title: error.message || '商品加载失败',
+        icon: 'none'
+      })
+    } finally {
+      wx.hideLoading()
+    }
   },
 
-  syncCart() {
-    const summary = store.getCartSummary()
+  async addToCart(event) {
+    const { id } = event.currentTarget.dataset
+
+    if (!id) {
+      return
+    }
+
+    try {
+      const cart = await api.addCart({
+        productId: id,
+        quantity: 1
+      })
+
+      this.applyCartSummary(cart.summary)
+      wx.showToast({
+        title: '已加入购物车',
+        icon: 'success'
+      })
+    } catch (error) {
+      wx.showToast({
+        title: error.message || '加入购物车失败',
+        icon: 'none'
+      })
+    }
+  },
+
+  async syncCart() {
+    try {
+      const cart = await api.getCart()
+      this.applyCartSummary(cart.summary)
+    } catch (error) {
+      this.applyCartSummary({
+        count: 0,
+        amount: '0.00'
+      })
+    }
+  },
+
+  applyCartSummary(summary) {
     this.setData({
-      cartCount: summary.count,
-      cartAmount: summary.amount.toFixed(2)
+      cartCount: summary ? Number(summary.count || 0) : 0,
+      cartAmount: summary ? summary.amount || '0.00' : '0.00'
     })
   },
 

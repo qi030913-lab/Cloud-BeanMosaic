@@ -4,8 +4,8 @@
       <div class="login-badge">商城运营后台</div>
       <h1 class="login-title">商品、库存、订单和趋势图表，一屏掌控。</h1>
       <p class="login-copy">
-        这一版后台采用 Vue3 + Element Plus + ECharts。
-        首页重点强化了订单趋势、销售金额、来源分布和库存预警图表。
+        这一版后台使用 Vue3 + Element Plus + ECharts，
+        首页重点展示订单趋势、成交金额、来源分布和库存预警，联调后直接读取 Spring Boot 接口数据。
       </p>
       <div class="login-points">
         <div>订单趋势图</div>
@@ -17,39 +17,74 @@
 
     <div class="login-form panel-card">
       <div class="login-form__title">管理员登录</div>
-      <el-form label-position="top" :model="form">
-        <el-form-item label="账号">
-          <el-input v-model="form.username" placeholder="请输入管理员账号" />
+      <el-form ref="formRef" label-position="top" :model="form" :rules="rules">
+        <el-form-item label="账号" prop="username">
+          <el-input v-model="form.username" placeholder="请输入管理员账号" @keyup.enter="handleLogin" />
         </el-form-item>
-        <el-form-item label="密码">
-          <el-input v-model="form.password" type="password" show-password placeholder="请输入密码" />
+        <el-form-item label="密码" prop="password">
+          <el-input v-model="form.password" type="password" show-password placeholder="请输入密码" @keyup.enter="handleLogin" />
         </el-form-item>
-        <el-form-item label="验证码">
-          <el-input v-model="form.captcha" placeholder="可选，用于后续扩展" />
-        </el-form-item>
-        <el-button type="primary" size="large" class="login-button" @click="handleLogin">
+        <el-button :loading="submitting" type="primary" size="large" class="login-button" @click="handleLogin">
           登录系统
         </el-button>
       </el-form>
-      <p class="login-hint">当前为前端演示版，点击登录直接进入后台首页。</p>
+      <p class="login-hint">默认账号：admin，默认密码：123456。</p>
     </div>
   </div>
 </template>
 
 <script setup>
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
+import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
+import { login } from '../api/admin'
+import { hasLoginSession, persistLoginSession } from '../api/http'
 
 const router = useRouter()
+const formRef = ref()
+const submitting = ref(false)
 
 const form = reactive({
   username: 'admin',
-  password: '123456',
-  captcha: ''
+  password: '123456'
 })
 
-function handleLogin() {
-  router.push('/admin/dashboard')
+const rules = {
+  username: [{ required: true, message: '请输入账号', trigger: 'blur' }],
+  password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
+}
+
+if (hasLoginSession()) {
+  router.replace('/admin/dashboard')
+}
+
+async function handleLogin() {
+  if (submitting.value) {
+    return
+  }
+
+  try {
+    await formRef.value?.validate()
+  } catch {
+    return
+  }
+
+  submitting.value = true
+
+  try {
+    const result = await login({
+      username: form.username.trim(),
+      password: form.password
+    })
+
+    persistLoginSession(result)
+    ElMessage.success('登录成功')
+    router.push('/admin/dashboard')
+  } catch (error) {
+    ElMessage.error(error.message || '登录失败')
+  } finally {
+    submitting.value = false
+  }
 }
 </script>
 

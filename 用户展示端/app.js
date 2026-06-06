@@ -2,7 +2,7 @@ App({
   onLaunch() {
     wx.login({
       success: res => {
-        console.log('mock login code', res.code)
+        console.log('wx login code', res.code)
       }
     })
   },

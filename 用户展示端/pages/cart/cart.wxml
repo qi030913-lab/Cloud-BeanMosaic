@@ -4,8 +4,11 @@
       <text class="card-title">收货地址</text>
       <text class="card-link">管理</text>
     </view>
-    <view class="address-name">{{address.receiverName}} {{address.receiverPhone}}</view>
-    <view class="address-detail">{{address.province}}{{address.city}}{{address.district}}{{address.detailAddress}}</view>
+    <block wx:if="{{address}}">
+      <view class="address-name">{{address.receiverName}} {{address.receiverPhone}}</view>
+      <view class="address-detail">{{address.province}}{{address.city}}{{address.district}}{{address.detailAddress}}</view>
+    </block>
+    <view wx:else class="address-detail">请先填写默认收货地址</view>
   </view>
 
   <view class="cart-list">

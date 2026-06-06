@@ -1,5 +1,5 @@
 <template>
-  <div class="dashboard-page">
+  <div v-loading="loading" class="dashboard-page">
     <section class="summary-grid">
       <div v-for="card in summaryCards" :key="card.title" class="summary-card panel-card">
         <div class="summary-card__label">{{ card.title }}</div>
@@ -57,25 +57,9 @@
           <el-tag type="warning" effect="light">实时提醒</el-tag>
         </div>
         <div class="todo-list">
-          <div class="todo-item">
-            <span>待支付超时订单</span>
-            <strong>14</strong>
-          </div>
-          <div class="todo-item">
-            <span>待发货订单</span>
-            <strong>46</strong>
-          </div>
-          <div class="todo-item">
-            <span>库存低于 20 的商品</span>
-            <strong>9</strong>
-          </div>
-          <div class="todo-item">
-            <span>客服待跟进留言</span>
-            <strong>6</strong>
-          </div>
-          <div class="todo-item">
-            <span>今日新增用户</span>
-            <strong>39</strong>
+          <div v-for="item in todoList" :key="item.label" class="todo-item">
+            <span>{{ item.label }}</span>
+            <strong>{{ item.value }}</strong>
           </div>
         </div>
       </div>
@@ -84,19 +68,36 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { ElMessage } from 'element-plus'
 import EChartCard from '../components/EChartCard.vue'
 import {
-  categoryRanking,
-  fulfillmentSteps,
-  inventoryWarning,
-  orderTrendData,
-  paidOrderTrendData,
-  salesTrendData,
-  sourceDistribution,
-  summaryCards,
-  trendDays
-} from '../mock/dashboard'
+  fetchCategoryRanking,
+  fetchDashboardOrderTrend,
+  fetchDashboardSalesTrend,
+  fetchDashboardSummary,
+  fetchFulfillmentFunnel,
+  fetchInventoryWarning,
+  fetchSourceDistribution,
+  fetchTodoList
+} from '../api/admin'
+
+const loading = ref(false)
+const summaryCards = ref([])
+const orderTrend = ref({
+  days: [],
+  orderTrendData: [],
+  paidOrderTrendData: []
+})
+const salesTrend = ref({
+  days: [],
+  salesTrendData: []
+})
+const sourceDistribution = ref([])
+const categoryRanking = ref([])
+const inventoryWarning = ref([])
+const fulfillmentSteps = ref([])
+const todoList = ref([])
 
 const axisStyle = {
   axisLine: { show: false },
@@ -114,7 +115,7 @@ const orderTrendOption = computed(() => ({
   grid: { left: 30, right: 20, top: 50, bottom: 24, containLabel: true },
   xAxis: {
     type: 'category',
-    data: trendDays,
+    data: orderTrend.value.days,
     axisLine: axisStyle.axisLine,
     axisTick: axisStyle.axisTick,
     axisLabel: axisStyle.axisLabel
@@ -132,7 +133,7 @@ const orderTrendOption = computed(() => ({
         borderRadius: [8, 8, 0, 0],
         color: '#93c5fd'
       },
-      data: orderTrendData
+      data: orderTrend.value.orderTrendData
     },
     {
       name: '支付成功',
@@ -144,7 +145,7 @@ const orderTrendOption = computed(() => ({
       areaStyle: {
         color: 'rgba(37, 99, 235, 0.12)'
       },
-      data: paidOrderTrendData
+      data: orderTrend.value.paidOrderTrendData
     }
   ]
 }))
@@ -154,7 +155,7 @@ const salesTrendOption = computed(() => ({
   grid: { left: 30, right: 20, top: 24, bottom: 24, containLabel: true },
   xAxis: {
     type: 'category',
-    data: trendDays,
+    data: salesTrend.value.days,
     axisLine: axisStyle.axisLine,
     axisTick: axisStyle.axisTick,
     axisLabel: axisStyle.axisLabel
@@ -184,7 +185,7 @@ const salesTrendOption = computed(() => ({
           ]
         }
       },
-      data: salesTrendData
+      data: salesTrend.value.salesTrendData
     }
   ]
 }))
@@ -202,7 +203,7 @@ const sourceOption = computed(() => ({
       center: ['50%', '45%'],
       itemStyle: { borderRadius: 10, borderColor: '#fff', borderWidth: 4 },
       label: { formatter: '{b}\n{d}%' },
-      data: sourceDistribution
+      data: sourceDistribution.value
     }
   ]
 }))
@@ -216,7 +217,7 @@ const categoryOption = computed(() => ({
   },
   yAxis: {
     type: 'category',
-    data: categoryRanking.map(item => item.name),
+    data: categoryRanking.value.map(item => item.name),
     axisLine: axisStyle.axisLine,
     axisTick: axisStyle.axisTick,
     axisLabel: axisStyle.axisLabel
@@ -239,7 +240,7 @@ const categoryOption = computed(() => ({
           ]
         }
       },
-      data: categoryRanking.map(item => item.value)
+      data: categoryRanking.value.map(item => item.value)
     }
   ]
 }))
@@ -249,7 +250,7 @@ const inventoryOption = computed(() => ({
   grid: { left: 12, right: 12, top: 20, bottom: 40, containLabel: true },
   xAxis: {
     type: 'category',
-    data: inventoryWarning.map(item => item.name),
+    data: inventoryWarning.value.map(item => item.name),
     axisLine: axisStyle.axisLine,
     axisTick: axisStyle.axisTick,
     axisLabel: {
@@ -279,7 +280,7 @@ const inventoryOption = computed(() => ({
           ]
         }
       },
-      data: inventoryWarning.map(item => item.value)
+      data: inventoryWarning.value.map(item => item.value)
     }
   ]
 }))
@@ -304,10 +305,51 @@ const funnelOption = computed(() => ({
         borderColor: '#fff',
         borderWidth: 2
       },
-      data: fulfillmentSteps
+      data: fulfillmentSteps.value
     }
   ]
 }))
+
+async function loadDashboard() {
+  loading.value = true
+
+  try {
+    const [
+      summary,
+      orderTrendData,
+      salesTrendData,
+      sourceData,
+      categoryData,
+      inventoryData,
+      funnelData,
+      todoData
+    ] = await Promise.all([
+      fetchDashboardSummary(),
+      fetchDashboardOrderTrend(),
+      fetchDashboardSalesTrend(),
+      fetchSourceDistribution(),
+      fetchCategoryRanking(),
+      fetchInventoryWarning(),
+      fetchFulfillmentFunnel(),
+      fetchTodoList()
+    ])
+
+    summaryCards.value = summary
+    orderTrend.value = orderTrendData
+    salesTrend.value = salesTrendData
+    sourceDistribution.value = sourceData
+    categoryRanking.value = categoryData
+    inventoryWarning.value = inventoryData
+    fulfillmentSteps.value = funnelData
+    todoList.value = todoData
+  } catch (error) {
+    ElMessage.error(error.message || '看板数据加载失败')
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(loadDashboard)
 </script>
 
 <style scoped>

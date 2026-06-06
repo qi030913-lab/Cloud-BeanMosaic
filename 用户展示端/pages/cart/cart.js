@@ -1,40 +1,75 @@
-const store = require('../../utils/store')
+const api = require('../../utils/api')
 
 Page({
   data: {
     cartItems: [],
     summaryCount: 0,
     summaryAmount: '0.00',
-    address: null
+    address: null,
+    loading: false
   },
 
   onShow() {
     this.loadPageData()
   },
 
-  loadPageData() {
-    const cartItems = store.getCartItems()
-    const summary = store.getCartSummary()
-    const address = store.getDefaultAddress()
+  async loadPageData() {
+    this.setData({ loading: true })
 
-    this.setData({
-      cartItems,
-      summaryCount: summary.count,
-      summaryAmount: summary.amount.toFixed(2),
-      address
-    })
+    try {
+      const [cart, address] = await Promise.all([
+        api.getCart(),
+        api.getDefaultAddress().catch(() => null)
+      ])
+
+      this.setData({
+        cartItems: cart.items || [],
+        summaryCount: Number(cart.summary?.count || 0),
+        summaryAmount: cart.summary?.amount || '0.00',
+        address
+      })
+    } catch (error) {
+      wx.showToast({
+        title: error.message || '购物车加载失败',
+        icon: 'none'
+      })
+    } finally {
+      this.setData({ loading: false })
+    }
   },
 
-  increaseItem(event) {
+  async increaseItem(event) {
     const { id, quantity } = event.currentTarget.dataset
-    store.updateCartQuantity(id, Number(quantity) + 1)
-    this.loadPageData()
+    await this.changeItemQuantity(id, Number(quantity) + 1)
   },
 
-  decreaseItem(event) {
+  async decreaseItem(event) {
     const { id, quantity } = event.currentTarget.dataset
-    store.updateCartQuantity(id, Number(quantity) - 1)
-    this.loadPageData()
+    await this.changeItemQuantity(id, Number(quantity) - 1)
+  },
+
+  async changeItemQuantity(id, quantity) {
+    if (!id || Number.isNaN(quantity)) {
+      return
+    }
+
+    try {
+      const cart = await api.updateCart({
+        productId: id,
+        quantity
+      })
+
+      this.setData({
+        cartItems: cart.items || [],
+        summaryCount: Number(cart.summary?.count || 0),
+        summaryAmount: cart.summary?.amount || '0.00'
+      })
+    } catch (error) {
+      wx.showToast({
+        title: error.message || '更新购物车失败',
+        icon: 'none'
+      })
+    }
   },
 
   goAddress() {
@@ -43,10 +78,8 @@ Page({
     })
   },
 
-  submitOrder() {
-    const order = store.createOrderFromCart(this.data.address)
-
-    if (!order) {
+  async submitOrder() {
+    if (!this.data.cartItems.length) {
       wx.showToast({
         title: '购物车为空',
         icon: 'none'
@@ -54,15 +87,52 @@ Page({
       return
     }
 
-    wx.showToast({
-      title: '订单已创建',
-      icon: 'success'
+    if (!this.data.address) {
+      wx.showToast({
+        title: '请先填写收货地址',
+        icon: 'none'
+      })
+      return
+    }
+
+    wx.showLoading({
+      title: '提交中'
     })
 
-    setTimeout(() => {
-      wx.redirectTo({
-        url: '/pages/order/order'
+    try {
+      const order = await api.createOrder({
+        items: this.data.cartItems.map(item => ({
+          productId: item.id,
+          quantity: item.quantity
+        })),
+        address: {
+          receiverName: this.data.address.receiverName,
+          receiverPhone: this.data.address.receiverPhone,
+          province: this.data.address.province,
+          city: this.data.address.city,
+          district: this.data.address.district,
+          detailAddress: this.data.address.detailAddress
+        },
+        remark: ''
       })
-    }, 600)
+
+      wx.showToast({
+        title: '订单已创建',
+        icon: 'success'
+      })
+
+      setTimeout(() => {
+        wx.redirectTo({
+          url: `/pages/order/order?orderNo=${order.orderNo || order.id}`
+        })
+      }, 500)
+    } catch (error) {
+      wx.showToast({
+        title: error.message || '创建订单失败',
+        icon: 'none'
+      })
+    } finally {
+      wx.hideLoading()
+    }
   }
 })

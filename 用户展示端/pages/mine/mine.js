@@ -1,5 +1,5 @@
-const { mineMenus } = require('../../utils/mock')
-const store = require('../../utils/store')
+const { mineMenus } = require('../../utils/constants')
+const api = require('../../utils/api')
 
 Page({
   data: {
@@ -8,9 +8,20 @@ Page({
   },
 
   onShow() {
-    this.setData({
-      address: store.getDefaultAddress()
-    })
+    this.loadAddress()
+  },
+
+  async loadAddress() {
+    try {
+      const address = await api.getDefaultAddress()
+      this.setData({
+        address
+      })
+    } catch (error) {
+      this.setData({
+        address: null
+      })
+    }
   },
 
   handleMenuTap(event) {

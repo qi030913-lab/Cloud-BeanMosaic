@@ -2,7 +2,7 @@
   <el-container class="admin-shell">
     <el-aside width="250px" class="admin-aside">
       <div class="brand-block">
-        <div class="brand-logo">豆</div>
+        <div class="brand-logo">珠</div>
         <div>
           <div class="brand-name">拼豆商城后台</div>
           <div class="brand-subtitle">Vue3 + Element Plus</div>
@@ -44,10 +44,14 @@
       <el-header class="admin-header">
         <div>
           <h1 class="header-title">{{ route.meta.title || '后台管理' }}</h1>
-          <p class="header-subtitle">订单、商品、库存和趋势看板统一管理</p>
+          <p class="header-subtitle">订单、商品、库存和经营趋势统一管理</p>
         </div>
         <div class="header-actions">
-          <el-tag type="success" effect="light">在线运行</el-tag>
+          <div class="admin-user">
+            <span class="admin-user__label">当前账号</span>
+            <strong>{{ profile?.username || '管理员' }}</strong>
+          </div>
+          <el-tag type="success" effect="light">接口已联调</el-tag>
           <el-button round @click="goLogin">退出登录</el-button>
         </div>
       </el-header>
@@ -60,11 +64,13 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { clearLoginSession, getStoredProfile } from '../api/http'
 
 const route = useRoute()
 const router = useRouter()
+const profile = ref(getStoredProfile())
 
 const activePath = computed(() => route.path)
 
@@ -73,6 +79,7 @@ function handleSelect(index) {
 }
 
 function goLogin() {
+  clearLoginSession()
   router.push('/login')
 }
 </script>
@@ -161,6 +168,17 @@ function goLogin() {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.admin-user {
+  display: grid;
+  justify-items: end;
+  color: #475467;
+  font-size: 13px;
+}
+
+.admin-user__label {
+  color: #98a2b3;
 }
 
 .admin-main {
