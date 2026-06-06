@@ -1,7 +1,7 @@
 package com.codex.pearlshop.mini.service;
 
 import com.codex.pearlshop.mini.model.MiniModels;
-import com.codex.pearlshop.store.MockDataStore;
+import com.codex.pearlshop.persistence.service.DatabaseShopService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -9,57 +9,57 @@ import java.util.List;
 @Service
 public class MiniShopService {
 
-    private final MockDataStore mockDataStore;
+    private final DatabaseShopService databaseShopService;
 
-    public MiniShopService(MockDataStore mockDataStore) {
-        this.mockDataStore = mockDataStore;
+    public MiniShopService(DatabaseShopService databaseShopService) {
+        this.databaseShopService = databaseShopService;
     }
 
     public List<MiniModels.CategoryVO> listCategories() {
-        return mockDataStore.listCategories();
+        return databaseShopService.listCategories();
     }
 
     public List<MiniModels.ProductVO> listProducts(String categoryId, String keyword) {
-        return mockDataStore.listMiniProducts(categoryId, keyword);
+        return databaseShopService.listMiniProducts(categoryId, keyword);
     }
 
     public MiniModels.CartListVO getCart() {
-        return mockDataStore.getCart();
+        return databaseShopService.getCart();
     }
 
     public MiniModels.CartListVO addCart(MiniModels.CartAddRequest request) {
-        return mockDataStore.addCartItem(request.productId(), request.quantity());
+        return databaseShopService.addCartItem(request.productId(), request.quantity());
     }
 
     public MiniModels.CartListVO updateCart(MiniModels.CartUpdateRequest request) {
-        return mockDataStore.updateCartItem(request.productId(), request.quantity());
+        return databaseShopService.updateCartItem(request.productId(), request.quantity());
     }
 
     public MiniModels.AddressVO getDefaultAddress() {
-        return mockDataStore.getDefaultAddress();
+        return databaseShopService.getDefaultAddress();
     }
 
     public MiniModels.AddressVO saveAddress(MiniModels.AddressSaveRequest request) {
-        return mockDataStore.saveDefaultAddress(request);
+        return databaseShopService.saveDefaultAddress(request);
     }
 
     public MiniModels.OrderVO createOrder(MiniModels.CreateOrderRequest request) {
-        return mockDataStore.createOrder(request);
+        return databaseShopService.createOrder(request);
     }
 
     public List<MiniModels.OrderVO> listOrders(String status) {
-        return mockDataStore.listMiniOrders(status);
+        return databaseShopService.listMiniOrders(status);
     }
 
     public MiniModels.OrderVO updateOrderStatus(MiniModels.OrderStatusUpdateRequest request) {
-        return mockDataStore.updateMiniOrderStatus(request.orderId(), request.status());
+        return databaseShopService.updateMiniOrderStatus(request.orderId(), request.status());
     }
 
     public MiniModels.PayPrepareVO unifiedOrder(MiniModels.PayUnifiedOrderRequest request) {
-        return mockDataStore.preparePayment(request.orderId());
+        return databaseShopService.unifiedOrder(request.orderId());
     }
 
     public MiniModels.OrderVO paySuccess(MiniModels.PayUnifiedOrderRequest request) {
-        return mockDataStore.mockPaySuccess(request.orderId());
+        return databaseShopService.mockPaySuccess(request.orderId());
     }
 }

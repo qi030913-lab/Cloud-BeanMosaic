@@ -2,7 +2,7 @@ package com.codex.pearlshop.admin.service;
 
 import com.codex.pearlshop.admin.model.AdminModels;
 import com.codex.pearlshop.common.api.PageResponse;
-import com.codex.pearlshop.store.MockDataStore;
+import com.codex.pearlshop.persistence.service.DatabaseShopService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -10,77 +10,77 @@ import java.util.List;
 @Service
 public class AdminService {
 
-    private final MockDataStore mockDataStore;
+    private final DatabaseShopService databaseShopService;
 
-    public AdminService(MockDataStore mockDataStore) {
-        this.mockDataStore = mockDataStore;
+    public AdminService(DatabaseShopService databaseShopService) {
+        this.databaseShopService = databaseShopService;
     }
 
     public AdminModels.LoginVO login(AdminModels.LoginRequest request) {
-        return mockDataStore.login(request.username(), request.password());
+        return databaseShopService.adminLogin(request);
     }
 
     public List<AdminModels.SummaryCardVO> summary() {
-        return mockDataStore.listSummaryCards();
+        return databaseShopService.dashboardSummary();
     }
 
     public AdminModels.DashboardOrderTrendVO orderTrend() {
-        return mockDataStore.getDashboardOrderTrend();
+        return databaseShopService.dashboardOrderTrend();
     }
 
     public AdminModels.DashboardSalesTrendVO salesTrend() {
-        return mockDataStore.getDashboardSalesTrend();
+        return databaseShopService.dashboardSalesTrend();
     }
 
     public List<AdminModels.NamedValueVO> sourceDistribution() {
-        return mockDataStore.listSourceDistribution();
+        return databaseShopService.sourceDistribution();
     }
 
     public List<AdminModels.NamedValueVO> categoryRanking() {
-        return mockDataStore.listCategoryRanking();
+        return databaseShopService.categoryRanking();
     }
 
     public List<AdminModels.NamedValueVO> inventoryWarning() {
-        return mockDataStore.listInventoryWarning();
+        return databaseShopService.inventoryWarning();
     }
 
     public List<AdminModels.NamedValueVO> fulfillmentFunnel() {
-        return mockDataStore.listFulfillmentFunnel();
+        return databaseShopService.fulfillmentFunnel();
     }
 
     public List<AdminModels.TodoItemVO> todoList() {
-        return mockDataStore.listTodoItems();
+        return databaseShopService.todoList();
     }
 
     public PageResponse<AdminModels.ProductPageItemVO> pageProducts(int pageNum, int pageSize, String keyword, String category, String status) {
-        return mockDataStore.pageProducts(pageNum, pageSize, keyword, category, status);
+        return databaseShopService.pageProducts(pageNum, pageSize, keyword, category, status);
     }
 
     public AdminModels.ProductPageItemVO saveProduct(AdminModels.ProductSaveRequest request) {
-        return mockDataStore.saveProduct(request);
+        return databaseShopService.saveProduct(request);
     }
 
     public AdminModels.ProductPageItemVO updateProductStatus(AdminModels.ProductStatusUpdateRequest request) {
-        return mockDataStore.updateProductStatus(request);
+        return databaseShopService.updateProductStatus(request);
     }
 
     public AdminModels.ProductPageItemVO updateProductStock(AdminModels.ProductStockUpdateRequest request) {
-        return mockDataStore.updateProductStock(request);
+        return databaseShopService.updateProductStock(request);
     }
 
     public PageResponse<AdminModels.OrderPageItemVO> pageOrders(int pageNum, int pageSize, String keyword, String payStatus, String orderStatus) {
-        return mockDataStore.pageOrders(pageNum, pageSize, keyword, payStatus, orderStatus);
+        return databaseShopService.pageOrders(pageNum, pageSize, keyword, payStatus, orderStatus);
     }
 
     public AdminModels.OrderStatusTrendVO orderStatusTrend() {
-        return mockDataStore.getOrderStatusTrend();
+        return databaseShopService.orderTrend();
     }
 
     public AdminModels.OrderPageItemVO deliverOrder(AdminModels.OrderDeliverRequest request) {
-        return mockDataStore.deliverOrder(request);
+        return databaseShopService.deliverOrder(request);
     }
 
     public PageResponse<AdminModels.UserPageItemVO> pageUsers(int pageNum, int pageSize, String keyword) {
-        return mockDataStore.pageUsers(pageNum, pageSize, keyword);
+        return databaseShopService.pageUsers(pageNum, pageSize, keyword);
     }
 }
