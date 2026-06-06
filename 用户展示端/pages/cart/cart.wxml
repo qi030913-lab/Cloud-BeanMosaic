@@ -1,0 +1,40 @@
+<view class="page-shell cart-page">
+  <view class="address-card" bindtap="goAddress">
+    <view class="card-head">
+      <text class="card-title">收货地址</text>
+      <text class="card-link">管理</text>
+    </view>
+    <view class="address-name">{{address.receiverName}} {{address.receiverPhone}}</view>
+    <view class="address-detail">{{address.province}}{{address.city}}{{address.district}}{{address.detailAddress}}</view>
+  </view>
+
+  <view class="cart-list">
+    <view wx:if="{{!cartItems.length}}" class="empty-card">
+      购物车还是空的，去首页加一些喜欢的颜色吧。
+    </view>
+
+    <view wx:for="{{cartItems}}" wx:key="id" class="cart-card">
+      <view class="cart-cover">{{item.tag}}</view>
+      <view class="cart-content">
+        <view class="cart-title">{{item.name}}</view>
+        <view class="cart-desc">{{item.desc}}</view>
+        <view class="cart-foot">
+          <view class="cart-price">¥{{item.price}}</view>
+          <view class="stepper">
+            <view class="step-btn" data-id="{{item.id}}" data-quantity="{{item.quantity}}" bindtap="decreaseItem">-</view>
+            <view class="step-num">{{item.quantity}}</view>
+            <view class="step-btn step-btn-primary" data-id="{{item.id}}" data-quantity="{{item.quantity}}" bindtap="increaseItem">+</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="submit-bar">
+    <view>
+      <view class="submit-count">共 {{summaryCount}} 件商品</view>
+      <view class="submit-amount">合计 ¥{{summaryAmount}}</view>
+    </view>
+    <view class="submit-btn" bindtap="submitOrder">提交订单</view>
+  </view>
+</view>

@@ -1,0 +1,166 @@
+.cart-page {
+  padding: 24rpx 24rpx 180rpx;
+}
+
+.address-card,
+.cart-card,
+.empty-card,
+.submit-bar {
+  background: #ffffff;
+  border-radius: 28rpx;
+  box-shadow: 0 18rpx 40rpx rgba(15, 23, 42, 0.06);
+}
+
+.address-card {
+  padding: 28rpx;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-title {
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.card-link {
+  font-size: 24rpx;
+  color: #16a34a;
+}
+
+.address-name {
+  margin-top: 16rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.address-detail {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #667085;
+  line-height: 1.7;
+}
+
+.cart-list {
+  margin-top: 20rpx;
+}
+
+.empty-card {
+  padding: 60rpx 30rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: #98a2b3;
+}
+
+.cart-card {
+  display: flex;
+  padding: 24rpx;
+  margin-bottom: 18rpx;
+}
+
+.cart-cover {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 22rpx;
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(59, 130, 246, 0.22));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+  color: #166534;
+}
+
+.cart-content {
+  flex: 1;
+  margin-left: 18rpx;
+}
+
+.cart-title {
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.cart-desc {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #667085;
+}
+
+.cart-foot {
+  margin-top: 18rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cart-price {
+  color: #ef4444;
+  font-size: 34rpx;
+  font-weight: 800;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+}
+
+.step-btn,
+.step-num {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 14rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+}
+
+.step-btn {
+  background: #eef2f6;
+  color: #344054;
+}
+
+.step-btn-primary {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.step-num {
+  margin: 0 10rpx;
+  background: #f8fafc;
+  color: #182230;
+}
+
+.submit-bar {
+  position: fixed;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: 24rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22rpx 24rpx;
+}
+
+.submit-count {
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.submit-amount {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #667085;
+}
+
+.submit-btn {
+  padding: 18rpx 28rpx;
+  border-radius: 999rpx;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 26rpx;
+  font-weight: 700;
+}

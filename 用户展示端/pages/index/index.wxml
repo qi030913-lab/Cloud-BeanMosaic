@@ -1,0 +1,74 @@
+<view class="page-shell home-page">
+  <view class="hero-card">
+    <view class="hero-top">
+      <view>
+        <view class="hero-title">手作拼豆商城</view>
+        <view class="hero-subtitle">按色系、工具、配件快速下单</view>
+      </view>
+      <view class="hero-tag">微信下单</view>
+    </view>
+    <view class="search-box">搜索补装、纯豆、豆针、色号贴</view>
+  </view>
+
+  <view class="promo-card">
+    <view class="promo-title">本周推荐</view>
+    <view class="promo-desc">新手先从 9 大色系补装开始，常用颜色覆盖更全。</view>
+  </view>
+
+  <view class="content-panel">
+    <scroll-view class="category-panel" scroll-y>
+      <view
+        wx:for="{{categories}}"
+        wx:key="id"
+        class="category-item {{item.id === activeCategoryId ? 'category-item-active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="selectCategory"
+      >
+        <view class="category-name">{{item.name}}</view>
+        <view class="category-desc">{{item.desc}}</view>
+      </view>
+    </scroll-view>
+
+    <scroll-view class="goods-panel" scroll-y>
+      <view class="goods-panel-head">
+        <view class="goods-panel-title">当前分类商品</view>
+        <view class="goods-panel-tip">点击右侧 + 直接加购</view>
+      </view>
+
+      <view wx:for="{{goodsList}}" wx:key="id" class="goods-card">
+        <view class="goods-cover">
+          <text class="goods-cover-text">{{item.tag}}</text>
+        </view>
+        <view class="goods-content">
+          <view class="goods-title">{{item.name}}</view>
+          <view class="goods-desc">{{item.desc}}</view>
+          <view class="goods-stock">库存 {{item.stock}} | 已售 {{item.sales}}</view>
+          <view class="goods-bottom">
+            <view class="goods-price">¥{{item.price}}</view>
+            <view class="add-btn" data-id="{{item.id}}" bindtap="addToCart">+</view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="cart-bar" bindtap="goCart">
+    <view>
+      <view class="cart-count">购物车 {{cartCount}} 件</view>
+      <view class="cart-amount">合计 ¥{{cartAmount}}</view>
+    </view>
+    <view class="cart-action">去结算</view>
+  </view>
+
+  <view class="bottom-nav">
+    <view class="nav-item nav-item-active">
+      <view class="nav-label">首页</view>
+    </view>
+    <view class="nav-item" bindtap="goOrder">
+      <view class="nav-label">订单</view>
+    </view>
+    <view class="nav-item" bindtap="goMine">
+      <view class="nav-label">我的</view>
+    </view>
+  </view>
+</view>

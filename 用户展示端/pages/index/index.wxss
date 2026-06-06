@@ -1,0 +1,251 @@
+.home-page {
+  padding: 24rpx 24rpx 190rpx;
+}
+
+.hero-card,
+.promo-card,
+.content-panel,
+.cart-bar,
+.bottom-nav {
+  background: #ffffff;
+  border-radius: 28rpx;
+  box-shadow: 0 18rpx 40rpx rgba(15, 23, 42, 0.06);
+}
+
+.hero-card {
+  padding: 28rpx;
+  background: linear-gradient(135deg, #effaf3, #eff6ff);
+}
+
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hero-title {
+  font-size: 38rpx;
+  font-weight: 700;
+}
+
+.hero-subtitle {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #667085;
+}
+
+.hero-tag {
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 22rpx;
+}
+
+.search-box {
+  margin-top: 24rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.88);
+  color: #98a2b3;
+  font-size: 24rpx;
+}
+
+.promo-card {
+  margin-top: 20rpx;
+  padding: 24rpx 28rpx;
+  background: linear-gradient(135deg, #fff7ed, #ffffff);
+}
+
+.promo-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #c2410c;
+}
+
+.promo-desc {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #7a4b2a;
+}
+
+.content-panel {
+  display: flex;
+  margin-top: 20rpx;
+  overflow: hidden;
+  min-height: 880rpx;
+}
+
+.category-panel {
+  width: 200rpx;
+  background: #f8fafc;
+}
+
+.category-item {
+  padding: 28rpx 18rpx;
+  border-left: 6rpx solid transparent;
+}
+
+.category-item-active {
+  background: #ffffff;
+  border-left-color: #16a34a;
+}
+
+.category-name {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #182230;
+}
+
+.category-desc {
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  color: #98a2b3;
+}
+
+.goods-panel {
+  flex: 1;
+  padding: 16rpx 18rpx 24rpx;
+}
+
+.goods-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18rpx;
+}
+
+.goods-panel-title {
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.goods-panel-tip {
+  font-size: 22rpx;
+  color: #98a2b3;
+}
+
+.goods-card {
+  display: flex;
+  padding: 18rpx 0;
+  border-bottom: 2rpx solid #f2f4f7;
+}
+
+.goods-card:last-child {
+  border-bottom: 0;
+}
+
+.goods-cover {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 22rpx;
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(59, 130, 246, 0.22));
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 16rpx;
+}
+
+.goods-cover-text {
+  padding: 8rpx 12rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 20rpx;
+  color: #166534;
+}
+
+.goods-content {
+  flex: 1;
+  margin-left: 18rpx;
+}
+
+.goods-title {
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.goods-desc,
+.goods-stock {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #667085;
+}
+
+.goods-bottom {
+  margin-top: 16rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.goods-price {
+  color: #ef4444;
+  font-size: 36rpx;
+  font-weight: 800;
+}
+
+.add-btn {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 16rpx;
+  background: #ff6b57;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38rpx;
+  box-shadow: 0 14rpx 26rpx rgba(255, 107, 87, 0.24);
+}
+
+.cart-bar {
+  position: fixed;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: 112rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 24rpx;
+}
+
+.cart-count {
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.cart-amount {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #667085;
+}
+
+.cart-action {
+  padding: 18rpx 26rpx;
+  border-radius: 999rpx;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.bottom-nav {
+  position: fixed;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: 24rpx;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 18rpx 0;
+}
+
+.nav-item {
+  text-align: center;
+  color: #98a2b3;
+  font-size: 22rpx;
+}
+
+.nav-item-active {
+  color: #16a34a;
+  font-weight: 700;
+}

@@ -1,0 +1,52 @@
+<view class="page-shell order-page">
+  <scroll-view class="tab-scroll" scroll-x>
+    <view class="tab-row">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="tab-item {{item.key === activeTab ? 'tab-item-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="selectTab"
+      >
+        {{item.label}}
+      </view>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{!orderList.length}}" class="empty-card">
+    当前筛选下还没有订单记录。
+  </view>
+
+  <view wx:for="{{orderList}}" wx:key="id" class="order-card">
+    <view class="order-head">
+      <view class="order-no">订单号：{{item.id}}</view>
+      <view class="order-tag {{item.tagClass}}">{{item.status}}</view>
+    </view>
+    <view class="order-summary">{{item.summary}}</view>
+    <view class="order-meta">下单时间：{{item.createdAt}}</view>
+    <view class="order-meta">收货人：{{item.receiver}}</view>
+    <view class="order-foot">
+      <view class="order-amount">合计 ¥{{item.amount}}</view>
+      <view class="order-actions">
+        <view class="action-btn" data-id="{{item.id}}" data-status="{{item.status}}" bindtap="handleSecondaryAction">
+          {{item.status === '待支付' ? '关闭订单' : '查看物流'}}
+        </view>
+        <view class="action-btn action-btn-primary" data-id="{{item.id}}" data-status="{{item.status}}" bindtap="handlePrimaryAction">
+          {{item.status === '待支付' ? '去支付' : item.status === '待收货' ? '确认收货' : '再次购买'}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-nav">
+    <view class="nav-item" bindtap="goHome">
+      <view class="nav-label">首页</view>
+    </view>
+    <view class="nav-item nav-item-active">
+      <view class="nav-label">订单</view>
+    </view>
+    <view class="nav-item" bindtap="goMine">
+      <view class="nav-label">我的</view>
+    </view>
+  </view>
+</view>

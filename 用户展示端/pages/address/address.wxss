@@ -1,0 +1,44 @@
+.address-page {
+  padding: 24rpx;
+}
+
+.form-card {
+  padding: 28rpx;
+  border-radius: 28rpx;
+  background: #ffffff;
+  box-shadow: 0 18rpx 40rpx rgba(15, 23, 42, 0.06);
+}
+
+.form-title {
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.form-item {
+  margin-top: 22rpx;
+}
+
+.form-label {
+  margin-bottom: 12rpx;
+  font-size: 24rpx;
+  color: #344054;
+}
+
+.form-input {
+  width: 100%;
+  padding: 22rpx 24rpx;
+  border-radius: 20rpx;
+  background: #f8fafc;
+  font-size: 26rpx;
+}
+
+.save-btn {
+  margin-top: 32rpx;
+  padding: 22rpx 0;
+  text-align: center;
+  border-radius: 999rpx;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 700;
+}

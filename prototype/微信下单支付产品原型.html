@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>微信下单支付产品原型</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --panel: #ffffff;
+      --line: #e7ebf3;
+      --text: #1f2937;
+      --sub: #667085;
+      --brand: #16a34a;
+      --brand-soft: #e8f7ee;
+      --danger: #ef4444;
+      --nav: #0f172a;
+      --admin: #2563eb;
+      --warning: #f97316;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+      --radius-lg: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(22, 163, 74, 0.08), transparent 28%),
+        radial-gradient(circle at top right, rgba(59, 130, 246, 0.08), transparent 22%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    .page {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+    }
+
+    .hero,
+    .grid-2,
+    .prototype-layout,
+    .admin-row,
+    .login-board {
+      display: grid;
+      gap: 22px;
+    }
+
+    .hero {
+      grid-template-columns: 1.25fr 0.95fr;
+      margin-bottom: 22px;
+    }
+
+    .grid-2 {
+      grid-template-columns: 1fr 1fr;
+      margin-bottom: 22px;
+    }
+
+    .prototype-layout {
+      grid-template-columns: 1.1fr 1fr;
+      align-items: start;
+    }
+
+    .hero-card,
+    .note-card,
+    .panel,
+    .phone,
+    .admin-window {
+      background: var(--panel);
+      border: 1px solid rgba(231, 235, 243, 0.9);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card,
+    .note-card,
+    .panel {
+      padding: 24px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: #17753b;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 16px 0 12px;
+      font-size: 34px;
+      line-height: 1.2;
+    }
+
+    .hero-grid,
+    .admin-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .hero-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 22px;
+    }
+
+    .stat {
+      padding: 16px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 22px;
+    }
+
+    .section-subtitle,
+    .panel p,
+    .spec li,
+    .chip,
+    .mini-caption,
+    .tab,
+    .field,
+    .order-tag,
+    .btn,
+    .cat-item,
+    .goods-meta,
+    .address-item,
+    .order-line,
+    .caption {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--sub);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+    }
+
+    .prototype-title {
+      margin: 28px 0 16px;
+      font-size: 26px;
+    }
+
+    .phone-group,
+    .admin-group {
+      display: grid;
+      gap: 22px;
+    }
+
+    .phone {
+      overflow: hidden;
+    }
+
+    .phone-shell {
+      padding: 16px 16px 0;
+      background: linear-gradient(180deg, #fafbff 0%, #f5f7fc 100%);
+    }
+
+    .phone-top {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .notch {
+      width: 120px;
+      height: 22px;
+      border-radius: 999px;
+      background: #111827;
+    }
+
+    .phone-screen {
+      background: #fff;
+      border-radius: 24px 24px 0 0;
+      min-height: 700px;
+      overflow: hidden;
+      border: 1px solid #eef2f8;
+    }
+
+    .mini-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 18px 10px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .mini-search {
+      margin: 0 18px 12px;
+      padding: 10px 14px;
+      background: #f3f6fb;
+      color: #98a2b3;
+      border-radius: 999px;
+      border: 1px solid #edf2f7;
+    }
+
+    .shop-layout {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      min-height: 520px;
+    }
+
+    .category-col {
+      background: #f7f8fb;
+      border-right: 1px solid #edf1f6;
+      padding: 8px 0;
+    }
+
+    .cat-item {
+      padding: 16px 14px;
+      border-left: 3px solid transparent;
+    }
+
+    .cat-item.active {
+      background: #fff;
+      color: #111827;
+      border-left-color: var(--brand);
+      font-weight: 700;
+    }
+
+    .goods-col {
+      padding: 8px 12px 16px;
+    }
+
+    .goods-card {
+      display: grid;
+      grid-template-columns: 94px 1fr 32px;
+      gap: 12px;
+      padding: 12px 6px;
+      border-bottom: 1px solid #f1f4f8;
+      align-items: center;
+    }
+
+    .goods-thumb {
+      width: 94px;
+      height: 94px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.25), rgba(96, 165, 250, 0.22)), #eff6ff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .goods-thumb::after {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.45);
+    }
+
+    .goods-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #111827;
+    }
+
+    .goods-price {
+      color: var(--danger);
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .plus-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #ff6b57;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .mini-tabs {
+      display: flex;
+      gap: 10px;
+      padding: 0 18px 12px;
+    }
+
+    .tab {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #f4f7fb;
+    }
+
+    .tab.active {
+      background: var(--brand-soft);
+      color: #166534;
+      font-weight: 700;
+    }
+
+    .order-card,
+    .address-item,
+    .profile-card,
+    .admin-card,
+    .chart-card {
+      background: #fff;
+      border: 1px solid #edf2f7;
+      border-radius: 18px;
+    }
+
+    .order-list,
+    .profile-section {
+      padding: 0 18px 18px;
+    }
+
+    .order-card {
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.04);
+    }
+
+    .order-head,
+    .order-foot,
+    .address-head,
+    .admin-card-head,
+    .table-head,
+    .table-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .order-line {
+      margin: 10px 0;
+    }
+
+    .order-tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fff7ed;
+      color: #c2410c;
+      font-weight: 700;
+    }
+
+    .order-tag.success {
+      background: #ecfdf3;
+      color: #166534;
+    }
+
+    .btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #111827;
+      cursor: default;
+    }
+
+    .btn.primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .btn.admin {
+      background: var(--admin);
+      border-color: var(--admin);
+      color: #fff;
+    }
+
+    .profile-card {
+      margin: 0 18px 14px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, #f0fdf4, #eff6ff);
+    }
+
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #22c55e, #60a5fa);
+    }
+
+    .address-item,
+    .profile-section {
+      margin: 0 18px 14px;
+      padding: 16px;
+    }
+
+    .list-link {
+      display: flex;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid #f1f4f8;
+      color: #111827;
+    }
+
+    .list-link:last-child {
+      border-bottom: 0;
+    }
+
+    .admin-window {
+      overflow: hidden;
+    }
+
+    .admin-topbar {
+      height: 58px;
+      background: linear-gradient(90deg, #0f172a, #1e293b);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      font-weight: 700;
+    }
+
+    .admin-main {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: 760px;
+    }
+
+    .admin-sidebar {
+      background: #111827;
+      color: #cbd5e1;
+      padding: 18px 14px;
+    }
+
+    .admin-sidebar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .admin-sidebar li {
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+
+    .admin-sidebar li.active {
+      background: rgba(59, 130, 246, 0.18);
+      color: #fff;
+    }
+
+    .admin-content {
+      background: #f8fafc;
+      padding: 20px;
+    }
+
+    .admin-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-bottom: 18px;
+    }
+
+    .admin-card,
+    .chart-card {
+      padding: 18px;
+    }
+
+    .admin-card strong {
+      display: block;
+      font-size: 26px;
+      margin-top: 8px;
+    }
+
+    .admin-row {
+      grid-template-columns: 1.2fr 1fr;
+      margin-bottom: 18px;
+    }
+
+    .chart {
+      display: flex;
+      align-items: end;
+      gap: 12px;
+      height: 180px;
+      margin-top: 16px;
+    }
+
+    .bar {
+      flex: 1;
+      border-radius: 12px 12px 0 0;
+      background: linear-gradient(180deg, #60a5fa, #2563eb);
+      position: relative;
+      min-height: 44px;
+    }
+
+    .bar.orange {
+      background: linear-gradient(180deg, #fb923c, #f97316);
+    }
+
+    .bar.green {
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+    }
+
+    .bar span {
+      position: absolute;
+      bottom: -28px;
+      width: 100%;
+      text-align: center;
+      color: var(--sub);
+      font-size: 12px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+
+    .input,
+    .select {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: #98a2b3;
+      min-width: 140px;
+    }
+
+    .table {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .table-head,
+    .table-row {
+      padding: 14px 16px;
+    }
+
+    .table-head {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #475467;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .table-row {
+      border-bottom: 1px solid #f2f4f7;
+    }
+
+    .table-row:last-child {
+      border-bottom: 0;
+    }
+
+    .table-col {
+      flex: 1;
+    }
+
+    .table-col.sm {
+      max-width: 90px;
+    }
+
+    .table-col.md {
+      max-width: 140px;
+    }
+
+    .status {
+      display: inline-flex;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #ecfdf3;
+      color: #166534;
+    }
+
+    .status.off {
+      background: #fef3f2;
+      color: #b42318;
+    }
+
+    .status.warn {
+      background: #fff7ed;
+      color: #c2410c;
+    }
+
+    .login-board {
+      grid-template-columns: 1fr 360px;
+      align-items: stretch;
+    }
+
+    .login-visual {
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(59,130,246,0.92), rgba(29,78,216,0.92)), #2563eb;
+      color: #fff;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-visual::after {
+      content: "";
+      position: absolute;
+      inset: auto -40px -50px auto;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+    }
+
+    .login-form {
+      border-radius: 22px;
+      background: #fff;
+      border: 1px solid var(--line);
+      padding: 24px;
+    }
+
+    .login-field {
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      color: #98a2b3;
+    }
+
+    .footer-note {
+      margin-top: 26px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      color: #475467;
+    }
+
+    @media (max-width: 1200px) {
+      .hero,
+      .grid-2,
+      .prototype-layout,
+      .admin-row,
+      .login-board {
+        grid-template-columns: 1fr;
+      }
+
+      .admin-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        padding: 18px 14px 32px;
+      }
+
+      .hero-grid,
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .admin-main {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <div class="hero-card">
+        <div class="eyebrow">微信小程序 + Spring Boot + Vue3</div>
+        <h1>微信下单支付项目规划与产品原型</h1>
+        <p>
+          这是一版面向首期开发的高保真结构原型，重点覆盖小程序用户链路和后台管理链路，
+          方便你下一步直接进入数据库设计、接口设计和三端开发。
+        </p>
+        <div class="hero-grid">
+          <div class="stat">
+            <strong>3 端</strong>
+            小程序、后端服务、后台管理
+          </div>
+          <div class="stat">
+            <strong>10+</strong>
+            核心页面与模块范围
+          </div>
+          <div class="stat">
+            <strong>MVP</strong>
+            先打通下单支付主链路
+          </div>
+        </div>
+      </div>
+      <div class="note-card">
+        <h2 class="section-title">本次原型范围</h2>
+        <p class="section-subtitle">按你描述的业务，先把最重要的页面和管理动作做出来。</p>
+        <div class="chips">
+          <div class="chip">首页分类 + 商品列表</div>
+          <div class="chip">订单列表</div>
+          <div class="chip">我的 + 地址管理</div>
+          <div class="chip">后台登录</div>
+          <div class="chip">商品上下架</div>
+          <div class="chip">库存调整</div>
+          <div class="chip">订单管理</div>
+          <div class="chip">经营图表看板</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <h2>推荐技术方案</h2>
+        <ul class="spec">
+          <li>用户端：微信小程序原生</li>
+          <li>后台前端：Vue3 + Vite + Element Plus + ECharts</li>
+          <li>后端：Spring Boot + Spring Security + JWT + MyBatis-Plus</li>
+          <li>数据库：MySQL，缓存：Redis</li>
+          <li>支付：微信支付 JSAPI</li>
+        </ul>
+        <div class="footer-note">
+          后台统一按 `Vue3 + Element Plus + ECharts` 推进，避免组件库版本不匹配。
+        </div>
+      </div>
+      <div class="panel">
+        <h2>MVP 核心链路</h2>
+        <ul class="spec">
+          <li>商品分类浏览</li>
+          <li>加入购物车与结算</li>
+          <li>收货地址维护</li>
+          <li>订单创建与微信支付</li>
+          <li>后台商品管理、库存管理、订单流转、图表看板</li>
+        </ul>
+        <div class="chips">
+          <div class="chip">后续可扩展优惠券</div>
+          <div class="chip">后续可扩展拼团</div>
+          <div class="chip">后续可扩展数据看板深化</div>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="prototype-title">小程序端原型</h2>
+    <section class="prototype-layout">
+      <div class="phone-group">
+        <div class="phone">
+          <div class="phone-shell">
+            <div class="phone-top"><div class="notch"></div></div>
+            <div class="phone-screen">
+              <div class="mini-nav">
+                <span>手作拼豆商城</span>
+                <span class="mini-caption">搜索</span>
+              </div>
+              <div class="mini-search">搜索颜色、套装、补装、工具</div>
+              <div class="shop-layout">
+                <div class="category-col">
+                  <div class="cat-item active">必选商品</div>
+                  <div class="cat-item">豆针</div>
+                  <div class="cat-item">已收纳拼豆</div>
+                  <div class="cat-item">未收纳拼豆</div>
+                  <div class="cat-item">纯豆+色号贴</div>
+                  <div class="cat-item">9大色系补装</div>
+                  <div class="cat-item">黑白透肤补装</div>
+                </div>
+                <div class="goods-col">
+                  <div class="goods-card">
+                    <div class="goods-thumb"></div>
+                    <div>
+                      <div class="goods-title">B色系补装（32包）</div>
+                      <div class="goods-meta">热销组合 | 适合基础配色 | 库存 128</div>
+                      <div class="goods-price">¥32.00</div>
+                    </div>
+                    <div class="plus-btn">+</div>
+                  </div>
+                  <div class="goods-card">
+                    <div class="goods-thumb"></div>
+                    <div>
+                      <div class="goods-title">C色系补装（29包）</div>
+                      <div class="goods-meta">常用冷色系 | 新手友好 | 库存 76</div>
+                      <div class="goods-price">¥29.00</div>
+                    </div>
+                    <div class="plus-btn">+</div>
+                  </div>
+                  <div class="goods-card">
+                    <div class="goods-thumb"></div>
+                    <div>
+                      <div class="goods-title">D色系补装（26包）</div>
+                      <div class="goods-meta">深色组合 | 活动推荐 | 库存 53</div>
+                      <div class="goods-price">¥26.00</div>
+                    </div>
+                    <div class="plus-btn">+</div>
+                  </div>
+                  <div class="goods-card">
+                    <div class="goods-thumb"></div>
+                    <div>
+                      <div class="goods-title">E色系补装（24包）</div>
+                      <div class="goods-meta">粉色系热门款 | 库存 31</div>
+                      <div class="goods-price">¥24.00</div>
+                    </div>
+                    <div class="plus-btn">+</div>
+                  </div>
+                </div>
+              </div>
+              <div class="mini-tabs">
+                <div class="tab active">首页</div>
+                <div class="tab">订单</div>
+                <div class="tab">我的</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="phone">
+          <div class="phone-shell">
+            <div class="phone-top"><div class="notch"></div></div>
+            <div class="phone-screen">
+              <div class="mini-nav">
+                <span>我的订单</span>
+                <span class="mini-caption">筛选</span>
+              </div>
+              <div class="mini-tabs">
+                <div class="tab active">全部</div>
+                <div class="tab">待支付</div>
+                <div class="tab">待发货</div>
+                <div class="tab">待收货</div>
+                <div class="tab">已完成</div>
+              </div>
+              <div class="order-list">
+                <div class="order-card">
+                  <div class="order-head">
+                    <strong>订单号：202606060001</strong>
+                    <span class="order-tag">待支付</span>
+                  </div>
+                  <div class="order-line">B色系补装 x1，豆针 x2</div>
+                  <div class="order-foot">
+                    <span>合计 ¥48.00</span>
+                    <div>
+                      <span class="btn">取消</span>
+                      <span class="btn primary">去支付</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="order-card">
+                  <div class="order-head">
+                    <strong>订单号：202606050087</strong>
+                    <span class="order-tag success">待收货</span>
+                  </div>
+                  <div class="order-line">C色系补装 x2</div>
+                  <div class="order-foot">
+                    <span>合计 ¥58.00</span>
+                    <div>
+                      <span class="btn">查看物流</span>
+                      <span class="btn primary">确认收货</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="mini-tabs">
+                <div class="tab">首页</div>
+                <div class="tab active">订单</div>
+                <div class="tab">我的</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="phone">
+          <div class="phone-shell">
+            <div class="phone-top"><div class="notch"></div></div>
+            <div class="phone-screen">
+              <div class="mini-nav">
+                <span>我的</span>
+                <span class="mini-caption">设置</span>
+              </div>
+              <div class="profile-card">
+                <div class="avatar"></div>
+                <div>
+                  <div class="goods-title">豆豆手作用户</div>
+                  <div class="field">微信授权登录用户</div>
+                </div>
+              </div>
+              <div class="address-item">
+                <div class="address-head">
+                  <strong>默认收货地址</strong>
+                  <span class="field">管理</span>
+                </div>
+                <div class="order-line">张三 13800001234</div>
+                <div class="field">上海市 浦东新区 张江高科技园区 XX 路 88 号 5 楼</div>
+              </div>
+              <div class="profile-section">
+                <div class="list-link"><span>我的订单</span><span>></span></div>
+                <div class="list-link"><span>收货地址</span><span>></span></div>
+                <div class="list-link"><span>售后/帮助中心</span><span>></span></div>
+                <div class="list-link"><span>联系客服</span><span>></span></div>
+              </div>
+              <div class="address-item">
+                <div class="address-head">
+                  <strong>地址管理页结构</strong>
+                  <span class="btn primary">新增地址</span>
+                </div>
+                <div class="order-line">1. 收件人 / 手机号</div>
+                <div class="field">2. 省市区联动  3. 详细地址  4. 默认地址开关</div>
+              </div>
+              <div class="mini-tabs">
+                <div class="tab">首页</div>
+                <div class="tab">订单</div>
+                <div class="tab active">我的</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-group">
+        <div class="admin-window">
+          <div class="admin-topbar">
+            <span>后台管理原型</span>
+            <span>admin / 退出</span>
+          </div>
+          <div class="admin-content">
+            <div class="login-board">
+              <div class="login-visual">
+                <div class="eyebrow" style="background: rgba(255,255,255,0.16); color: #fff;">登录入口</div>
+                <h2 style="margin: 16px 0 10px; font-size: 28px;">Vue3 + Element Plus + ECharts</h2>
+                <p>管理员登录后进入后台工作台，可继续进入商品管理、订单管理、库存管理和用户管理。</p>
+              </div>
+              <div class="login-form">
+                <h3 style="margin-top: 0;">管理员登录</h3>
+                <div class="login-field">请输入账号</div>
+                <div class="login-field">请输入密码</div>
+                <div class="login-field">验证码（可选）</div>
+                <div class="btn admin" style="display: block; text-align: center;">登录系统</div>
+                <p class="caption">支持 JWT 登录态，后续可增加角色权限与菜单权限。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-window">
+          <div class="admin-topbar">
+            <span>拼豆商城管理后台</span>
+            <span>今日订单 286</span>
+          </div>
+          <div class="admin-main">
+            <aside class="admin-sidebar">
+              <ul>
+                <li class="active">首页看板</li>
+                <li>商品管理</li>
+                <li>库存管理</li>
+                <li>订单管理</li>
+                <li>用户管理</li>
+              </ul>
+            </aside>
+            <main class="admin-content">
+              <div class="admin-grid">
+                <div class="admin-card">
+                  今日销售额
+                  <strong>¥ 18,628</strong>
+                </div>
+                <div class="admin-card">
+                  今日订单数
+                  <strong>286</strong>
+                </div>
+                <div class="admin-card">
+                  待发货订单
+                  <strong>46</strong>
+                </div>
+                <div class="admin-card">
+                  库存预警商品
+                  <strong>9</strong>
+                </div>
+              </div>
+              <div class="admin-row">
+                <div class="chart-card">
+                  <div class="admin-card-head">
+                    <strong>订单趋势图</strong>
+                    <span class="caption">近7日订单量与支付量</span>
+                  </div>
+                  <div class="chart">
+                    <div class="bar" style="height: 42%;"><span>5/31</span></div>
+                    <div class="bar" style="height: 58%;"><span>6/1</span></div>
+                    <div class="bar" style="height: 50%;"><span>6/2</span></div>
+                    <div class="bar" style="height: 72%;"><span>6/3</span></div>
+                    <div class="bar" style="height: 66%;"><span>6/4</span></div>
+                    <div class="bar" style="height: 88%;"><span>6/5</span></div>
+                    <div class="bar" style="height: 76%;"><span>6/6</span></div>
+                  </div>
+                </div>
+                <div class="chart-card">
+                  <div class="admin-card-head">
+                    <strong>成交金额趋势图</strong>
+                    <span class="caption">近7日销售额变化</span>
+                  </div>
+                  <div class="chart">
+                    <div class="bar green" style="height: 36%;"><span>5/31</span></div>
+                    <div class="bar green" style="height: 48%;"><span>6/1</span></div>
+                    <div class="bar green" style="height: 44%;"><span>6/2</span></div>
+                    <div class="bar green" style="height: 63%;"><span>6/3</span></div>
+                    <div class="bar green" style="height: 70%;"><span>6/4</span></div>
+                    <div class="bar green" style="height: 84%;"><span>6/5</span></div>
+                    <div class="bar green" style="height: 92%;"><span>6/6</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="admin-row">
+                <div class="chart-card">
+                  <div class="admin-card-head">
+                    <strong>分类销量排行</strong>
+                    <span class="caption">重点分类拉动情况</span>
+                  </div>
+                  <div class="chart">
+                    <div class="bar orange" style="height: 88%;"><span>补装</span></div>
+                    <div class="bar orange" style="height: 72%;"><span>必选</span></div>
+                    <div class="bar orange" style="height: 58%;"><span>纯豆</span></div>
+                    <div class="bar orange" style="height: 42%;"><span>豆针</span></div>
+                    <div class="bar orange" style="height: 30%;"><span>特殊</span></div>
+                  </div>
+                </div>
+                <div class="chart-card">
+                  <div class="admin-card-head">
+                    <strong>待处理事项</strong>
+                    <span class="caption">订单与库存提醒</span>
+                  </div>
+                  <ul class="spec" style="margin-top: 14px;">
+                    <li>待支付超时订单：14</li>
+                    <li>待发货订单：46</li>
+                    <li>库存低于 20 的商品：9</li>
+                    <li>今日新增用户：39</li>
+                  </ul>
+                </div>
+              </div>
+            </main>
+          </div>
+        </div>
+
+        <div class="admin-window">
+          <div class="admin-topbar">
+            <span>商品 / 库存 / 订单管理</span>
+            <span>支持搜索与筛选</span>
+          </div>
+          <div class="admin-main">
+            <aside class="admin-sidebar">
+              <ul>
+                <li>首页看板</li>
+                <li class="active">商品管理</li>
+                <li>库存管理</li>
+                <li>订单管理</li>
+              </ul>
+            </aside>
+            <main class="admin-content">
+              <div class="panel" style="padding: 18px;">
+                <div class="admin-card-head">
+                  <strong>商品管理页</strong>
+                  <div>
+                    <span class="btn">批量下架</span>
+                    <span class="btn admin">新增商品</span>
+                  </div>
+                </div>
+                <div class="filters">
+                  <div class="input">商品名称搜索</div>
+                  <div class="select">分类筛选</div>
+                  <div class="select">上架状态</div>
+                  <div class="btn admin">查询</div>
+                </div>
+                <div class="table">
+                  <div class="table-head">
+                    <div class="table-col md">商品图</div>
+                    <div class="table-col">商品名称</div>
+                    <div class="table-col sm">价格</div>
+                    <div class="table-col sm">库存</div>
+                    <div class="table-col sm">状态</div>
+                    <div class="table-col md">操作</div>
+                  </div>
+                  <div class="table-row">
+                    <div class="table-col md">缩略图</div>
+                    <div class="table-col">B色系补装（32包）</div>
+                    <div class="table-col sm">¥32.00</div>
+                    <div class="table-col sm">128</div>
+                    <div class="table-col sm"><span class="status">上架中</span></div>
+                    <div class="table-col md">编辑 / 下架 / 调库存</div>
+                  </div>
+                  <div class="table-row">
+                    <div class="table-col md">缩略图</div>
+                    <div class="table-col">透肤色补装</div>
+                    <div class="table-col sm">¥21.00</div>
+                    <div class="table-col sm">22</div>
+                    <div class="table-col sm"><span class="status warn">库存预警</span></div>
+                    <div class="table-col md">编辑 / 上架 / 补库存</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel" style="padding: 18px; margin-top: 18px;">
+                <div class="admin-card-head">
+                  <strong>订单管理页</strong>
+                  <div>
+                    <span class="btn">导出</span>
+                    <span class="btn admin">批量发货</span>
+                  </div>
+                </div>
+                <div class="filters">
+                  <div class="input">订单号/手机号</div>
+                  <div class="select">支付状态</div>
+                  <div class="select">订单状态</div>
+                  <div class="btn admin">筛选</div>
+                </div>
+                <div class="table">
+                  <div class="table-head">
+                    <div class="table-col">订单号</div>
+                    <div class="table-col">用户</div>
+                    <div class="table-col">商品</div>
+                    <div class="table-col sm">金额</div>
+                    <div class="table-col sm">状态</div>
+                    <div class="table-col md">操作</div>
+                  </div>
+                  <div class="table-row">
+                    <div class="table-col">202606060001</div>
+                    <div class="table-col">张三</div>
+                    <div class="table-col">B色系补装 x1</div>
+                    <div class="table-col sm">¥32.00</div>
+                    <div class="table-col sm"><span class="status warn">待支付</span></div>
+                    <div class="table-col md">详情 / 关闭订单</div>
+                  </div>
+                  <div class="table-row">
+                    <div class="table-col">202606060002</div>
+                    <div class="table-col">李四</div>
+                    <div class="table-col">C色系补装 x2</div>
+                    <div class="table-col sm">¥58.00</div>
+                    <div class="table-col sm"><span class="status">待发货</span></div>
+                    <div class="table-col md">详情 / 发货 / 打印面单</div>
+                  </div>
+                </div>
+              </div>
+            </main>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      这版原型的目的不是直接当最终 UI，而是先把页面结构、模块边界和业务动作钉住。你后面确认后，
+      就可以直接按 `用户展示端` 和 `后台管理端` 里的代码骨架继续往下接真实接口。
+    </div>
+  </div>
+</body>
+</html>
