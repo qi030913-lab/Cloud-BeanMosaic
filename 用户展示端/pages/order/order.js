@@ -9,11 +9,28 @@ const tabs = [
 ]
 
 function decorateOrders(list) {
-  return (list || []).map(order => ({
-    ...order,
-    summary: (order.items || []).map(item => `${item.name} x${item.quantity}`).join('，'),
-    tagClass: order.status === '待支付' ? 'order-tag-pending' : 'order-tag-success'
-  }))
+  return (list || []).map(order => {
+    const decorated = {}
+    const items = order.items || []
+
+    Object.keys(order).forEach(key => {
+      decorated[key] = order[key]
+    })
+
+    decorated.summary = items.map(item => `${item.name} x${item.quantity}`).join('，')
+    decorated.tagClass = order.status === '待支付' ? 'order-tag-pending' : 'order-tag-success'
+    decorated.secondaryActionText = order.status === '待支付' ? '关闭订单' : '查看物流'
+
+    if (order.status === '待支付') {
+      decorated.primaryActionText = '去支付'
+    } else if (order.status === '待收货') {
+      decorated.primaryActionText = '确认收货'
+    } else {
+      decorated.primaryActionText = '再次购买'
+    }
+
+    return decorated
+  })
 }
 
 Page({

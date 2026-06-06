@@ -24,8 +24,8 @@ Page({
 
       this.setData({
         cartItems: cart.items || [],
-        summaryCount: Number(cart.summary?.count || 0),
-        summaryAmount: cart.summary?.amount || '0.00',
+        summaryCount: Number((cart.summary && cart.summary.count) || 0),
+        summaryAmount: (cart.summary && cart.summary.amount) || '0.00',
         address
       })
     } catch (error) {
@@ -61,8 +61,8 @@ Page({
 
       this.setData({
         cartItems: cart.items || [],
-        summaryCount: Number(cart.summary?.count || 0),
-        summaryAmount: cart.summary?.amount || '0.00'
+        summaryCount: Number((cart.summary && cart.summary.count) || 0),
+        summaryAmount: (cart.summary && cart.summary.amount) || '0.00'
       })
     } catch (error) {
       wx.showToast({

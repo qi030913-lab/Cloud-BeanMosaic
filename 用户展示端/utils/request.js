@@ -13,7 +13,7 @@ function request({ url, method = 'GET', data }) {
         const payload = res.data
 
         if (res.statusCode !== 200) {
-          reject(new Error(payload?.message || `请求失败（${res.statusCode}）`))
+          reject(new Error((payload && payload.message) || `请求失败（${res.statusCode}）`))
           return
         }
 

@@ -29,10 +29,10 @@
       <view class="order-amount">合计 ¥{{item.amount}}</view>
       <view class="order-actions">
         <view class="action-btn" data-id="{{item.id}}" data-status="{{item.status}}" bindtap="handleSecondaryAction">
-          {{item.status === '待支付' ? '关闭订单' : '查看物流'}}
+          {{item.secondaryActionText}}
         </view>
         <view class="action-btn action-btn-primary" data-id="{{item.id}}" data-status="{{item.status}}" bindtap="handlePrimaryAction">
-          {{item.status === '待支付' ? '去支付' : item.status === '待收货' ? '确认收货' : '再次购买'}}
+          {{item.primaryActionText}}
         </view>
       </view>
     </view>

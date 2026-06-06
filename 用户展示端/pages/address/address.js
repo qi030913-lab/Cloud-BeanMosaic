@@ -46,10 +46,11 @@ Page({
   handleInput(event) {
     const { field } = event.currentTarget.dataset
     const value = event.detail.value
+    const updateData = {}
 
-    this.setData({
-      [`form.${field}`]: value
-    })
+    updateData['form.' + field] = value
+
+    this.setData(updateData)
   },
 
   async saveAddress() {
