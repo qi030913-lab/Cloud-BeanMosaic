@@ -1,6 +1,16 @@
 const api = require('../../utils/api')
 const { authReasons } = require('../../utils/constants')
 
+function showSubmitLoading() {
+  wx.showLoading({
+    title: '提交中'
+  })
+}
+
+function hideSubmitLoading() {
+  wx.hideLoading()
+}
+
 Page({
   data: {
     cartItems: [],
@@ -144,9 +154,7 @@ Page({
       return
     }
 
-    wx.showLoading({
-      title: '提交中'
-    })
+    showSubmitLoading()
 
     try {
       const order = await api.createOrder({
@@ -165,6 +173,8 @@ Page({
         remark: ''
       })
 
+      hideSubmitLoading()
+
       wx.showToast({
         title: '订单已创建',
         icon: 'success'
@@ -176,12 +186,11 @@ Page({
         })
       }, 500)
     } catch (error) {
+      hideSubmitLoading()
       wx.showToast({
         title: error.message || '创建订单失败',
         icon: 'none'
       })
-    } finally {
-      wx.hideLoading()
     }
   }
 })

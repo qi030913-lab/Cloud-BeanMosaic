@@ -34,6 +34,9 @@ function clearUserInfo() {
 function request({ url, method = 'GET', data, header = {} }) {
   return new Promise((resolve, reject) => {
     const token = getToken()
+    const normalizedData = data && typeof data === 'object' && !Array.isArray(data)
+      ? Object.fromEntries(Object.entries(data).filter(([, value]) => value !== undefined))
+      : data
     const finalHeader = {
       'content-type': 'application/json',
       ...header
@@ -46,7 +49,7 @@ function request({ url, method = 'GET', data, header = {} }) {
     wx.request({
       url: `${BASE_URL}${url}`,
       method,
-      data,
+      data: normalizedData,
       header: finalHeader,
       success(res) {
         const payload = res.data

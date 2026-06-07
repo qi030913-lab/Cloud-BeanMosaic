@@ -189,7 +189,7 @@ public class DatabaseShopService {
     }
 
     public List<MiniModels.OrderVO> listMiniOrders(String statusText) {
-        Integer status = StringUtils.hasText(statusText) ? orderStatusFromText(statusText) : null;
+        Integer status = parseOrderStatus(statusText);
         return orderMapper.findMiniList(currentUserId(), status).stream()
                 .map(this::toMiniOrder)
                 .toList();
@@ -466,7 +466,7 @@ public class DatabaseShopService {
 
     public PageResponse<AdminModels.OrderPageItemVO> pageOrders(int pageNum, int pageSize, String keyword, String payStatus, String orderStatus) {
         Integer payStatusCode = StringUtils.hasText(payStatus) ? payStatusFromText(payStatus) : null;
-        Integer orderStatusCode = StringUtils.hasText(orderStatus) ? orderStatusFromText(orderStatus) : null;
+        Integer orderStatusCode = parseOrderStatus(orderStatus);
 
         List<AdminModels.OrderPageItemVO> list = orderMapper.findAdminList(emptyToNull(keyword), payStatusCode, orderStatusCode).stream()
                 .map(this::toAdminOrder)
@@ -736,6 +736,13 @@ public class DatabaseShopService {
             case "已关闭" -> ORDER_STATUS_CLOSED;
             default -> throw new BusinessException("未知订单状态");
         };
+    }
+
+    private Integer parseOrderStatus(String text) {
+        if (!StringUtils.hasText(text) || "全部".equals(text)) {
+            return null;
+        }
+        return orderStatusFromText(text);
     }
 
     private Integer payStatusFromText(String text) {
