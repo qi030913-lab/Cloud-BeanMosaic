@@ -1,4 +1,5 @@
 const api = require('../../utils/api')
+const { authReasons } = require('../../utils/constants')
 
 Page({
   data: {
@@ -7,7 +8,8 @@ Page({
     goodsList: [],
     cartCount: 0,
     cartAmount: '0.00',
-    loading: false
+    loading: false,
+    isLoggedIn: false
   },
 
   onLoad() {
@@ -15,6 +17,9 @@ Page({
   },
 
   onShow() {
+    this.setData({
+      isLoggedIn: getApp().isLoggedIn()
+    })
     this.syncCart()
   },
 
@@ -89,6 +94,14 @@ Page({
       return
     }
 
+    const loggedIn = await getApp().requireLogin({
+      reason: authReasons.addCart
+    })
+
+    if (!loggedIn) {
+      return
+    }
+
     try {
       const cart = await api.addCart({
         productId: id,
@@ -109,6 +122,14 @@ Page({
   },
 
   async syncCart() {
+    if (!getApp().isLoggedIn()) {
+      this.applyCartSummary({
+        count: 0,
+        amount: '0.00'
+      })
+      return
+    }
+
     try {
       const cart = await api.getCart()
       this.applyCartSummary(cart.summary)

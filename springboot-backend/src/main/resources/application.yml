@@ -29,8 +29,8 @@ mini:
 
 wechat:
   mini:
-    app-id: ${WECHAT_MINI_APP_ID:}
-    app-secret: ${WECHAT_MINI_APP_SECRET:}
+    app-id: ${WECHAT_MINI_APP_ID:wxb7b35ef549ecc028}
+    app-secret: ${WECHAT_MINI_APP_SECRET:33fb7b4af0391c679b2d25871648d2e6}
   pay:
     enabled: ${WECHAT_PAY_ENABLED:false}
     merchant-id: ${WECHAT_PAY_MERCHANT_ID:}

@@ -69,6 +69,13 @@
   color: #7a4b2a;
 }
 
+.promo-note {
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: #9a5b2f;
+}
+
 .content-panel {
   display: flex;
   margin-top: 20rpx;

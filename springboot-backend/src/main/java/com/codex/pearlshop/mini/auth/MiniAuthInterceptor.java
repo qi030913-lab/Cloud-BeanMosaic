@@ -48,6 +48,8 @@ public class MiniAuthInterceptor implements HandlerInterceptor {
     private boolean isAnonymousPath(String path) {
         List<String> patterns = List.of(
                 "/api/mini/auth/login",
+                "/api/mini/category/list",
+                "/api/mini/product/list",
                 "/api/mini/pay/notify"
         );
         return patterns.stream().anyMatch(pattern -> pathMatcher.match(pattern, path));

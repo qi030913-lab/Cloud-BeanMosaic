@@ -1,11 +1,16 @@
 const api = require('./utils/api')
-const { getToken, setToken, clearToken } = require('./utils/request')
+const {
+  getToken,
+  setToken,
+  clearToken,
+  getUserInfo,
+  setUserInfo,
+  clearUserInfo
+} = require('./utils/request')
 
 App({
   onLaunch() {
-    this.ensureLogin().catch(error => {
-      console.error('mini login failed', error)
-    })
+    this.restoreSession()
   },
 
   async ensureLogin(force = false) {
@@ -14,12 +19,48 @@ App({
       return cachedToken
     }
 
-    clearToken()
+    this.clearSession()
     const code = await this.getLoginCode()
     const loginInfo = await api.login({ code })
     setToken(loginInfo.token)
+    setUserInfo(loginInfo)
     this.globalData.userInfo = loginInfo
     return loginInfo.token
+  },
+
+  restoreSession() {
+    this.globalData.userInfo = getUserInfo()
+  },
+
+  clearSession() {
+    clearToken()
+    clearUserInfo()
+    this.globalData.userInfo = null
+  },
+
+  isLoggedIn() {
+    return Boolean(getToken())
+  },
+
+  getUserInfo() {
+    return this.globalData.userInfo || getUserInfo()
+  },
+
+  async requireLogin(options = {}) {
+    if (this.isLoggedIn()) {
+      return true
+    }
+
+    const redirect = encodeURIComponent(options.redirect || '')
+    const reason = encodeURIComponent(options.reason || '')
+    let url = '/pages/login/login'
+
+    if (redirect || reason) {
+      url += `?redirect=${redirect}&reason=${reason}`
+    }
+
+    wx.navigateTo({ url })
+    return false
   },
 
   getLoginCode() {
@@ -40,7 +81,7 @@ App({
   },
 
   globalData: {
-    appName: '微信商城',
+    appName: '拼豆商城',
     brandColor: '#16a34a',
     userInfo: null
   }

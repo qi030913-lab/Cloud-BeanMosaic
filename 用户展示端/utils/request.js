@@ -1,5 +1,6 @@
 const BASE_URL = 'http://127.0.0.1:8080'
 const TOKEN_STORAGE_KEY = 'mini_token'
+const USER_INFO_STORAGE_KEY = 'mini_user_info'
 
 function getToken() {
   return wx.getStorageSync(TOKEN_STORAGE_KEY) || ''
@@ -13,6 +14,20 @@ function setToken(token) {
 
 function clearToken() {
   wx.removeStorageSync(TOKEN_STORAGE_KEY)
+}
+
+function getUserInfo() {
+  return wx.getStorageSync(USER_INFO_STORAGE_KEY) || null
+}
+
+function setUserInfo(userInfo) {
+  if (userInfo) {
+    wx.setStorageSync(USER_INFO_STORAGE_KEY, userInfo)
+  }
+}
+
+function clearUserInfo() {
+  wx.removeStorageSync(USER_INFO_STORAGE_KEY)
 }
 
 function request({ url, method = 'GET', data, header = {} }) {
@@ -48,6 +63,7 @@ function request({ url, method = 'GET', data, header = {} }) {
         if (payload.code !== 0) {
           if (payload.code === 401) {
             clearToken()
+            clearUserInfo()
           }
           reject(new Error(payload.message || '请求失败'))
           return
@@ -65,8 +81,12 @@ function request({ url, method = 'GET', data, header = {} }) {
 module.exports = {
   BASE_URL,
   TOKEN_STORAGE_KEY,
+  USER_INFO_STORAGE_KEY,
   getToken,
   setToken,
   clearToken,
+  getUserInfo,
+  setUserInfo,
+  clearUserInfo,
   request
 }

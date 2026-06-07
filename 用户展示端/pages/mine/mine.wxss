@@ -3,8 +3,10 @@
 }
 
 .profile-card,
+.guest-entry,
 .address-card,
 .menu-card,
+.logout-btn,
 .bottom-nav {
   background: #ffffff;
   border-radius: 28rpx;
@@ -55,10 +57,42 @@
   font-size: 22rpx;
 }
 
+.guest-entry,
 .address-card,
 .menu-card {
   margin-top: 20rpx;
   padding: 26rpx;
+}
+
+.guest-entry {
+  background: linear-gradient(135deg, #fff7ed, #ffffff 72%);
+}
+
+.guest-entry__title {
+  font-size: 30rpx;
+  line-height: 1.5;
+  font-weight: 700;
+  color: #9a3412;
+}
+
+.guest-entry__copy {
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  line-height: 1.8;
+  color: #7c4a20;
+}
+
+.guest-entry__button {
+  margin-top: 22rpx;
+  min-height: 84rpx;
+  border-radius: 999rpx;
+  background: #16a34a;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+  font-weight: 700;
 }
 
 .address-title {
@@ -93,6 +127,15 @@
 
 .menu-arrow {
   color: #98a2b3;
+}
+
+.logout-btn {
+  margin-top: 20rpx;
+  padding: 24rpx 0;
+  text-align: center;
+  color: #b42318;
+  font-size: 26rpx;
+  font-weight: 700;
 }
 
 .bottom-nav {

@@ -1,13 +1,28 @@
-const { mineMenus } = require('../../utils/constants')
+const { mineMenus, authReasons } = require('../../utils/constants')
 const api = require('../../utils/api')
 
 Page({
   data: {
     mineMenus,
-    address: null
+    address: null,
+    isLoggedIn: false,
+    userInfo: null
   },
 
   onShow() {
+    const app = getApp()
+    const isLoggedIn = app.isLoggedIn()
+
+    this.setData({
+      isLoggedIn,
+      userInfo: app.getUserInfo()
+    })
+
+    if (!isLoggedIn) {
+      this.setData({ address: null })
+      return
+    }
+
     this.loadAddress()
   },
 
@@ -24,16 +39,22 @@ Page({
     }
   },
 
-  handleMenuTap(event) {
+  async handleMenuTap(event) {
     const { key } = event.currentTarget.dataset
 
     if (key === 'orders') {
-      wx.redirectTo({ url: '/pages/order/order' })
+      const loggedIn = await getApp().requireLogin({ reason: authReasons.order })
+      if (loggedIn) {
+        wx.redirectTo({ url: '/pages/order/order' })
+      }
       return
     }
 
     if (key === 'address') {
-      wx.navigateTo({ url: '/pages/address/address' })
+      const loggedIn = await getApp().requireLogin({ reason: authReasons.address })
+      if (loggedIn) {
+        wx.navigateTo({ url: '/pages/address/address' })
+      }
       return
     }
 
@@ -43,15 +64,35 @@ Page({
     })
   },
 
+  async goLogin() {
+    await getApp().requireLogin({ reason: authReasons.profile })
+  },
+
+  logout() {
+    getApp().clearSession()
+    this.setData({
+      isLoggedIn: false,
+      userInfo: null,
+      address: null
+    })
+    wx.showToast({
+      title: '已退出登录',
+      icon: 'success'
+    })
+  },
+
   goHome() {
     wx.redirectTo({
       url: '/pages/index/index'
     })
   },
 
-  goOrder() {
-    wx.redirectTo({
-      url: '/pages/order/order'
-    })
+  async goOrder() {
+    const loggedIn = await getApp().requireLogin({ reason: authReasons.order })
+    if (loggedIn) {
+      wx.redirectTo({
+        url: '/pages/order/order'
+      })
+    }
   }
 })

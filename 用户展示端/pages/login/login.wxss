@@ -1,0 +1,105 @@
+.login-page {
+  padding: 32rpx 24rpx 48rpx;
+}
+
+.login-hero,
+.login-panel {
+  border-radius: 32rpx;
+  box-shadow: 0 22rpx 50rpx rgba(15, 23, 42, 0.08);
+}
+
+.login-hero {
+  padding: 36rpx 32rpx;
+  background:
+    radial-gradient(circle at top right, rgba(255, 255, 255, 0.42), transparent 30%),
+    linear-gradient(145deg, #182230, #1f6f54 58%, #f59e0b 160%);
+  color: #ffffff;
+}
+
+.login-badge {
+  display: inline-flex;
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 22rpx;
+}
+
+.login-title {
+  margin-top: 26rpx;
+  font-size: 48rpx;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.login-copy {
+  margin-top: 18rpx;
+  font-size: 25rpx;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.hero-points {
+  margin-top: 34rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.hero-point {
+  padding: 18rpx 20rpx;
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 24rpx;
+}
+
+.login-panel {
+  margin-top: 22rpx;
+  padding: 30rpx 28rpx 32rpx;
+  background: #ffffff;
+}
+
+.panel-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #182230;
+}
+
+.panel-subtitle {
+  margin-top: 14rpx;
+  font-size: 25rpx;
+  line-height: 1.7;
+  color: #667085;
+}
+
+.login-button,
+.ghost-button {
+  width: 100%;
+  min-height: 92rpx;
+  margin-top: 28rpx;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-button {
+  background: linear-gradient(135deg, #16a34a, #2563eb);
+  color: #ffffff;
+  box-shadow: 0 20rpx 40rpx rgba(37, 99, 235, 0.22);
+}
+
+.ghost-button {
+  margin-top: 18rpx;
+  border: 2rpx solid #d0d5dd;
+  background: #ffffff;
+  color: #344054;
+}
+
+.login-tip {
+  margin-top: 22rpx;
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: #98a2b3;
+}

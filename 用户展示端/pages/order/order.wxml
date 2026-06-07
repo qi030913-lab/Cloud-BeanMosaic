@@ -1,5 +1,12 @@
 <view class="page-shell order-page">
-  <scroll-view class="tab-scroll" scroll-x>
+  <view wx:if="{{!isLoggedIn}}" class="guest-card">
+    <view class="guest-card__badge">订单中心</view>
+    <view class="guest-card__title">登录后，你的支付进度、发货状态和收货记录都会在这里排好队。</view>
+    <view class="guest-card__copy">未登录时先浏览商品也没问题；当你准备下单时，再一键登录即可继续。</view>
+    <view class="guest-card__button" bindtap="goLogin">微信登录查看订单</view>
+  </view>
+
+  <scroll-view wx:else class="tab-scroll" scroll-x>
     <view class="tab-row">
       <view
         wx:for="{{tabs}}"
@@ -14,10 +21,10 @@
   </scroll-view>
 
   <view wx:if="{{!orderList.length}}" class="empty-card">
-    当前筛选下还没有订单记录。
+    {{isLoggedIn ? '当前筛选下还没有订单记录。' : '登录后可查看待支付、待发货、待收货等订单状态。'}}
   </view>
 
-  <view wx:for="{{orderList}}" wx:key="id" class="order-card">
+  <view wx:if="{{isLoggedIn}}" wx:for="{{orderList}}" wx:key="id" class="order-card">
     <view class="order-head">
       <view class="order-no">订单号：{{item.id}}</view>
       <view class="order-tag {{item.tagClass}}">{{item.status}}</view>

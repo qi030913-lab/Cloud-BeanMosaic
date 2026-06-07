@@ -1,4 +1,14 @@
 <view class="page-shell cart-page">
+  <view wx:if="{{!isLoggedIn}}" class="guest-card">
+    <view class="guest-badge">游客模式</view>
+    <view class="guest-title">登录后，购物车会替你记住每一份想买的颜色。</view>
+    <view class="guest-copy">你现在可以继续浏览商品；需要加购、下单或填写地址时，再一键登录就好。</view>
+    <view class="guest-actions">
+      <view class="guest-btn guest-btn-primary" bindtap="goLogin">微信登录</view>
+      <view class="guest-btn" bindtap="goAddress">先看地址功能</view>
+    </view>
+  </view>
+
   <view class="address-card" bindtap="goAddress">
     <view class="card-head">
       <text class="card-title">收货地址</text>
@@ -8,12 +18,12 @@
       <view class="address-name">{{address.receiverName}} {{address.receiverPhone}}</view>
       <view class="address-detail">{{address.province}}{{address.city}}{{address.district}}{{address.detailAddress}}</view>
     </block>
-    <view wx:else class="address-detail">请先填写默认收货地址</view>
+    <view wx:else class="address-detail">{{isLoggedIn ? '请先填写默认收货地址' : '登录后可保存并同步默认收货地址'}}</view>
   </view>
 
   <view class="cart-list">
     <view wx:if="{{!cartItems.length}}" class="empty-card">
-      购物车还是空的，去首页加一些喜欢的颜色吧。
+      {{isLoggedIn ? '购物车还是空的，去首页加一些喜欢的颜色吧。' : '当前还没有同步购物车，登录后即可开始加购。'}}
     </view>
 
     <view wx:for="{{cartItems}}" wx:key="id" class="cart-card">
@@ -35,9 +45,9 @@
 
   <view class="submit-bar">
     <view>
-      <view class="submit-count">共 {{summaryCount}} 件商品</view>
-      <view class="submit-amount">合计 ¥{{summaryAmount}}</view>
+      <view class="submit-count">{{isLoggedIn ? ('共 ' + summaryCount + ' 件商品') : '登录后开始结算'}}</view>
+      <view class="submit-amount">{{isLoggedIn ? ('合计 ¥' + summaryAmount) : '购物车、地址、订单状态都会同步'}}</view>
     </view>
-    <view class="submit-btn" bindtap="submitOrder">提交订单</view>
+    <view class="submit-btn" bindtap="submitOrder">{{isLoggedIn ? '提交订单' : '去登录'}}</view>
   </view>
 </view>

@@ -5,7 +5,7 @@
         <view class="hero-title">手作拼豆商城</view>
         <view class="hero-subtitle">按色系、工具、配件快速下单</view>
       </view>
-      <view class="hero-tag">微信下单</view>
+      <view class="hero-tag">{{isLoggedIn ? '已登录' : '游客可逛'}}</view>
     </view>
     <view class="search-box">搜索补装、纯豆、豆针、色号贴</view>
   </view>
@@ -13,6 +13,7 @@
   <view class="promo-card">
     <view class="promo-title">本周推荐</view>
     <view class="promo-desc">新手先从 9 大色系补装开始，常用颜色覆盖更全。</view>
+    <view class="promo-note">{{isLoggedIn ? '购物车和地址会自动同步到当前微信账号。' : '现在可以先浏览商品，加入购物车时再登录。'}}</view>
   </view>
 
   <view class="content-panel">
@@ -54,10 +55,10 @@
 
   <view class="cart-bar" bindtap="goCart">
     <view>
-      <view class="cart-count">购物车 {{cartCount}} 件</view>
-      <view class="cart-amount">合计 ¥{{cartAmount}}</view>
+      <view class="cart-count">{{isLoggedIn ? ('购物车 ' + cartCount + ' 件') : '游客浏览中'}}</view>
+      <view class="cart-amount">{{isLoggedIn ? ('合计 ¥' + cartAmount) : '登录后同步购物车和订单'}}</view>
     </view>
-    <view class="cart-action">去结算</view>
+    <view class="cart-action">{{isLoggedIn ? '去结算' : '登录下单'}}</view>
   </view>
 
   <view class="bottom-nav">

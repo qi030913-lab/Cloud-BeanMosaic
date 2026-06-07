@@ -2,6 +2,7 @@ const api = require('../../utils/api')
 
 Page({
   data: {
+    isLoggedIn: false,
     form: {
       receiverName: '',
       receiverPhone: '',
@@ -13,6 +14,22 @@ Page({
   },
 
   onShow() {
+    const isLoggedIn = getApp().isLoggedIn()
+    this.setData({ isLoggedIn })
+
+    if (!isLoggedIn) {
+      wx.showToast({
+        title: '请先登录',
+        icon: 'none'
+      })
+      setTimeout(() => {
+        wx.navigateBack({
+          delta: 1
+        })
+      }, 300)
+      return
+    }
+
     this.loadAddress()
   },
 

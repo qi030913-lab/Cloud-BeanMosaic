@@ -1,4 +1,5 @@
 const api = require('../../utils/api')
+const { authReasons } = require('../../utils/constants')
 
 const tabs = [
   { key: '全部', label: '全部' },
@@ -49,7 +50,8 @@ Page({
     activeTab: '全部',
     orderList: [],
     highlightOrderNo: '',
-    loading: false
+    loading: false,
+    isLoggedIn: false
   },
 
   onLoad(options) {
@@ -58,19 +60,31 @@ Page({
     })
   },
 
-  async onShow() {
-    try {
-      await getApp().ensureLogin()
-      await this.loadOrders()
-    } catch (error) {
-      wx.showToast({
-        title: error.message || '登录失败',
-        icon: 'none'
+  onShow() {
+    const isLoggedIn = getApp().isLoggedIn()
+    this.setData({ isLoggedIn })
+
+    if (!isLoggedIn) {
+      this.setData({
+        orderList: [],
+        loading: false
       })
+      return
     }
+
+    this.loadOrders()
+  },
+
+  async goLogin() {
+    await getApp().requireLogin({ reason: authReasons.order })
   },
 
   selectTab(event) {
+    if (!this.data.isLoggedIn) {
+      this.goLogin()
+      return
+    }
+
     this.setData({
       activeTab: event.currentTarget.dataset.key
     })
@@ -104,7 +118,6 @@ Page({
 
     try {
       if (status === '待支付') {
-        await getApp().ensureLogin()
         const payInfo = await api.unifiedOrder({ orderId: id })
         await requestPayment(payInfo)
         wx.showToast({ title: '支付结果确认中', icon: 'none' })

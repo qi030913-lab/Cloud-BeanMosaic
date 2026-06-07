@@ -1,4 +1,5 @@
 const api = require('../../utils/api')
+const { authReasons } = require('../../utils/constants')
 
 Page({
   data: {
@@ -6,11 +7,30 @@ Page({
     summaryCount: 0,
     summaryAmount: '0.00',
     address: null,
-    loading: false
+    loading: false,
+    isLoggedIn: false
   },
 
   onShow() {
+    const isLoggedIn = getApp().isLoggedIn()
+    this.setData({ isLoggedIn })
+
+    if (!isLoggedIn) {
+      this.resetGuestState()
+      return
+    }
+
     this.loadPageData()
+  },
+
+  resetGuestState() {
+    this.setData({
+      cartItems: [],
+      summaryCount: 0,
+      summaryAmount: '0.00',
+      address: null,
+      loading: false
+    })
   },
 
   async loadPageData() {
@@ -36,6 +56,16 @@ Page({
     } finally {
       this.setData({ loading: false })
     }
+  },
+
+  async ensureActionLogin(reason) {
+    const loggedIn = await getApp().requireLogin({ reason })
+    if (!loggedIn) {
+      return false
+    }
+
+    this.setData({ isLoggedIn: true })
+    return true
   },
 
   async increaseItem(event) {
@@ -72,13 +102,27 @@ Page({
     }
   },
 
-  goAddress() {
+  async goAddress() {
+    const loggedIn = await this.ensureActionLogin(authReasons.address)
+    if (!loggedIn) {
+      return
+    }
+
     wx.navigateTo({
       url: '/pages/address/address'
     })
   },
 
+  async goLogin() {
+    await getApp().requireLogin({ reason: authReasons.cart })
+  },
+
   async submitOrder() {
+    if (!this.data.isLoggedIn) {
+      await this.goLogin()
+      return
+    }
+
     if (!this.data.cartItems.length) {
       wx.showToast({
         title: '购物车为空',
