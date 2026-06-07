@@ -58,8 +58,8 @@ Page({
     }
   },
 
-  async ensureActionLogin(reason) {
-    const loggedIn = await getApp().requireLogin({ reason })
+  async ensureActionLogin(reason, redirect = '') {
+    const loggedIn = await getApp().requireLogin({ reason, redirect })
     if (!loggedIn) {
       return false
     }
@@ -83,10 +83,12 @@ Page({
       return
     }
 
+    const safeQuantity = Math.max(Number(quantity), 0)
+
     try {
       const cart = await api.updateCart({
         productId: id,
-        quantity
+        quantity: safeQuantity
       })
 
       this.setData({
@@ -103,7 +105,7 @@ Page({
   },
 
   async goAddress() {
-    const loggedIn = await this.ensureActionLogin(authReasons.address)
+    const loggedIn = await this.ensureActionLogin(authReasons.address, '/pages/address/address')
     if (!loggedIn) {
       return
     }
@@ -114,7 +116,10 @@ Page({
   },
 
   async goLogin() {
-    await getApp().requireLogin({ reason: authReasons.cart })
+    await getApp().requireLogin({
+      reason: authReasons.cart,
+      redirect: '/pages/cart/cart'
+    })
   },
 
   async submitOrder() {

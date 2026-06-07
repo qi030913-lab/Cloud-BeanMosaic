@@ -7,7 +7,7 @@
       </view>
       <view class="hero-tag">{{isLoggedIn ? '已登录' : '游客可逛'}}</view>
     </view>
-    <view class="search-box">搜索补装、纯豆、豆针、色号贴</view>
+    <view class="search-box">搜索补珠、纯豆、镊子、色号贴</view>
   </view>
 
   <view class="promo-card">
@@ -45,7 +45,7 @@
           <view class="goods-desc">{{item.desc}}</view>
           <view class="goods-stock">库存 {{item.stock}} | 已售 {{item.sales}}</view>
           <view class="goods-bottom">
-            <view class="goods-price">¥{{item.price}}</view>
+            <view class="goods-price">￥{{item.price}}</view>
             <view class="add-btn" data-id="{{item.id}}" bindtap="addToCart">+</view>
           </view>
         </view>
@@ -56,7 +56,7 @@
   <view class="cart-bar" bindtap="goCart">
     <view>
       <view class="cart-count">{{isLoggedIn ? ('购物车 ' + cartCount + ' 件') : '游客浏览中'}}</view>
-      <view class="cart-amount">{{isLoggedIn ? ('合计 ¥' + cartAmount) : '登录后同步购物车和订单'}}</view>
+      <view class="cart-amount">{{isLoggedIn ? ('合计 ￥' + cartAmount) : '登录后同步购物车和订单'}}</view>
     </view>
     <view class="cart-action">{{isLoggedIn ? '去结算' : '登录下单'}}</view>
   </view>

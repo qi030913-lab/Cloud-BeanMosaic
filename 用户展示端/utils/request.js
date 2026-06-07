@@ -1,4 +1,4 @@
-const { baseUrl: BASE_URL } = require('../config')
+const { baseUrl: BASE_URL } = require('../config/index')
 
 const TOKEN_STORAGE_KEY = 'mini_token'
 const USER_INFO_STORAGE_KEY = 'mini_user_info'
@@ -52,7 +52,7 @@ function request({ url, method = 'GET', data, header = {} }) {
         const payload = res.data
 
         if (res.statusCode !== 200) {
-          reject(new Error((payload && payload.message) || `请求失败（${res.statusCode}）`))
+          reject(new Error((payload && payload.message) || `请求失败：${res.statusCode}`))
           return
         }
 

@@ -95,7 +95,8 @@ Page({
     }
 
     const loggedIn = await getApp().requireLogin({
-      reason: authReasons.addCart
+      reason: authReasons.addCart,
+      redirect: '/pages/index/index'
     })
 
     if (!loggedIn) {

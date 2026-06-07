@@ -43,7 +43,10 @@ Page({
     const { key } = event.currentTarget.dataset
 
     if (key === 'orders') {
-      const loggedIn = await getApp().requireLogin({ reason: authReasons.order })
+      const loggedIn = await getApp().requireLogin({
+        reason: authReasons.order,
+        redirect: '/pages/order/order'
+      })
       if (loggedIn) {
         wx.redirectTo({ url: '/pages/order/order' })
       }
@@ -51,7 +54,10 @@ Page({
     }
 
     if (key === 'address') {
-      const loggedIn = await getApp().requireLogin({ reason: authReasons.address })
+      const loggedIn = await getApp().requireLogin({
+        reason: authReasons.address,
+        redirect: '/pages/address/address'
+      })
       if (loggedIn) {
         wx.navigateTo({ url: '/pages/address/address' })
       }
@@ -65,7 +71,10 @@ Page({
   },
 
   async goLogin() {
-    await getApp().requireLogin({ reason: authReasons.profile })
+    await getApp().requireLogin({
+      reason: authReasons.profile,
+      redirect: '/pages/mine/mine'
+    })
   },
 
   logout() {
@@ -88,7 +97,10 @@ Page({
   },
 
   async goOrder() {
-    const loggedIn = await getApp().requireLogin({ reason: authReasons.order })
+    const loggedIn = await getApp().requireLogin({
+      reason: authReasons.order,
+      redirect: '/pages/order/order'
+    })
     if (loggedIn) {
       wx.redirectTo({
         url: '/pages/order/order'

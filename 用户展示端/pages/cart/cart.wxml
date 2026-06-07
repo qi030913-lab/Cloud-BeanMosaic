@@ -1,7 +1,7 @@
 <view class="page-shell cart-page">
   <view wx:if="{{!isLoggedIn}}" class="guest-card">
     <view class="guest-badge">游客模式</view>
-    <view class="guest-title">登录后，购物车会替你记住每一份想买的颜色。</view>
+    <view class="guest-title">登录后，购物车会替你记住每一份想买的商品。</view>
     <view class="guest-copy">你现在可以继续浏览商品；需要加购、下单或填写地址时，再一键登录就好。</view>
     <view class="guest-actions">
       <view class="guest-btn guest-btn-primary" bindtap="goLogin">微信登录</view>
@@ -22,8 +22,8 @@
   </view>
 
   <view class="cart-list">
-    <view wx:if="{{!cartItems.length}}" class="empty-card">
-      {{isLoggedIn ? '购物车还是空的，去首页加一些喜欢的颜色吧。' : '当前还没有同步购物车，登录后即可开始加购。'}}
+    <view wx:if="{{cartItems.length === 0}}" class="empty-card">
+      {{isLoggedIn ? '购物车还是空的，去首页加一点喜欢的商品吧。' : '当前还没有同步购物车，登录后即可开始加购。'}}
     </view>
 
     <view wx:for="{{cartItems}}" wx:key="id" class="cart-card">
@@ -32,7 +32,7 @@
         <view class="cart-title">{{item.name}}</view>
         <view class="cart-desc">{{item.desc}}</view>
         <view class="cart-foot">
-          <view class="cart-price">¥{{item.price}}</view>
+          <view class="cart-price">￥{{item.price}}</view>
           <view class="stepper">
             <view class="step-btn" data-id="{{item.id}}" data-quantity="{{item.quantity}}" bindtap="decreaseItem">-</view>
             <view class="step-num">{{item.quantity}}</view>
@@ -46,7 +46,7 @@
   <view class="submit-bar">
     <view>
       <view class="submit-count">{{isLoggedIn ? ('共 ' + summaryCount + ' 件商品') : '登录后开始结算'}}</view>
-      <view class="submit-amount">{{isLoggedIn ? ('合计 ¥' + summaryAmount) : '购物车、地址、订单状态都会同步'}}</view>
+      <view class="submit-amount">{{isLoggedIn ? ('合计 ￥' + summaryAmount) : '购物车、地址、订单状态都会同步'}}</view>
     </view>
     <view class="submit-btn" bindtap="submitOrder">{{isLoggedIn ? '提交订单' : '去登录'}}</view>
   </view>

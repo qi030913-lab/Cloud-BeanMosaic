@@ -13,14 +13,17 @@ function decorateOrders(list) {
   return (list || []).map(order => {
     const decorated = { ...order }
     const items = order.items || []
+    const isPendingPay = order.status === '待支付'
+    const isPendingReceive = order.status === '待收货'
+    const isClosed = order.status === '已关闭'
 
     decorated.summary = items.map(item => `${item.name} x${item.quantity}`).join('，')
-    decorated.tagClass = order.status === '待支付' ? 'order-tag-pending' : 'order-tag-success'
-    decorated.secondaryActionText = order.status === '待支付' ? '关闭订单' : '查看物流'
+    decorated.tagClass = isPendingPay ? 'order-tag-pending' : isClosed ? 'order-tag-closed' : 'order-tag-success'
+    decorated.secondaryActionText = isPendingPay ? '关闭订单' : isClosed ? '查看详情' : '查看物流'
 
-    if (order.status === '待支付') {
+    if (isPendingPay) {
       decorated.primaryActionText = '去支付'
-    } else if (order.status === '待收货') {
+    } else if (isPendingReceive) {
       decorated.primaryActionText = '确认收货'
     } else {
       decorated.primaryActionText = '再次购买'
@@ -76,7 +79,10 @@ Page({
   },
 
   async goLogin() {
-    await getApp().requireLogin({ reason: authReasons.order })
+    await getApp().requireLogin({
+      reason: authReasons.order,
+      redirect: '/pages/order/order'
+    })
   },
 
   selectTab(event) {

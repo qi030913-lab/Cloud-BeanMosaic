@@ -1,5 +1,5 @@
-const devConfig = require('./dev')
-const prodConfig = require('./prod')
+const devConfig = require('./dev.js')
+const prodConfig = require('./prod.js')
 
 function getEnvVersion() {
   try {
@@ -12,8 +12,8 @@ function getEnvVersion() {
 
 const envVersion = getEnvVersion()
 const isProd = envVersion === 'release'
+const runtimeConfig = isProd ? prodConfig : devConfig
 
-module.exports = {
-  envVersion,
-  ...isProd ? prodConfig : devConfig
-}
+module.exports = Object.assign({
+  envVersion
+}, runtimeConfig)

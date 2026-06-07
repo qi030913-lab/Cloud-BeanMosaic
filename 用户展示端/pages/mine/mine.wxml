@@ -1,6 +1,6 @@
 <view class="page-shell mine-page">
   <view class="profile-card">
-    <view class="avatar">{{isLoggedIn ? '豆' : '游'}}</view>
+    <view class="avatar">{{isLoggedIn ? '豆' : '客'}}</view>
     <view class="profile-info">
       <view class="profile-name">{{isLoggedIn ? (userInfo.nickname || '拼豆手作用户') : '先随便逛逛也很好'}}</view>
       <view class="profile-desc">{{isLoggedIn ? '微信授权登录用户' : '未登录也可浏览商品，登录后同步地址和订单。'}}</view>
@@ -20,7 +20,7 @@
       <view class="address-name">{{address.receiverName}} {{address.receiverPhone}}</view>
       <view class="address-detail">{{address.province}}{{address.city}}{{address.district}}{{address.detailAddress}}</view>
     </block>
-    <view wx:else class="address-detail">{{isLoggedIn ? '还没有默认地址，去补充一下吧。' : '登录后可保存默认地址，结算时直接带出。'}}</view>
+    <view wx:else class="address-detail">{{isLoggedIn ? '还没有默认地址，去补充一个吧。' : '登录后可保存默认地址，结算时直接带出。'}}</view>
   </view>
 
   <view class="menu-card">

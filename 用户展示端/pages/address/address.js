@@ -1,4 +1,5 @@
 const api = require('../../utils/api')
+const { authReasons } = require('../../utils/constants')
 
 Page({
   data: {
@@ -18,15 +19,10 @@ Page({
     this.setData({ isLoggedIn })
 
     if (!isLoggedIn) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
+      getApp().requireLogin({
+        reason: authReasons.address,
+        redirect: '/pages/address/address'
       })
-      setTimeout(() => {
-        wx.navigateBack({
-          delta: 1
-        })
-      }, 300)
       return
     }
 
@@ -63,11 +59,10 @@ Page({
   handleInput(event) {
     const { field } = event.currentTarget.dataset
     const value = event.detail.value
-    const updateData = {}
 
-    updateData['form.' + field] = value
-
-    this.setData(updateData)
+    this.setData({
+      [`form.${field}`]: value
+    })
   },
 
   async saveAddress() {
@@ -94,9 +89,15 @@ Page({
       })
 
       wx.showToast({
-        title: '地址已保存',
+        title: '保存成功',
         icon: 'success'
       })
+
+      setTimeout(() => {
+        if (getCurrentPages().length > 1) {
+          wx.navigateBack({ delta: 1 })
+        }
+      }, 300)
     } catch (error) {
       wx.showToast({
         title: error.message || '保存地址失败',
