@@ -1,14 +1,37 @@
 const BASE_URL = 'http://127.0.0.1:8080'
+const TOKEN_STORAGE_KEY = 'mini_token'
 
-function request({ url, method = 'GET', data }) {
+function getToken() {
+  return wx.getStorageSync(TOKEN_STORAGE_KEY) || ''
+}
+
+function setToken(token) {
+  if (token) {
+    wx.setStorageSync(TOKEN_STORAGE_KEY, token)
+  }
+}
+
+function clearToken() {
+  wx.removeStorageSync(TOKEN_STORAGE_KEY)
+}
+
+function request({ url, method = 'GET', data, header = {} }) {
   return new Promise((resolve, reject) => {
+    const token = getToken()
+    const finalHeader = {
+      'content-type': 'application/json',
+      ...header
+    }
+
+    if (token) {
+      finalHeader.Authorization = `Bearer ${token}`
+    }
+
     wx.request({
       url: `${BASE_URL}${url}`,
       method,
       data,
-      header: {
-        'content-type': 'application/json'
-      },
+      header: finalHeader,
       success(res) {
         const payload = res.data
 
@@ -23,6 +46,9 @@ function request({ url, method = 'GET', data }) {
         }
 
         if (payload.code !== 0) {
+          if (payload.code === 401) {
+            clearToken()
+          }
           reject(new Error(payload.message || '请求失败'))
           return
         }
@@ -37,5 +63,10 @@ function request({ url, method = 'GET', data }) {
 }
 
 module.exports = {
+  BASE_URL,
+  TOKEN_STORAGE_KEY,
+  getToken,
+  setToken,
+  clearToken,
   request
 }

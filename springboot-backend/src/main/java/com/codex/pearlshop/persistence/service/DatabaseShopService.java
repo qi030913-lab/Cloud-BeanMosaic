@@ -3,7 +3,11 @@ package com.codex.pearlshop.persistence.service;
 import com.codex.pearlshop.admin.model.AdminModels;
 import com.codex.pearlshop.common.api.PageResponse;
 import com.codex.pearlshop.common.exception.BusinessException;
+import com.codex.pearlshop.mini.auth.MiniSessionUser;
+import com.codex.pearlshop.mini.auth.MiniUserContext;
 import com.codex.pearlshop.mini.model.MiniModels;
+import com.codex.pearlshop.mini.service.WechatMiniLoginService;
+import com.codex.pearlshop.mini.service.WechatPayGatewayService;
 import com.codex.pearlshop.persistence.entity.AddressEntity;
 import com.codex.pearlshop.persistence.entity.AdminEntity;
 import com.codex.pearlshop.persistence.entity.CartItemEntity;
@@ -11,6 +15,7 @@ import com.codex.pearlshop.persistence.entity.OrderEntity;
 import com.codex.pearlshop.persistence.entity.OrderItemEntity;
 import com.codex.pearlshop.persistence.entity.PayTransactionEntity;
 import com.codex.pearlshop.persistence.entity.ProductEntity;
+import com.codex.pearlshop.persistence.entity.UserEntity;
 import com.codex.pearlshop.persistence.mapper.AddressMapper;
 import com.codex.pearlshop.persistence.mapper.AdminMapper;
 import com.codex.pearlshop.persistence.mapper.CartMapper;
@@ -20,6 +25,7 @@ import com.codex.pearlshop.persistence.mapper.OrderMapper;
 import com.codex.pearlshop.persistence.mapper.PayTransactionMapper;
 import com.codex.pearlshop.persistence.mapper.ProductMapper;
 import com.codex.pearlshop.persistence.mapper.UserMapper;
+import com.wechat.pay.java.service.payments.model.Transaction;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -27,6 +33,7 @@ import org.springframework.util.StringUtils;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,8 +42,6 @@ import java.util.UUID;
 
 @Service
 public class DatabaseShopService {
-
-    private static final long DEFAULT_USER_ID = 1L;
 
     private static final int ORDER_STATUS_PENDING_PAY = 0;
     private static final int ORDER_STATUS_PENDING_SHIP = 1;
@@ -56,6 +61,8 @@ public class DatabaseShopService {
     private final OrderMapper orderMapper;
     private final OrderItemMapper orderItemMapper;
     private final PayTransactionMapper payTransactionMapper;
+    private final WechatMiniLoginService wechatMiniLoginService;
+    private final WechatPayGatewayService wechatPayGatewayService;
 
     public DatabaseShopService(AdminMapper adminMapper,
                                CategoryMapper categoryMapper,
@@ -65,7 +72,9 @@ public class DatabaseShopService {
                                CartMapper cartMapper,
                                OrderMapper orderMapper,
                                OrderItemMapper orderItemMapper,
-                               PayTransactionMapper payTransactionMapper) {
+                               PayTransactionMapper payTransactionMapper,
+                               WechatMiniLoginService wechatMiniLoginService,
+                               WechatPayGatewayService wechatPayGatewayService) {
         this.adminMapper = adminMapper;
         this.categoryMapper = categoryMapper;
         this.productMapper = productMapper;
@@ -75,6 +84,8 @@ public class DatabaseShopService {
         this.orderMapper = orderMapper;
         this.orderItemMapper = orderItemMapper;
         this.payTransactionMapper = payTransactionMapper;
+        this.wechatMiniLoginService = wechatMiniLoginService;
+        this.wechatPayGatewayService = wechatPayGatewayService;
     }
 
     public AdminModels.LoginVO adminLogin(AdminModels.LoginRequest request) {
@@ -86,6 +97,10 @@ public class DatabaseShopService {
             throw new BusinessException("密码错误");
         }
         return new AdminModels.LoginVO("mock-jwt-token", admin.getUsername(), List.of(admin.getRoleCode()));
+    }
+
+    public MiniModels.LoginVO miniLogin(String code) {
+        return wechatMiniLoginService.login(code);
     }
 
     public List<MiniModels.CategoryVO> listCategories() {
@@ -101,7 +116,7 @@ public class DatabaseShopService {
     }
 
     public MiniModels.CartListVO getCart() {
-        return buildCartList(cartMapper.findByUserId(DEFAULT_USER_ID));
+        return buildCartList(cartMapper.findByUserId(currentUserId()));
     }
 
     @Transactional
@@ -110,11 +125,13 @@ public class DatabaseShopService {
         if (!Boolean.TRUE.equals(product.getOnSale())) {
             throw new BusinessException("商品已下架");
         }
-        CartItemEntity existing = cartMapper.findByUserIdAndProductCode(DEFAULT_USER_ID, productCode);
+
+        Long userId = currentUserId();
+        CartItemEntity existing = cartMapper.findByUserIdAndProductCode(userId, productCode);
         if (existing == null) {
-            cartMapper.insert(DEFAULT_USER_ID, productCode, quantity);
+            cartMapper.insert(userId, productCode, quantity);
         } else {
-            cartMapper.updateQuantity(DEFAULT_USER_ID, productCode, existing.getQuantity() + quantity);
+            cartMapper.updateQuantity(userId, productCode, existing.getQuantity() + quantity);
         }
         return getCart();
     }
@@ -122,21 +139,22 @@ public class DatabaseShopService {
     @Transactional
     public MiniModels.CartListVO updateCartItem(String productCode, int quantity) {
         requireProduct(productCode);
+        Long userId = currentUserId();
         if (quantity <= 0) {
-            cartMapper.deleteByUserIdAndProductCode(DEFAULT_USER_ID, productCode);
+            cartMapper.deleteByUserIdAndProductCode(userId, productCode);
         } else {
-            CartItemEntity existing = cartMapper.findByUserIdAndProductCode(DEFAULT_USER_ID, productCode);
+            CartItemEntity existing = cartMapper.findByUserIdAndProductCode(userId, productCode);
             if (existing == null) {
-                cartMapper.insert(DEFAULT_USER_ID, productCode, quantity);
+                cartMapper.insert(userId, productCode, quantity);
             } else {
-                cartMapper.updateQuantity(DEFAULT_USER_ID, productCode, quantity);
+                cartMapper.updateQuantity(userId, productCode, quantity);
             }
         }
         return getCart();
     }
 
     public MiniModels.AddressVO getDefaultAddress() {
-        AddressEntity entity = addressMapper.findDefaultByUserId(DEFAULT_USER_ID);
+        AddressEntity entity = addressMapper.findDefaultByUserId(currentUserId());
         if (entity == null) {
             throw new BusinessException("默认地址不存在，请先保存地址");
         }
@@ -145,13 +163,13 @@ public class DatabaseShopService {
 
     @Transactional
     public MiniModels.AddressVO saveDefaultAddress(MiniModels.AddressSaveRequest request) {
-        addressMapper.clearDefault(DEFAULT_USER_ID);
-        AddressEntity entity;
+        Long userId = currentUserId();
+        addressMapper.clearDefault(userId);
+        AddressEntity entity = addressMapper.findDefaultByUserId(userId);
 
-        entity = addressMapper.findDefaultByUserId(DEFAULT_USER_ID);
         if (entity == null) {
             entity = new AddressEntity();
-            entity.setUserId(DEFAULT_USER_ID);
+            entity.setUserId(userId);
         }
 
         entity.setReceiverName(request.receiverName());
@@ -167,13 +185,12 @@ public class DatabaseShopService {
         } else {
             addressMapper.update(entity);
         }
-
         return toMiniAddress(entity);
     }
 
     public List<MiniModels.OrderVO> listMiniOrders(String statusText) {
         Integer status = StringUtils.hasText(statusText) ? orderStatusFromText(statusText) : null;
-        return orderMapper.findMiniList(DEFAULT_USER_ID, status).stream()
+        return orderMapper.findMiniList(currentUserId(), status).stream()
                 .map(this::toMiniOrder)
                 .toList();
     }
@@ -184,6 +201,7 @@ public class DatabaseShopService {
             throw new BusinessException("订单商品不能为空");
         }
 
+        Long userId = currentUserId();
         BigDecimal totalAmount = BigDecimal.ZERO;
         List<OrderItemEntity> items = new ArrayList<>();
 
@@ -207,19 +225,19 @@ public class DatabaseShopService {
             totalAmount = totalAmount.add(product.getPrice().multiply(BigDecimal.valueOf(submitItem.quantity())));
         }
 
-        AddressEntity address = addressMapper.findDefaultByUserId(DEFAULT_USER_ID);
+        AddressEntity address = addressMapper.findDefaultByUserId(userId);
         if (address == null) {
             throw new BusinessException("请先保存默认地址");
         }
 
         OrderEntity order = new OrderEntity();
         order.setOrderNo(generateOrderNo());
-        order.setUserId(DEFAULT_USER_ID);
+        order.setUserId(userId);
         order.setTotalAmount(totalAmount);
         order.setPayAmount(totalAmount);
         order.setOrderStatus(ORDER_STATUS_PENDING_PAY);
         order.setPayStatus(PAY_STATUS_UNPAID);
-        order.setSourceType("首页分类页");
+        order.setSourceType("小程序");
         order.setReceiverName(address.getReceiverName());
         order.setReceiverPhone(address.getReceiverPhone());
         order.setReceiverAddress(joinAddress(address));
@@ -231,21 +249,19 @@ public class DatabaseShopService {
             item.setOrderId(order.getId());
             item.setOrderNo(order.getOrderNo());
             orderItemMapper.insert(item);
-            cartMapper.deleteByUserIdAndProductCode(DEFAULT_USER_ID, item.getProductCode());
+            cartMapper.deleteByUserIdAndProductCode(userId, item.getProductCode());
         }
 
-        userMapper.increaseOrderCount(DEFAULT_USER_ID);
+        userMapper.increaseOrderCount(userId);
         return toMiniOrder(orderMapper.findByOrderNo(order.getOrderNo()));
     }
 
     @Transactional
     public MiniModels.OrderVO updateMiniOrderStatus(String orderNo, String statusText) {
-        OrderEntity order = requireOrder(orderNo);
+        OrderEntity order = requireOwnedOrder(orderNo);
         int targetStatus = orderStatusFromText(statusText);
 
-        if (targetStatus == ORDER_STATUS_PENDING_SHIP) {
-            markOrderPaid(order);
-        } else if (targetStatus == ORDER_STATUS_COMPLETED) {
+        if (targetStatus == ORDER_STATUS_COMPLETED) {
             if (order.getOrderStatus() != ORDER_STATUS_PENDING_RECEIVE) {
                 throw new BusinessException("当前订单不是待收货状态");
             }
@@ -255,10 +271,13 @@ public class DatabaseShopService {
             if (order.getOrderStatus() != ORDER_STATUS_PENDING_PAY) {
                 throw new BusinessException("仅待支付订单可关闭");
             }
+            if (wechatPayGatewayService.isEnabled()) {
+                wechatPayGatewayService.closeOrder(order.getOrderNo());
+            }
             order.setOrderStatus(ORDER_STATUS_CLOSED);
             orderMapper.updateStatus(order);
         } else {
-            throw new BusinessException("暂不支持的订单状态变更");
+            throw new BusinessException("当前状态不允许由客户端直接更新");
         }
 
         return toMiniOrder(orderMapper.findByOrderNo(order.getOrderNo()));
@@ -266,44 +285,67 @@ public class DatabaseShopService {
 
     @Transactional
     public MiniModels.PayPrepareVO unifiedOrder(String orderNo) {
-        OrderEntity order = requireOrder(orderNo);
-        String prepayId = "mock_prepay_" + orderNo;
-        PayTransactionEntity transaction = payTransactionMapper.findByOrderNo(orderNo);
+        OrderEntity order = requireOwnedOrder(orderNo);
+        if (order.getOrderStatus() != ORDER_STATUS_PENDING_PAY || order.getPayStatus() != PAY_STATUS_UNPAID) {
+            throw new BusinessException("当前订单不能发起支付");
+        }
 
+        MiniSessionUser currentUser = requireCurrentUser();
+        String description = buildOrderDescription(order.getOrderNo());
+        MiniModels.PayPrepareVO payPrepareVO = wechatPayGatewayService.prepay(order, currentUser.openId(), description);
+
+        PayTransactionEntity transaction = payTransactionMapper.findByOrderNo(orderNo);
         if (transaction == null) {
             transaction = new PayTransactionEntity();
             transaction.setOrderNo(orderNo);
-            transaction.setPrepayId(prepayId);
+            transaction.setOpenid(currentUser.openId());
+            transaction.setPrepayId(extractPrepayId(payPrepareVO.packageValue()));
             transaction.setTransactionNo(null);
             transaction.setPayAmount(order.getPayAmount());
             transaction.setPayStatus(PAY_STATUS_UNPAID);
+            transaction.setTradeState("NOTPAY");
+            transaction.setSuccessTime(null);
+            transaction.setNotifyTime(null);
+            transaction.setNotifyRaw(null);
             payTransactionMapper.insert(transaction);
         } else {
-            transaction.setPrepayId(prepayId);
+            transaction.setOpenid(currentUser.openId());
+            transaction.setPrepayId(extractPrepayId(payPrepareVO.packageValue()));
             transaction.setPayAmount(order.getPayAmount());
-            transaction.setPayStatus(order.getPayStatus());
+            transaction.setPayStatus(PAY_STATUS_UNPAID);
+            transaction.setTradeState("NOTPAY");
             payTransactionMapper.update(transaction);
         }
 
-        return new MiniModels.PayPrepareVO(
-                order.getOrderNo(),
-                order.getOrderNo(),
-                formatAmount(order.getPayAmount()),
-                "wx-demo-appid",
-                String.valueOf(System.currentTimeMillis() / 1000),
-                UUID.randomUUID().toString().replace("-", "").substring(0, 16),
-                "prepay_id=" + prepayId,
-                "RSA",
-                "mock-signature",
-                orderStatusText(order.getOrderStatus())
-        );
+        return payPrepareVO;
     }
 
     @Transactional
-    public MiniModels.OrderVO mockPaySuccess(String orderNo) {
+    public void handlePaymentNotify(MiniModels.PaymentNotifyHeaders headers, String body) {
+        Transaction transaction = wechatPayGatewayService.parseTransaction(headers, body);
+        if (transaction.getTradeState() != Transaction.TradeStateEnum.SUCCESS) {
+            return;
+        }
+
+        String orderNo = transaction.getOutTradeNo();
         OrderEntity order = requireOrder(orderNo);
-        markOrderPaid(order);
-        return toMiniOrder(orderMapper.findByOrderNo(order.getOrderNo()));
+
+        Integer totalFen = transaction.getAmount() == null ? null : transaction.getAmount().getTotal();
+        if (totalFen == null || totalFen != order.getPayAmount().multiply(BigDecimal.valueOf(100L)).intValue()) {
+            throw new BusinessException(400, "支付金额校验失败");
+        }
+
+        String openId = transaction.getPayer() == null ? null : transaction.getPayer().getOpenid();
+        if (!StringUtils.hasText(openId)) {
+            throw new BusinessException(400, "支付用户信息缺失");
+        }
+
+        PayTransactionEntity payment = payTransactionMapper.findByOrderNo(orderNo);
+        if (payment != null && payment.getPayStatus() != null && payment.getPayStatus() == PAY_STATUS_PAID) {
+            return;
+        }
+
+        markOrderPaid(order, payment, openId, transaction.getTransactionId(), "SUCCESS", parseSuccessTime(transaction.getSuccessTime()), body);
     }
 
     public List<AdminModels.SummaryCardVO> dashboardSummary() {
@@ -345,7 +387,7 @@ public class DatabaseShopService {
                 new AdminModels.NamedValueVO("9大色系补装", 662),
                 new AdminModels.NamedValueVO("必选商品", 538),
                 new AdminModels.NamedValueVO("纯豆+色号贴", 412),
-                new AdminModels.NamedValueVO("豆针工具", 321),
+                new AdminModels.NamedValueVO("点豆工具", 321),
                 new AdminModels.NamedValueVO("黑白透肤补装", 188)
         );
     }
@@ -471,9 +513,18 @@ public class DatabaseShopService {
     }
 
     @Transactional
-    protected void markOrderPaid(OrderEntity order) {
+    protected void markOrderPaid(OrderEntity order,
+                                 PayTransactionEntity transaction,
+                                 String openId,
+                                 String transactionId,
+                                 String tradeState,
+                                 LocalDateTime successTime,
+                                 String notifyRaw) {
+        if (order.getPayStatus() != null && order.getPayStatus() == PAY_STATUS_PAID) {
+            return;
+        }
         if (order.getOrderStatus() != ORDER_STATUS_PENDING_PAY) {
-            throw new BusinessException("当前订单不能发起支付");
+            throw new BusinessException("当前订单状态不允许支付成功");
         }
 
         List<OrderItemEntity> items = orderItemMapper.findByOrderNo(order.getOrderNo());
@@ -486,23 +537,27 @@ public class DatabaseShopService {
 
         order.setOrderStatus(ORDER_STATUS_PENDING_SHIP);
         order.setPayStatus(PAY_STATUS_PAID);
-        order.setPayTime(LocalDateTime.now());
+        order.setPayTime(successTime == null ? LocalDateTime.now() : successTime);
         orderMapper.updateStatus(order);
 
-        PayTransactionEntity transaction = payTransactionMapper.findByOrderNo(order.getOrderNo());
+        PayTransactionEntity entity = transaction == null ? new PayTransactionEntity() : transaction;
         if (transaction == null) {
-            transaction = new PayTransactionEntity();
-            transaction.setOrderNo(order.getOrderNo());
-            transaction.setPrepayId("mock_prepay_" + order.getOrderNo());
-            transaction.setTransactionNo("mock_txn_" + order.getOrderNo());
-            transaction.setPayAmount(order.getPayAmount());
-            transaction.setPayStatus(PAY_STATUS_PAID);
-            payTransactionMapper.insert(transaction);
+            entity.setOrderNo(order.getOrderNo());
+        }
+        entity.setOpenid(openId);
+        entity.setPrepayId(entity.getPrepayId());
+        entity.setTransactionNo(transactionId);
+        entity.setPayAmount(order.getPayAmount());
+        entity.setPayStatus(PAY_STATUS_PAID);
+        entity.setTradeState(tradeState);
+        entity.setSuccessTime(order.getPayTime());
+        entity.setNotifyTime(LocalDateTime.now());
+        entity.setNotifyRaw(notifyRaw);
+
+        if (transaction == null) {
+            payTransactionMapper.insert(entity);
         } else {
-            transaction.setTransactionNo("mock_txn_" + order.getOrderNo());
-            transaction.setPayStatus(PAY_STATUS_PAID);
-            transaction.setPayAmount(order.getPayAmount());
-            payTransactionMapper.update(transaction);
+            payTransactionMapper.update(entity);
         }
     }
 
@@ -520,6 +575,26 @@ public class DatabaseShopService {
             throw new BusinessException("订单不存在");
         }
         return order;
+    }
+
+    private OrderEntity requireOwnedOrder(String orderNo) {
+        OrderEntity order = requireOrder(orderNo);
+        if (!order.getUserId().equals(currentUserId())) {
+            throw new BusinessException(403, "无权访问该订单");
+        }
+        return order;
+    }
+
+    private MiniSessionUser requireCurrentUser() {
+        MiniSessionUser user = MiniUserContext.get();
+        if (user == null || user.userId() == null) {
+            throw new BusinessException(401, "未登录");
+        }
+        return user;
+    }
+
+    private Long currentUserId() {
+        return requireCurrentUser().userId();
     }
 
     private MiniModels.ProductVO toMiniProduct(ProductEntity entity) {
@@ -618,7 +693,7 @@ public class DatabaseShopService {
     private AdminModels.OrderPageItemVO toAdminOrder(OrderEntity order) {
         String summary = orderItemMapper.findByOrderNo(order.getOrderNo()).stream()
                 .map(item -> item.getProductName() + " x" + item.getQuantity())
-                .reduce((a, b) -> a + "，" + b)
+                .reduce((a, b) -> a + ", " + b)
                 .orElse("");
 
         return new AdminModels.OrderPageItemVO(
@@ -712,5 +787,23 @@ public class DatabaseShopService {
 
     private String formatDate(LocalDateTime dateTime) {
         return dateTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+    }
+
+    private String buildOrderDescription(String orderNo) {
+        return "订单支付 " + orderNo;
+    }
+
+    private String extractPrepayId(String packageValue) {
+        if (!StringUtils.hasText(packageValue)) {
+            return null;
+        }
+        return packageValue.startsWith("prepay_id=") ? packageValue.substring("prepay_id=".length()) : packageValue;
+    }
+
+    private LocalDateTime parseSuccessTime(String successTime) {
+        if (!StringUtils.hasText(successTime)) {
+            return LocalDateTime.now();
+        }
+        return OffsetDateTime.parse(successTime).toLocalDateTime();
     }
 }

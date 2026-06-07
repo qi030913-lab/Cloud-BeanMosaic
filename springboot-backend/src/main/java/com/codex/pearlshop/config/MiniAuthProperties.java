@@ -1,0 +1,26 @@
+package com.codex.pearlshop.config;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+@ConfigurationProperties(prefix = "mini.auth")
+public class MiniAuthProperties {
+
+    private String tokenSecret;
+    private long tokenExpireSeconds = 604800L;
+
+    public String getTokenSecret() {
+        return tokenSecret;
+    }
+
+    public void setTokenSecret(String tokenSecret) {
+        this.tokenSecret = tokenSecret;
+    }
+
+    public long getTokenExpireSeconds() {
+        return tokenExpireSeconds;
+    }
+
+    public void setTokenExpireSeconds(long tokenExpireSeconds) {
+        this.tokenExpireSeconds = tokenExpireSeconds;
+    }
+}

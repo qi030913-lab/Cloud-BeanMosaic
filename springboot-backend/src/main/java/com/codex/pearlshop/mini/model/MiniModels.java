@@ -95,6 +95,19 @@ public final class MiniModels {
     ) {
     }
 
+    public record LoginRequest(
+            @NotBlank(message = "code不能为空") String code
+    ) {
+    }
+
+    public record LoginVO(
+            Long userId,
+            String openId,
+            String token,
+            String nickname
+    ) {
+    }
+
     public record CartAddRequest(
             @NotBlank(message = "商品ID不能为空") String productId,
             @NotNull(message = "数量不能为空")
@@ -143,6 +156,15 @@ public final class MiniModels {
 
     public record PayUnifiedOrderRequest(
             @NotBlank(message = "订单ID不能为空") String orderId
+    ) {
+    }
+
+    public record PaymentNotifyHeaders(
+            String serial,
+            String nonce,
+            String signature,
+            String timestamp,
+            String signType
     ) {
     }
 

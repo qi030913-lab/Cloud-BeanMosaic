@@ -15,6 +15,10 @@ public class MiniShopService {
         this.databaseShopService = databaseShopService;
     }
 
+    public MiniModels.LoginVO login(MiniModels.LoginRequest request) {
+        return databaseShopService.miniLogin(request.code());
+    }
+
     public List<MiniModels.CategoryVO> listCategories() {
         return databaseShopService.listCategories();
     }
@@ -59,7 +63,7 @@ public class MiniShopService {
         return databaseShopService.unifiedOrder(request.orderId());
     }
 
-    public MiniModels.OrderVO paySuccess(MiniModels.PayUnifiedOrderRequest request) {
-        return databaseShopService.mockPaySuccess(request.orderId());
+    public void handlePaymentNotify(MiniModels.PaymentNotifyHeaders headers, String body) {
+        databaseShopService.handlePaymentNotify(headers, body);
     }
 }

@@ -10,12 +10,8 @@ const tabs = [
 
 function decorateOrders(list) {
   return (list || []).map(order => {
-    const decorated = {}
+    const decorated = { ...order }
     const items = order.items || []
-
-    Object.keys(order).forEach(key => {
-      decorated[key] = order[key]
-    })
 
     decorated.summary = items.map(item => `${item.name} x${item.quantity}`).join('，')
     decorated.tagClass = order.status === '待支付' ? 'order-tag-pending' : 'order-tag-success'
@@ -30,6 +26,20 @@ function decorateOrders(list) {
     }
 
     return decorated
+  })
+}
+
+function requestPayment(payInfo) {
+  return new Promise((resolve, reject) => {
+    wx.requestPayment({
+      timeStamp: payInfo.timeStamp,
+      nonceStr: payInfo.nonceStr,
+      package: payInfo.packageValue,
+      signType: payInfo.signType,
+      paySign: payInfo.paySign,
+      success: resolve,
+      fail: reject
+    })
   })
 }
 
@@ -48,8 +58,16 @@ Page({
     })
   },
 
-  onShow() {
-    this.loadOrders()
+  async onShow() {
+    try {
+      await getApp().ensureLogin()
+      await this.loadOrders()
+    } catch (error) {
+      wx.showToast({
+        title: error.message || '登录失败',
+        icon: 'none'
+      })
+    }
   },
 
   selectTab(event) {
@@ -61,7 +79,6 @@ Page({
 
   async loadOrders() {
     const { activeTab, highlightOrderNo } = this.data
-
     this.setData({ loading: true })
 
     try {
@@ -71,9 +88,7 @@ Page({
         ? orders.sort((a, b) => (a.orderNo === highlightOrderNo ? -1 : b.orderNo === highlightOrderNo ? 1 : 0))
         : orders
 
-      this.setData({
-        orderList
-      })
+      this.setData({ orderList })
     } catch (error) {
       wx.showToast({
         title: error.message || '订单加载失败',
@@ -89,23 +104,29 @@ Page({
 
     try {
       if (status === '待支付') {
-        await api.unifiedOrder({ orderId: id })
-        await api.mockPaySuccess({ orderId: id })
-        wx.showToast({ title: '模拟支付成功', icon: 'success' })
+        await getApp().ensureLogin()
+        const payInfo = await api.unifiedOrder({ orderId: id })
+        await requestPayment(payInfo)
+        wx.showToast({ title: '支付结果确认中', icon: 'none' })
       } else if (status === '待收货') {
         await api.updateOrderStatus({ orderId: id, status: '已完成' })
         wx.showToast({ title: '已确认收货', icon: 'success' })
       } else {
-        wx.redirectTo({
-          url: '/pages/index/index'
-        })
+        wx.redirectTo({ url: '/pages/index/index' })
         return
       }
 
-      this.loadOrders()
+      setTimeout(() => {
+        this.loadOrders()
+      }, 1200)
     } catch (error) {
+      const errMsg = error && error.errMsg ? error.errMsg : error.message
+      if (typeof errMsg === 'string' && errMsg.includes('cancel')) {
+        wx.showToast({ title: '已取消支付', icon: 'none' })
+        return
+      }
       wx.showToast({
-        title: error.message || '操作失败',
+        title: errMsg || '操作失败',
         icon: 'none'
       })
     }

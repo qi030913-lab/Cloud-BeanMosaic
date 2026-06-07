@@ -1,7 +1,9 @@
 package com.codex.pearlshop.persistence.mapper;
 
 import com.codex.pearlshop.persistence.entity.UserEntity;
+import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
@@ -12,7 +14,7 @@ import java.util.List;
 public interface UserMapper {
 
     @Select("""
-            SELECT id, nickname, phone, city, order_count, level
+            SELECT id, openid, unionid, nickname, phone, city, order_count, level
             FROM ums_user
             WHERE id = #{id}
             LIMIT 1
@@ -20,7 +22,15 @@ public interface UserMapper {
     UserEntity findById(Long id);
 
     @Select("""
-            SELECT id, nickname, phone, city, order_count, level
+            SELECT id, openid, unionid, nickname, phone, city, order_count, level
+            FROM ums_user
+            WHERE openid = #{openid}
+            LIMIT 1
+            """)
+    UserEntity findByOpenId(@Param("openid") String openid);
+
+    @Select("""
+            SELECT id, openid, unionid, nickname, phone, city, order_count, level
             FROM ums_user
             WHERE (#{keyword} IS NULL OR nickname LIKE CONCAT('%', #{keyword}, '%')
                 OR phone LIKE CONCAT('%', #{keyword}, '%')
@@ -28,6 +38,22 @@ public interface UserMapper {
             ORDER BY id ASC
             """)
     List<UserEntity> findAll(@Param("keyword") String keyword);
+
+    @Insert("""
+            INSERT INTO ums_user (openid, unionid, nickname, phone, city, order_count, level)
+            VALUES (#{openid}, #{unionId}, #{nickname}, #{phone}, #{city}, #{orderCount}, #{level})
+            """)
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insert(UserEntity entity);
+
+    @Update("""
+            UPDATE ums_user
+            SET unionid = #{unionId},
+                nickname = #{nickname},
+                updated_at = NOW()
+            WHERE id = #{id}
+            """)
+    int updateLoginProfile(UserEntity entity);
 
     @Update("""
             UPDATE ums_user

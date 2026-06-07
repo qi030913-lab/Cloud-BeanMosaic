@@ -4,10 +4,12 @@ import com.codex.pearlshop.common.api.ApiResponse;
 import com.codex.pearlshop.mini.model.MiniModels;
 import com.codex.pearlshop.mini.service.MiniShopService;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -23,6 +25,11 @@ public class MiniShopController {
 
     public MiniShopController(MiniShopService miniShopService) {
         this.miniShopService = miniShopService;
+    }
+
+    @PostMapping("/auth/login")
+    public ApiResponse<MiniModels.LoginVO> login(@Valid @RequestBody MiniModels.LoginRequest request) {
+        return ApiResponse.success("登录成功", miniShopService.login(request));
     }
 
     @GetMapping("/category/list")
@@ -83,8 +90,23 @@ public class MiniShopController {
         return ApiResponse.success("统一下单成功", miniShopService.unifiedOrder(request));
     }
 
-    @PostMapping("/pay/mock-success")
-    public ApiResponse<MiniModels.OrderVO> mockPaySuccess(@Valid @RequestBody MiniModels.PayUnifiedOrderRequest request) {
-        return ApiResponse.success("支付成功", miniShopService.paySuccess(request));
+    @PostMapping("/pay/notify")
+    public ResponseEntity<String> payNotify(
+            @RequestHeader(value = "Wechatpay-Serial", required = false) String serial,
+            @RequestHeader(value = "Wechatpay-Nonce", required = false) String nonce,
+            @RequestHeader(value = "Wechatpay-Signature", required = false) String signature,
+            @RequestHeader(value = "Wechatpay-Timestamp", required = false) String timestamp,
+            @RequestHeader(value = "Wechatpay-Signature-Type", required = false) String signType,
+            @RequestBody String body
+    ) {
+        MiniModels.PaymentNotifyHeaders headers = new MiniModels.PaymentNotifyHeaders(
+                serial,
+                nonce,
+                signature,
+                timestamp,
+                signType
+        );
+        miniShopService.handlePaymentNotify(headers, body);
+        return ResponseEntity.ok("success");
     }
 }

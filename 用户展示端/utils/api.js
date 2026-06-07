@@ -16,6 +16,10 @@ function post(url, data) {
   })
 }
 
+function login(data) {
+  return post('/api/mini/auth/login', data)
+}
+
 function listCategories() {
   return get('/api/mini/category/list')
 }
@@ -60,11 +64,8 @@ function unifiedOrder(data) {
   return post('/api/mini/pay/unifiedOrder', data)
 }
 
-function mockPaySuccess(data) {
-  return post('/api/mini/pay/mock-success', data)
-}
-
 module.exports = {
+  login,
   listCategories,
   listProducts,
   getCart,
@@ -75,6 +76,5 @@ module.exports = {
   createOrder,
   listOrders,
   updateOrderStatus,
-  unifiedOrder,
-  mockPaySuccess
+  unifiedOrder
 }

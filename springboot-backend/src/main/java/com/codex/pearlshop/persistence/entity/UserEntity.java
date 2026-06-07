@@ -3,6 +3,8 @@ package com.codex.pearlshop.persistence.entity;
 public class UserEntity {
 
     private Long id;
+    private String openid;
+    private String unionId;
     private String nickname;
     private String phone;
     private String city;
@@ -15,6 +17,22 @@ public class UserEntity {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getOpenid() {
+        return openid;
+    }
+
+    public void setOpenid(String openid) {
+        this.openid = openid;
+    }
+
+    public String getUnionId() {
+        return unionId;
+    }
+
+    public void setUnionId(String unionId) {
+        this.unionId = unionId;
     }
 
     public String getNickname() {
