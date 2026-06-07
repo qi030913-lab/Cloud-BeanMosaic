@@ -1,3 +1,3 @@
 module.exports = {
-  baseUrl: 'https://your-production-domain.com'
+  baseUrl: 'https://api.hiwcq.com'
 }
