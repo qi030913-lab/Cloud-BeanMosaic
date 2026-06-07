@@ -40,7 +40,7 @@
       </el-menu>
     </el-aside>
 
-    <el-container>
+    <el-container class="admin-content">
       <el-header class="admin-header">
         <div>
           <h1 class="header-title">{{ route.meta.title || '后台管理' }}</h1>
@@ -86,13 +86,22 @@ function goLogin() {
 
 <style scoped>
 .admin-shell {
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .admin-aside {
+  height: 100vh;
+  overflow: hidden;
+  flex-shrink: 0;
   padding: 20px 16px;
   background: linear-gradient(180deg, #0f172a 0%, #131c31 100%);
   border-right: 1px solid rgba(148, 163, 184, 0.08);
+}
+
+.admin-content {
+  height: 100vh;
+  overflow: hidden;
 }
 
 .brand-block {
@@ -182,6 +191,8 @@ function goLogin() {
 }
 
 .admin-main {
+  flex: 1;
+  overflow: auto;
   padding: 12px 28px 28px;
   background: var(--app-bg);
 }
