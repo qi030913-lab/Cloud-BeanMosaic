@@ -1,0 +1,14 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+wechat:
+  mini:
+    app-id: ${WECHAT_MINI_APP_ID}
+    app-secret: ${WECHAT_MINI_APP_SECRET}

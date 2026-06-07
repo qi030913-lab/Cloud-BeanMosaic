@@ -1,4 +1,5 @@
-const BASE_URL = 'http://127.0.0.1:8080'
+const { baseUrl: BASE_URL } = require('../config')
+
 const TOKEN_STORAGE_KEY = 'mini_token'
 const USER_INFO_STORAGE_KEY = 'mini_user_info'
 
