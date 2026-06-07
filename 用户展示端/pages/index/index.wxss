@@ -1,9 +1,8 @@
 .home-page {
-  padding: 24rpx 24rpx 190rpx;
+  padding: 24rpx 24rpx 276rpx;
 }
 
 .hero-card,
-.promo-card,
 .content-panel,
 .cart-bar,
 .bottom-nav {
@@ -34,14 +33,6 @@
   color: #667085;
 }
 
-.hero-tag {
-  padding: 10rpx 18rpx;
-  border-radius: 999rpx;
-  background: #16a34a;
-  color: #ffffff;
-  font-size: 22rpx;
-}
-
 .search-box {
   margin-top: 24rpx;
   padding: 20rpx 24rpx;
@@ -49,31 +40,6 @@
   background: rgba(255, 255, 255, 0.88);
   color: #98a2b3;
   font-size: 24rpx;
-}
-
-.promo-card {
-  margin-top: 20rpx;
-  padding: 24rpx 28rpx;
-  background: linear-gradient(135deg, #fff7ed, #ffffff);
-}
-
-.promo-title {
-  font-size: 28rpx;
-  font-weight: 700;
-  color: #c2410c;
-}
-
-.promo-desc {
-  margin-top: 10rpx;
-  font-size: 24rpx;
-  color: #7a4b2a;
-}
-
-.promo-note {
-  margin-top: 16rpx;
-  font-size: 22rpx;
-  line-height: 1.7;
-  color: #9a5b2f;
 }
 
 .content-panel {
@@ -125,11 +91,6 @@
 .goods-panel-title {
   font-size: 28rpx;
   font-weight: 700;
-}
-
-.goods-panel-tip {
-  font-size: 22rpx;
-  color: #98a2b3;
 }
 
 .goods-card {
@@ -208,11 +169,12 @@
   position: fixed;
   left: 24rpx;
   right: 24rpx;
-  bottom: 112rpx;
+  bottom: 152rpx;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20rpx 24rpx;
+  min-height: 112rpx;
+  padding: 22rpx 26rpx;
 }
 
 .cart-count {
@@ -239,20 +201,36 @@
   position: fixed;
   left: 24rpx;
   right: 24rpx;
-  bottom: 24rpx;
+  bottom: 20rpx;
   display: flex;
-  justify-content: space-around;
+  justify-content: space-between;
   align-items: center;
-  padding: 18rpx 0;
+  min-height: 112rpx;
+  padding: 12rpx;
+  border-radius: 36rpx;
+  border: 2rpx solid rgba(15, 23, 42, 0.04);
 }
 
 .nav-item {
+  flex: 1;
+  min-height: 76rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
   color: #98a2b3;
-  font-size: 22rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  border-radius: 28rpx;
 }
 
 .nav-item-active {
+  background: #ecfdf3;
   color: #16a34a;
-  font-weight: 700;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 2rpx rgba(22, 163, 74, 0.08);
+}
+
+.nav-label {
+  line-height: 1;
 }

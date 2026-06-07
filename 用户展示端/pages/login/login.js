@@ -1,19 +1,71 @@
 Page({
   data: {
     submitting: false,
+    agreed: false,
     redirect: '',
-    reason: ''
+    reason: '',
+    statusBarHeight: 20,
+    navigationBarHeight: 44
   },
 
   onLoad(options) {
+    let statusBarHeight = 20
+    let navigationBarHeight = 44
+
+    try {
+      const windowInfo = wx.getWindowInfo
+        ? wx.getWindowInfo()
+        : wx.getSystemInfoSync()
+      const menuButton = wx.getMenuButtonBoundingClientRect()
+
+      statusBarHeight = windowInfo.statusBarHeight || statusBarHeight
+      navigationBarHeight = (menuButton.top - statusBarHeight) * 2 + menuButton.height
+    } catch (error) {
+      // Use stable defaults when device metrics are unavailable.
+    }
+
     this.setData({
       redirect: decodeURIComponent(options.redirect || ''),
-      reason: decodeURIComponent(options.reason || '')
+      reason: decodeURIComponent(options.reason || ''),
+      statusBarHeight,
+      navigationBarHeight
+    })
+  },
+
+  goBack() {
+    if (getCurrentPages().length > 1) {
+      wx.navigateBack()
+      return
+    }
+
+    wx.reLaunch({
+      url: '/pages/index/index'
+    })
+  },
+
+  toggleAgreement() {
+    this.setData({
+      agreed: !this.data.agreed
+    })
+  },
+
+  showAgreement(event) {
+    wx.showToast({
+      title: `${event.currentTarget.dataset.title}内容完善中`,
+      icon: 'none'
     })
   },
 
   async handleLogin() {
     if (this.data.submitting) {
+      return
+    }
+
+    if (!this.data.agreed) {
+      wx.showToast({
+        title: '请先阅读并同意用户协议和隐私政策',
+        icon: 'none'
+      })
       return
     }
 
@@ -52,16 +104,5 @@ Page({
     } finally {
       this.setData({ submitting: false })
     }
-  },
-
-  continueBrowse() {
-    if (getCurrentPages().length > 1) {
-      wx.navigateBack()
-      return
-    }
-
-    wx.reLaunch({
-      url: '/pages/index/index'
-    })
   }
 })

@@ -127,8 +127,7 @@ Page({
 
   async goLogin() {
     await getApp().requireLogin({
-      reason: authReasons.cart,
-      redirect: '/pages/cart/cart'
+      reason: authReasons.cart
     })
   },
 

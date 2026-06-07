@@ -1,105 +1,127 @@
 .login-page {
-  padding: 32rpx 24rpx 48rpx;
-}
-
-.login-hero,
-.login-panel {
-  border-radius: 32rpx;
-  box-shadow: 0 22rpx 50rpx rgba(15, 23, 42, 0.08);
-}
-
-.login-hero {
-  padding: 36rpx 32rpx;
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 0 38rpx calc(48rpx + env(safe-area-inset-bottom));
   background:
-    radial-gradient(circle at top right, rgba(255, 255, 255, 0.42), transparent 30%),
-    linear-gradient(145deg, #182230, #1f6f54 58%, #f59e0b 160%);
-  color: #ffffff;
-}
-
-.login-badge {
-  display: inline-flex;
-  padding: 10rpx 18rpx;
-  border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.14);
-  font-size: 22rpx;
-}
-
-.login-title {
-  margin-top: 26rpx;
-  font-size: 48rpx;
-  line-height: 1.3;
-  font-weight: 700;
-}
-
-.login-copy {
-  margin-top: 18rpx;
-  font-size: 25rpx;
-  line-height: 1.8;
-  color: rgba(255, 255, 255, 0.82);
-}
-
-.hero-points {
-  margin-top: 34rpx;
+    radial-gradient(circle at 12% 0%, rgba(255, 236, 221, 0.72), transparent 34%),
+    radial-gradient(circle at 100% 10%, rgba(242, 249, 216, 0.82), transparent 36%),
+    linear-gradient(180deg, #fbfcf7 0%, #ffffff 44%, #fbfdf8 100%);
   display: flex;
   flex-direction: column;
-  gap: 16rpx;
 }
 
-.hero-point {
-  padding: 18rpx 20rpx;
-  border-radius: 24rpx;
-  background: rgba(255, 255, 255, 0.1);
-  font-size: 24rpx;
+.custom-navigation {
+  flex: none;
 }
 
-.login-panel {
-  margin-top: 22rpx;
-  padding: 30rpx 28rpx 32rpx;
-  background: #ffffff;
+.navigation-row {
+  display: flex;
+  align-items: center;
 }
 
-.panel-title {
-  font-size: 36rpx;
-  font-weight: 700;
-  color: #182230;
-}
-
-.panel-subtitle {
-  margin-top: 14rpx;
-  font-size: 25rpx;
-  line-height: 1.7;
-  color: #667085;
-}
-
-.login-button,
-.ghost-button {
-  width: 100%;
-  min-height: 92rpx;
-  margin-top: 28rpx;
-  border-radius: 999rpx;
-  font-size: 28rpx;
-  font-weight: 700;
+.back-button {
+  width: 72rpx;
+  height: 72rpx;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+.back-icon {
+  width: 28rpx;
+  height: 28rpx;
+  border-left: 5rpx solid #111111;
+  border-bottom: 5rpx solid #111111;
+  transform: rotate(45deg);
+}
+
+.welcome-block {
+  margin-top: 112rpx;
+  padding-left: 40rpx;
+}
+
+.hello-text {
+  font-size: 58rpx;
+  line-height: 1.15;
+  font-weight: 500;
+  color: #050505;
+  letter-spacing: -2rpx;
+}
+
+.welcome-title {
+  margin-top: 28rpx;
+  font-size: 50rpx;
+  line-height: 1.25;
+  font-weight: 800;
+  color: #050505;
+  letter-spacing: -1rpx;
+}
+
+.login-actions {
+  margin-top: auto;
+  margin-bottom: 29vh;
+}
+
 .login-button {
-  background: linear-gradient(135deg, #16a34a, #2563eb);
+  width: 100%;
+  height: 108rpx;
+  margin: 0;
+  border-radius: 999rpx;
+  background: #58c934;
   color: #ffffff;
-  box-shadow: 0 20rpx 40rpx rgba(37, 99, 235, 0.22);
+  font-size: 34rpx;
+  font-weight: 500;
+  line-height: 108rpx;
+  box-shadow: 0 18rpx 38rpx rgba(88, 201, 52, 0.16);
 }
 
-.ghost-button {
-  margin-top: 18rpx;
-  border: 2rpx solid #d0d5dd;
-  background: #ffffff;
-  color: #344054;
+.login-button[disabled] {
+  color: rgba(255, 255, 255, 0.88);
+  background: #58c934;
 }
 
-.login-tip {
-  margin-top: 22rpx;
-  font-size: 22rpx;
-  line-height: 1.7;
-  color: #98a2b3;
+.agreement-row {
+  margin-top: 124rpx;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.agreement-checkbox {
+  box-sizing: border-box;
+  flex: none;
+  width: 42rpx;
+  height: 42rpx;
+  margin-top: 1rpx;
+  margin-right: 14rpx;
+  border: 3rpx solid #cfd3d6;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.agreement-checkbox-checked {
+  border-color: #58c934;
+  background: #58c934;
+}
+
+.agreement-checkmark {
+  width: 16rpx;
+  height: 9rpx;
+  margin-top: -3rpx;
+  border-left: 3rpx solid #ffffff;
+  border-bottom: 3rpx solid #ffffff;
+  transform: rotate(-45deg);
+}
+
+.agreement-copy {
+  max-width: 590rpx;
+  font-size: 27rpx;
+  line-height: 1.55;
+  color: #181818;
+}
+
+.agreement-link {
+  color: #ff7d45;
 }

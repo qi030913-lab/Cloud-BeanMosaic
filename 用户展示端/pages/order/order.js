@@ -80,8 +80,7 @@ Page({
 
   async goLogin() {
     await getApp().requireLogin({
-      reason: authReasons.order,
-      redirect: '/pages/order/order'
+      reason: authReasons.guest
     })
   },
 

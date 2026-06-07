@@ -1,66 +1,21 @@
 .order-page {
-  padding: 24rpx 24rpx 150rpx;
+  padding: 24rpx 24rpx 180rpx;
 }
 
 .tab-scroll {
   white-space: nowrap;
 }
 
-.guest-card,
 .tab-row {
   display: flex;
 }
 
-.guest-card,
 .empty-card,
 .order-card,
 .bottom-nav {
   background: #ffffff;
   border-radius: 28rpx;
   box-shadow: 0 18rpx 40rpx rgba(15, 23, 42, 0.06);
-}
-
-.guest-card {
-  display: block;
-  padding: 30rpx 28rpx;
-  background: linear-gradient(135deg, #eef6ff, #ffffff 72%);
-}
-
-.guest-card__badge {
-  display: inline-flex;
-  padding: 10rpx 16rpx;
-  border-radius: 999rpx;
-  background: #dbeafe;
-  color: #1d4ed8;
-  font-size: 22rpx;
-}
-
-.guest-card__title {
-  margin-top: 22rpx;
-  font-size: 36rpx;
-  line-height: 1.45;
-  font-weight: 700;
-  color: #182230;
-}
-
-.guest-card__copy {
-  margin-top: 14rpx;
-  font-size: 24rpx;
-  line-height: 1.8;
-  color: #526070;
-}
-
-.guest-card__button {
-  margin-top: 26rpx;
-  min-height: 84rpx;
-  border-radius: 999rpx;
-  background: #2563eb;
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 26rpx;
-  font-weight: 700;
 }
 
 .tab-row {
@@ -167,19 +122,36 @@
   position: fixed;
   left: 24rpx;
   right: 24rpx;
-  bottom: 24rpx;
+  bottom: 20rpx;
   display: flex;
-  justify-content: space-around;
-  padding: 18rpx 0;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 112rpx;
+  padding: 12rpx;
+  border-radius: 36rpx;
+  border: 2rpx solid rgba(15, 23, 42, 0.04);
 }
 
 .nav-item {
+  flex: 1;
+  min-height: 76rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
   color: #98a2b3;
-  font-size: 22rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  border-radius: 28rpx;
 }
 
 .nav-item-active {
+  background: #ecfdf3;
   color: #16a34a;
-  font-weight: 700;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 2rpx rgba(22, 163, 74, 0.08);
+}
+
+.nav-label {
+  line-height: 1;
 }

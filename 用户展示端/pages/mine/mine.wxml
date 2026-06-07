@@ -1,42 +1,50 @@
 <view class="page-shell mine-page">
-  <view class="profile-card">
-    <view class="avatar">{{isLoggedIn ? '豆' : '客'}}</view>
-    <view class="profile-info">
-      <view class="profile-name">{{isLoggedIn ? (userInfo.nickname || '拼豆手作用户') : '先随便逛逛也很好'}}</view>
-      <view class="profile-desc">{{isLoggedIn ? '微信授权登录用户' : '未登录也可浏览商品，登录后同步地址和订单。'}}</view>
+  <block wx:if="{{!isLoggedIn}}">
+    <view class="guest-login-card">
+      <view class="guest-login-badge">游客浏览中</view>
+      <view class="guest-login-title">登录后解锁订单和个人中心</view>
+      <view class="guest-login-copy">当前是游客身份，暂时不能查看订单、收货地址和会员信息。登录后可同步购物车、订单状态和默认地址。</view>
+      <view class="guest-login-actions">
+        <view class="guest-login-button" bindtap="goLogin">微信登录</view>
+        <view class="guest-login-secondary" bindtap="goHome">先去逛逛</view>
+      </view>
     </view>
-    <view class="profile-tag">{{isLoggedIn ? '会员' : '游客'}}</view>
-  </view>
+  </block>
 
-  <view wx:if="{{!isLoggedIn}}" class="guest-entry">
-    <view class="guest-entry__title">想把商品收进购物车、继续下单或查看订单？</view>
-    <view class="guest-entry__copy">登录后会把你的购物车、收货地址和订单状态绑定到当前微信身份。</view>
-    <view class="guest-entry__button" bindtap="goLogin">微信登录</view>
-  </view>
-
-  <view class="address-card">
-    <view class="address-title">默认收货地址</view>
-    <block wx:if="{{address}}">
-      <view class="address-name">{{address.receiverName}} {{address.receiverPhone}}</view>
-      <view class="address-detail">{{address.province}}{{address.city}}{{address.district}}{{address.detailAddress}}</view>
-    </block>
-    <view wx:else class="address-detail">{{isLoggedIn ? '还没有默认地址，去补充一个吧。' : '登录后可保存默认地址，结算时直接带出。'}}</view>
-  </view>
-
-  <view class="menu-card">
-    <view
-      wx:for="{{mineMenus}}"
-      wx:key="key"
-      class="menu-item"
-      data-key="{{item.key}}"
-      bindtap="handleMenuTap"
-    >
-      <text>{{item.label}}</text>
-      <text class="menu-arrow">></text>
+  <block wx:else>
+    <view class="profile-card">
+      <view class="avatar">豆</view>
+      <view class="profile-info">
+        <view class="profile-name">{{userInfo.nickname || '拼豆手作用户'}}</view>
+        <view class="profile-desc">微信授权登录用户</view>
+      </view>
+      <view class="profile-tag">会员</view>
     </view>
-  </view>
 
-  <view wx:if="{{isLoggedIn}}" class="logout-btn" bindtap="logout">退出登录</view>
+    <view class="address-card">
+      <view class="address-title">默认收货地址</view>
+      <block wx:if="{{address}}">
+        <view class="address-name">{{address.receiverName}} {{address.receiverPhone}}</view>
+        <view class="address-detail">{{address.province}}{{address.city}}{{address.district}}{{address.detailAddress}}</view>
+      </block>
+      <view wx:else class="address-detail">还没有默认地址，去补充一个吧。</view>
+    </view>
+
+    <view class="menu-card">
+      <view
+        wx:for="{{mineMenus}}"
+        wx:key="key"
+        class="menu-item"
+        data-key="{{item.key}}"
+        bindtap="handleMenuTap"
+      >
+        <text>{{item.label}}</text>
+        <text class="menu-arrow">></text>
+      </view>
+    </view>
+
+    <view class="logout-btn" bindtap="logout">退出登录</view>
+  </block>
 
   <view class="bottom-nav">
     <view class="nav-item" bindtap="goHome">

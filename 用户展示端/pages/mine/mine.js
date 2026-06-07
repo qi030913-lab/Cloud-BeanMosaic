@@ -72,8 +72,7 @@ Page({
 
   async goLogin() {
     await getApp().requireLogin({
-      reason: authReasons.profile,
-      redirect: '/pages/mine/mine'
+      reason: authReasons.guest
     })
   },
 
@@ -96,15 +95,9 @@ Page({
     })
   },
 
-  async goOrder() {
-    const loggedIn = await getApp().requireLogin({
-      reason: authReasons.order,
-      redirect: '/pages/order/order'
+  goOrder() {
+    wx.redirectTo({
+      url: '/pages/order/order'
     })
-    if (loggedIn) {
-      wx.redirectTo({
-        url: '/pages/order/order'
-      })
-    }
   }
 })

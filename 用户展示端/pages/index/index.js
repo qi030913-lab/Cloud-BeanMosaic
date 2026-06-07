@@ -1,5 +1,17 @@
 const api = require('../../utils/api')
-const { authReasons } = require('../../utils/constants')
+
+function showLoginConfirm() {
+  return new Promise(resolve => {
+    wx.showModal({
+      title: '请登录后再购买',
+      content: '登录后即可加入购物车并继续下单。',
+      confirmText: '微信登录',
+      cancelText: '再逛逛',
+      success: result => resolve(result.confirm),
+      fail: () => resolve(false)
+    })
+  })
+}
 
 Page({
   data: {
@@ -9,7 +21,8 @@ Page({
     cartCount: 0,
     cartAmount: '0.00',
     loading: false,
-    isLoggedIn: false
+    isLoggedIn: false,
+    pendingCartProductId: ''
   },
 
   onLoad() {
@@ -17,9 +30,21 @@ Page({
   },
 
   onShow() {
-    this.setData({
-      isLoggedIn: getApp().isLoggedIn()
-    })
+    const isLoggedIn = getApp().isLoggedIn()
+    const pendingCartProductId = this.data.pendingCartProductId
+
+    this.setData({ isLoggedIn })
+
+    if (isLoggedIn && pendingCartProductId) {
+      this.setData({ pendingCartProductId: '' })
+      this.addProductToCart(pendingCartProductId)
+      return
+    }
+
+    if (!isLoggedIn && pendingCartProductId) {
+      this.setData({ pendingCartProductId: '' })
+    }
+
     this.syncCart()
   },
 
@@ -94,15 +119,22 @@ Page({
       return
     }
 
-    const loggedIn = await getApp().requireLogin({
-      reason: authReasons.addCart,
-      redirect: '/pages/index/index'
-    })
+    if (!getApp().isLoggedIn()) {
+      const shouldLogin = await showLoginConfirm()
 
-    if (!loggedIn) {
+      if (!shouldLogin) {
+        return
+      }
+
+      this.setData({ pendingCartProductId: id })
+      await getApp().requireLogin()
       return
     }
 
+    await this.addProductToCart(id)
+  },
+
+  async addProductToCart(id) {
     try {
       const cart = await api.addCart({
         productId: id,

@@ -59,7 +59,9 @@ App({
       url += `?redirect=${redirect}&reason=${reason}`
     }
 
-    wx.navigateTo({ url })
+    wx.navigateTo({
+      url
+    })
     return false
   },
 

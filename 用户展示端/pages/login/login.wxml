@@ -1,32 +1,41 @@
-<view class="page-shell login-page">
-  <view class="login-hero">
-    <view class="login-badge">拼豆手作商城</view>
-    <view class="login-title">把喜欢的颜色和配件，安安静静地收进购物车。</view>
-    <view class="login-copy">
-      登录后可同步购物车、收货地址和订单进度。未登录也可以继续浏览商品。
-    </view>
-
-    <view class="hero-points">
-      <view class="hero-point">微信授权登录，流程更顺</view>
-      <view class="hero-point">购物车、订单、地址一键同步</view>
-      <view class="hero-point">支付和售后状态随时可查</view>
+<view class="login-page">
+  <view class="custom-navigation" style="padding-top: {{statusBarHeight}}px;">
+    <view class="navigation-row" style="height: {{navigationBarHeight}}px;">
+      <view class="back-button" bindtap="goBack" aria-label="返回">
+        <view class="back-icon"></view>
+      </view>
     </view>
   </view>
 
-  <view class="login-panel">
-    <view class="panel-title">欢迎回来</view>
-    <view class="panel-subtitle">
-      <block wx:if="{{reason}}">{{reason}}</block>
-      <block wx:else>登录后继续你的下单流程。</block>
-    </view>
+  <view class="welcome-block">
+    <view class="hello-text">Hello!</view>
+    <view class="welcome-title">欢迎来到 指尖派</view>
+  </view>
 
-    <button class="login-button" loading="{{submitting}}" bindtap="handleLogin">
-      微信一键登录
+  <view class="login-actions">
+    <button
+      class="login-button"
+      loading="{{submitting}}"
+      disabled="{{submitting}}"
+      bindtap="handleLogin"
+    >
+      一键登录
     </button>
-    <button class="ghost-button" bindtap="continueBrowse">先逛逛</button>
 
-    <view class="login-tip">
-      登录即表示你同意使用微信身份完成购物相关服务。
+    <view class="agreement-row">
+      <view
+        class="agreement-checkbox {{agreed ? 'agreement-checkbox-checked' : ''}}"
+        bindtap="toggleAgreement"
+        aria-label="{{agreed ? '取消同意协议' : '同意协议'}}"
+      >
+        <view wx:if="{{agreed}}" class="agreement-checkmark"></view>
+      </view>
+      <view class="agreement-copy">
+        <text>我已阅读并同意</text>
+        <text class="agreement-link" data-title="指尖派用户协议" catchtap="showAgreement">指尖派用户协议</text>
+        <text>、</text>
+        <text class="agreement-link" data-title="隐私政策" catchtap="showAgreement">隐私政策</text>
+      </view>
     </view>
   </view>
 </view>

@@ -14,19 +14,24 @@ Page({
     }
   },
 
-  onShow() {
+  async onShow() {
     const isLoggedIn = getApp().isLoggedIn()
     this.setData({ isLoggedIn })
 
     if (!isLoggedIn) {
-      getApp().requireLogin({
+      const loggedIn = await getApp().requireLogin({
         reason: authReasons.address,
         redirect: '/pages/address/address'
       })
-      return
+
+      if (!loggedIn) {
+        return
+      }
+
+      this.setData({ isLoggedIn: true })
     }
 
-    this.loadAddress()
+    await this.loadAddress()
   },
 
   async loadAddress() {
