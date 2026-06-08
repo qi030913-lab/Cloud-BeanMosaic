@@ -12,7 +12,7 @@
 </template>
 
 <script setup>
-import * as echarts from 'echarts'
+import echarts from '../lib/echarts'
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 const props = defineProps({
