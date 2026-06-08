@@ -64,6 +64,26 @@ function unifiedOrder(data) {
   return post('/api/mini/pay/unifiedOrder', data)
 }
 
+function getSupportConversation() {
+  return get('/api/mini/support/conversation')
+}
+
+function getSupportConversationDetail(params) {
+  return get('/api/mini/support/conversation/detail', params)
+}
+
+function listSupportMessages(params) {
+  return get('/api/mini/support/message/list', params)
+}
+
+function sendSupportMessage(data) {
+  return post('/api/mini/support/message/send', data)
+}
+
+function closeSupportConversation(data) {
+  return post('/api/mini/support/conversation/close', data)
+}
+
 module.exports = {
   login,
   listCategories,
@@ -76,5 +96,10 @@ module.exports = {
   createOrder,
   listOrders,
   updateOrderStatus,
-  unifiedOrder
+  unifiedOrder,
+  getSupportConversation,
+  getSupportConversationDetail,
+  listSupportMessages,
+  sendSupportMessage,
+  closeSupportConversation
 }

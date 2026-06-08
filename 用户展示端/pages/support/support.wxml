@@ -1,0 +1,73 @@
+<view class="support-page">
+  <view class="support-header">
+    <view class="agent-avatar">客</view>
+    <view class="agent-info">
+      <view class="agent-name">拼豆商城客服</view>
+      <view class="agent-status">
+        <text class="status-dot"></text>
+        服务时间 09:00-21:00
+      </view>
+    </view>
+    <view
+      wx:if="{{conversation && conversation.status === 'OPEN'}}"
+      class="close-link"
+      bindtap="closeConversation"
+    >
+      结束咨询
+    </view>
+  </view>
+
+  <scroll-view
+    class="message-list"
+    scroll-y
+    enhanced
+    show-scrollbar="{{false}}"
+    scroll-with-animation
+    scroll-into-view="{{scrollIntoView}}"
+  >
+    <view wx:if="{{loading}}" class="state-card">正在接入客服...</view>
+
+    <view wx:elif="{{!messages.length}}" class="state-card">
+      暂无消息，您可以直接描述遇到的问题。
+    </view>
+
+    <view
+      wx:for="{{messages}}"
+      wx:key="id"
+      id="message-{{item.id}}"
+      class="message-row {{item.senderType === 'USER' ? 'message-row-user' : 'message-row-agent'}}"
+    >
+      <view wx:if="{{item.senderType !== 'USER'}}" class="message-avatar">客</view>
+      <view class="message-body">
+        <view class="message-bubble">{{item.content}}</view>
+        <view class="message-time">{{item.createdAt}}</view>
+      </view>
+    </view>
+
+    <view class="message-bottom-space"></view>
+  </scroll-view>
+
+  <view wx:if="{{conversation && conversation.status === 'CLOSED'}}" class="closed-bar">
+    <text>本次咨询已结束</text>
+    <view class="restart-button" bindtap="startNewConversation">发起新咨询</view>
+  </view>
+
+  <view wx:else class="composer">
+    <textarea
+      class="composer-input"
+      value="{{draft}}"
+      maxlength="1000"
+      auto-height
+      cursor-spacing="24"
+      placeholder="请输入您想咨询的问题"
+      bindinput="handleDraftInput"
+    />
+    <button
+      class="send-button {{!draft || sending ? 'send-button-disabled' : ''}}"
+      disabled="{{!draft || sending}}"
+      bindtap="sendMessage"
+    >
+      {{sending ? '发送中' : '发送'}}
+    </button>
+  </view>
+</view>

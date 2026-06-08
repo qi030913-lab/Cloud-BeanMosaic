@@ -64,6 +64,17 @@ Page({
       return
     }
 
+    if (key === 'support') {
+      const loggedIn = await getApp().requireLogin({
+        reason: authReasons.support,
+        redirect: '/pages/support/support'
+      })
+      if (loggedIn) {
+        wx.navigateTo({ url: '/pages/support/support' })
+      }
+      return
+    }
+
     wx.showToast({
       title: '功能持续完善中',
       icon: 'none'

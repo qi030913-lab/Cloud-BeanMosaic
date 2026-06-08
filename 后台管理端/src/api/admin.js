@@ -71,3 +71,19 @@ export function deliverOrder(payload) {
 export function fetchUserPage(params) {
   return get('/api/admin/user/page', params)
 }
+
+export function fetchSupportConversations(params) {
+  return get('/api/admin/support/conversation/list', params)
+}
+
+export function fetchSupportMessages(params) {
+  return get('/api/admin/support/message/list', params)
+}
+
+export function sendSupportMessage(payload) {
+  return post('/api/admin/support/message/send', payload)
+}
+
+export function updateSupportConversationStatus(payload) {
+  return post('/api/admin/support/conversation/status', payload)
+}

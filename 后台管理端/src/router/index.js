@@ -7,6 +7,7 @@ import ProductView from '../views/ProductView.vue'
 import InventoryView from '../views/InventoryView.vue'
 import OrderView from '../views/OrderView.vue'
 import UserView from '../views/UserView.vue'
+import SupportView from '../views/SupportView.vue'
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -54,6 +55,12 @@ const router = createRouter({
           name: 'users',
           component: UserView,
           meta: { title: '用户管理' }
+        },
+        {
+          path: 'support',
+          name: 'support',
+          component: SupportView,
+          meta: { title: '在线客服' }
         }
       ]
     }

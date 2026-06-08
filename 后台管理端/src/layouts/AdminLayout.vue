@@ -37,6 +37,10 @@
           <el-icon><User /></el-icon>
           <span>用户管理</span>
         </el-menu-item>
+        <el-menu-item index="/admin/support">
+          <el-icon><ChatDotRound /></el-icon>
+          <span>在线客服</span>
+        </el-menu-item>
       </el-menu>
     </el-aside>
 
