@@ -179,12 +179,13 @@ public class DatabaseShopService {
     @Transactional
     public MiniModels.AddressVO saveDefaultAddress(MiniModels.AddressSaveRequest request) {
         Long userId = currentUserId();
-        addressMapper.clearDefault(userId);
         AddressEntity entity = addressMapper.findDefaultByUserId(userId);
 
         if (entity == null) {
             entity = new AddressEntity();
             entity.setUserId(userId);
+        } else {
+            addressMapper.clearDefault(userId);
         }
 
         entity.setReceiverName(request.receiverName());
@@ -240,10 +241,7 @@ public class DatabaseShopService {
             totalAmount = totalAmount.add(product.getPrice().multiply(BigDecimal.valueOf(submitItem.quantity())));
         }
 
-        AddressEntity address = addressMapper.findDefaultByUserId(userId);
-        if (address == null) {
-            throw new BusinessException("请先保存默认地址");
-        }
+        AddressEntity address = toAddressEntity(userId, request.address());
 
         OrderEntity order = new OrderEntity();
         order.setOrderNo(generateOrderNo());
@@ -793,6 +791,19 @@ public class DatabaseShopService {
 
     private String generateProductCode(String categoryId) {
         return categoryId + "-" + UUID.randomUUID().toString().replace("-", "").substring(0, 8).toLowerCase(Locale.ROOT);
+    }
+
+    private AddressEntity toAddressEntity(Long userId, MiniModels.AddressSaveRequest request) {
+        AddressEntity entity = new AddressEntity();
+        entity.setUserId(userId);
+        entity.setReceiverName(request.receiverName());
+        entity.setReceiverPhone(request.receiverPhone());
+        entity.setProvince(request.province());
+        entity.setCity(request.city());
+        entity.setDistrict(request.district());
+        entity.setDetailAddress(request.detailAddress());
+        entity.setIsDefault(false);
+        return entity;
     }
 
     private String joinAddress(AddressEntity entity) {
