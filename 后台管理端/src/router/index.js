@@ -1,13 +1,14 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { hasLoginSession } from '../api/http'
-import LoginView from '../views/LoginView.vue'
-import AdminLayout from '../layouts/AdminLayout.vue'
-import DashboardView from '../views/DashboardView.vue'
-import ProductView from '../views/ProductView.vue'
-import InventoryView from '../views/InventoryView.vue'
-import OrderView from '../views/OrderView.vue'
-import UserView from '../views/UserView.vue'
-import SupportView from '../views/SupportView.vue'
+
+const LoginView = () => import('../views/LoginView.vue')
+const AdminLayout = () => import('../layouts/AdminLayout.vue')
+const DashboardView = () => import('../views/DashboardView.vue')
+const ProductView = () => import('../views/ProductView.vue')
+const InventoryView = () => import('../views/InventoryView.vue')
+const OrderView = () => import('../views/OrderView.vue')
+const UserView = () => import('../views/UserView.vue')
+const SupportView = () => import('../views/SupportView.vue')
 
 const router = createRouter({
   history: createWebHashHistory(),
