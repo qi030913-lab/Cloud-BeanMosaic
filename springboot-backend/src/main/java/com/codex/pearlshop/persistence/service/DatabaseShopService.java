@@ -1,6 +1,7 @@
 package com.codex.pearlshop.persistence.service;
 
 import com.codex.pearlshop.admin.auth.AdminAuthTokenService;
+import com.codex.pearlshop.admin.auth.AdminPasswordService;
 import com.codex.pearlshop.admin.model.AdminModels;
 import com.codex.pearlshop.common.api.PageResponse;
 import com.codex.pearlshop.common.exception.BusinessException;
@@ -55,6 +56,7 @@ public class DatabaseShopService {
 
     private final AdminMapper adminMapper;
     private final AdminAuthTokenService adminAuthTokenService;
+    private final AdminPasswordService adminPasswordService;
     private final CategoryMapper categoryMapper;
     private final ProductMapper productMapper;
     private final UserMapper userMapper;
@@ -68,6 +70,7 @@ public class DatabaseShopService {
 
     public DatabaseShopService(AdminMapper adminMapper,
                                AdminAuthTokenService adminAuthTokenService,
+                               AdminPasswordService adminPasswordService,
                                CategoryMapper categoryMapper,
                                ProductMapper productMapper,
                                UserMapper userMapper,
@@ -80,6 +83,7 @@ public class DatabaseShopService {
                                WechatPayGatewayService wechatPayGatewayService) {
         this.adminMapper = adminMapper;
         this.adminAuthTokenService = adminAuthTokenService;
+        this.adminPasswordService = adminPasswordService;
         this.categoryMapper = categoryMapper;
         this.productMapper = productMapper;
         this.userMapper = userMapper;
@@ -97,11 +101,14 @@ public class DatabaseShopService {
         if (admin == null) {
             throw new BusinessException("账号不存在");
         }
-        if (!admin.getPassword().equals(request.password())) {
+        if (!adminPasswordService.matches(request.password(), admin.getPassword())) {
             throw new BusinessException("密码错误");
         }
         if (!Integer.valueOf(1).equals(admin.getStatus())) {
             throw new BusinessException("账号已停用");
+        }
+        if (adminPasswordService.needsUpgrade(admin.getPassword())) {
+            adminMapper.updatePassword(admin.getId(), adminPasswordService.encode(request.password()));
         }
         String token = adminAuthTokenService.generateToken(admin.getId(), admin.getUsername(), admin.getRoleCode());
         return new AdminModels.LoginVO(token, admin.getUsername(), List.of(admin.getRoleCode()));

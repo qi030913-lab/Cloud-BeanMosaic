@@ -13,7 +13,7 @@ DELETE FROM oms_cart
 WHERE user_id IN (1, 2, 3);
 
 INSERT INTO sys_admin (username, password, display_name, role_code, status)
-VALUES ('admin', '123456', '系统管理员', 'SUPER_ADMIN', 1)
+VALUES ('admin', '$2a$10$bg0F7lCT8VEQfJ5yl4jX6uNiG99nmCaTKtyfO3O5OVwOB1p5MNDoS', '系统管理员', 'SUPER_ADMIN', 1)
 ON DUPLICATE KEY UPDATE
   password = VALUES(password),
   display_name = VALUES(display_name),
