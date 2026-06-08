@@ -1,9 +1,14 @@
 package com.codex.pearlshop.mini.controller;
 
 import com.codex.pearlshop.common.api.ApiResponse;
+import com.codex.pearlshop.common.exception.BusinessException;
 import com.codex.pearlshop.mini.model.MiniModels;
 import com.codex.pearlshop.mini.service.MiniShopService;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,6 +25,8 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/mini")
 public class MiniShopController {
+
+    private static final Logger log = LoggerFactory.getLogger(MiniShopController.class);
 
     private final MiniShopService miniShopService;
 
@@ -91,7 +98,7 @@ public class MiniShopController {
     }
 
     @PostMapping("/pay/notify")
-    public ResponseEntity<String> payNotify(
+    public ResponseEntity<?> payNotify(
             @RequestHeader(value = "Wechatpay-Serial", required = false) String serial,
             @RequestHeader(value = "Wechatpay-Nonce", required = false) String nonce,
             @RequestHeader(value = "Wechatpay-Signature", required = false) String signature,
@@ -106,7 +113,33 @@ public class MiniShopController {
                 timestamp,
                 signType
         );
-        miniShopService.handlePaymentNotify(headers, body);
-        return ResponseEntity.ok("success");
+        try {
+            miniShopService.handlePaymentNotify(headers, body);
+            return ResponseEntity.noContent().build();
+        } catch (BusinessException exception) {
+            HttpStatus status = resolveNotifyStatus(exception.getCode());
+            log.warn("Wechat Pay notify failed with status {}", status.value(), exception);
+            return ResponseEntity.status(status)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(new NotifyFailureResponse("FAIL", exception.getMessage()));
+        } catch (Exception exception) {
+            log.error("Unexpected Wechat Pay notify failure", exception);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(new NotifyFailureResponse("FAIL", "服务器内部错误"));
+        }
+    }
+
+    private HttpStatus resolveNotifyStatus(int code) {
+        if (code >= 400 && code < 500) {
+            return HttpStatus.BAD_REQUEST;
+        }
+        return HttpStatus.INTERNAL_SERVER_ERROR;
+    }
+
+    private record NotifyFailureResponse(
+            String code,
+            String message
+    ) {
     }
 }
