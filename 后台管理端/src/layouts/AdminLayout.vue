@@ -70,6 +70,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { Box, ChatDotRound, DataLine, Goods, List, User } from '@element-plus/icons-vue'
 import { clearLoginSession, getStoredProfile } from '../api/http'
 
 const route = useRoute()
