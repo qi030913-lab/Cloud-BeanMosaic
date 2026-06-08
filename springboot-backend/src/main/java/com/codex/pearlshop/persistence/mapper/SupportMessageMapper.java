@@ -23,6 +23,20 @@ public interface SupportMessageMapper {
     List<SupportMessageEntity> findAfterId(@Param("conversationId") Long conversationId,
                                            @Param("afterId") Long afterId);
 
+    @Select("""
+            SELECT id, conversation_id, sender_type, sender_id, content, created_at
+            FROM (
+                SELECT id, conversation_id, sender_type, sender_id, content, created_at
+                FROM cs_message
+                WHERE conversation_id = #{conversationId}
+                ORDER BY id DESC
+                LIMIT #{limit}
+            ) recent_messages
+            ORDER BY id ASC
+            """)
+    List<SupportMessageEntity> findLatest(@Param("conversationId") Long conversationId,
+                                          @Param("limit") int limit);
+
     @Insert("""
             INSERT INTO cs_message (conversation_id, sender_type, sender_id, content, created_at)
             VALUES (#{conversationId}, #{senderType}, #{senderId}, #{content}, #{createdAt})

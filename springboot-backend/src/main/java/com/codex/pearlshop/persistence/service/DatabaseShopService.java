@@ -1,5 +1,6 @@
 package com.codex.pearlshop.persistence.service;
 
+import com.codex.pearlshop.admin.auth.AdminAuthTokenService;
 import com.codex.pearlshop.admin.model.AdminModels;
 import com.codex.pearlshop.common.api.PageResponse;
 import com.codex.pearlshop.common.exception.BusinessException;
@@ -53,6 +54,7 @@ public class DatabaseShopService {
     private static final int PAY_STATUS_PAID = 1;
 
     private final AdminMapper adminMapper;
+    private final AdminAuthTokenService adminAuthTokenService;
     private final CategoryMapper categoryMapper;
     private final ProductMapper productMapper;
     private final UserMapper userMapper;
@@ -65,6 +67,7 @@ public class DatabaseShopService {
     private final WechatPayGatewayService wechatPayGatewayService;
 
     public DatabaseShopService(AdminMapper adminMapper,
+                               AdminAuthTokenService adminAuthTokenService,
                                CategoryMapper categoryMapper,
                                ProductMapper productMapper,
                                UserMapper userMapper,
@@ -76,6 +79,7 @@ public class DatabaseShopService {
                                WechatMiniLoginService wechatMiniLoginService,
                                WechatPayGatewayService wechatPayGatewayService) {
         this.adminMapper = adminMapper;
+        this.adminAuthTokenService = adminAuthTokenService;
         this.categoryMapper = categoryMapper;
         this.productMapper = productMapper;
         this.userMapper = userMapper;
@@ -96,7 +100,11 @@ public class DatabaseShopService {
         if (!admin.getPassword().equals(request.password())) {
             throw new BusinessException("密码错误");
         }
-        return new AdminModels.LoginVO("mock-jwt-token", admin.getUsername(), List.of(admin.getRoleCode()));
+        if (!Integer.valueOf(1).equals(admin.getStatus())) {
+            throw new BusinessException("账号已停用");
+        }
+        String token = adminAuthTokenService.generateToken(admin.getId(), admin.getUsername(), admin.getRoleCode());
+        return new AdminModels.LoginVO(token, admin.getUsername(), List.of(admin.getRoleCode()));
     }
 
     public MiniModels.LoginVO miniLogin(String code) {

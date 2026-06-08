@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @EnableConfigurationProperties({
+        AdminAuthProperties.class,
         MiniAuthProperties.class,
         WechatMiniProperties.class,
         WechatPayProperties.class

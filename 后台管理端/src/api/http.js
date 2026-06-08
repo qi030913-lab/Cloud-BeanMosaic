@@ -31,6 +31,11 @@ function parseStoredJson(key) {
   }
 }
 
+export function clearLoginSession() {
+  localStorage.removeItem(TOKEN_STORAGE_KEY)
+  localStorage.removeItem(PROFILE_STORAGE_KEY)
+}
+
 async function request(path, options = {}) {
   const { method = 'GET', data, headers = {} } = options
   const token = localStorage.getItem(TOKEN_STORAGE_KEY)
@@ -63,6 +68,9 @@ async function request(path, options = {}) {
   }
 
   if (!response.ok) {
+    if (response.status === 401) {
+      clearLoginSession()
+    }
     throw new Error(payload?.message || `请求失败（${response.status}）`)
   }
 
@@ -71,6 +79,9 @@ async function request(path, options = {}) {
   }
 
   if (payload.code !== 0) {
+    if (payload.code === 401) {
+      clearLoginSession()
+    }
     throw new Error(payload.message || '请求失败')
   }
 
@@ -97,11 +108,6 @@ export function persistLoginSession(payload) {
       roles: payload.roles || []
     })
   )
-}
-
-export function clearLoginSession() {
-  localStorage.removeItem(TOKEN_STORAGE_KEY)
-  localStorage.removeItem(PROFILE_STORAGE_KEY)
 }
 
 export function hasLoginSession() {

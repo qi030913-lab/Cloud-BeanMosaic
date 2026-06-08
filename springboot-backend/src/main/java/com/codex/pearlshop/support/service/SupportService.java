@@ -1,5 +1,6 @@
 package com.codex.pearlshop.support.service;
 
+import com.codex.pearlshop.admin.auth.AdminUserContext;
 import com.codex.pearlshop.common.exception.BusinessException;
 import com.codex.pearlshop.mini.auth.MiniUserContext;
 import com.codex.pearlshop.persistence.entity.SupportConversationEntity;
@@ -19,6 +20,7 @@ import java.util.Locale;
 @Service
 public class SupportService {
 
+    private static final int INITIAL_MESSAGE_LIMIT = 200;
     private static final String STATUS_OPEN = "OPEN";
     private static final String STATUS_CLOSED = "CLOSED";
     private static final String SENDER_USER = "USER";
@@ -131,7 +133,8 @@ public class SupportService {
         requireOpen(conversation);
 
         String content = normalizeContent(request.content());
-        SupportMessageEntity message = createMessage(conversation.getId(), SENDER_AGENT, 0L, content);
+        Long adminId = AdminUserContext.get() == null ? 0L : AdminUserContext.get().adminId();
+        SupportMessageEntity message = createMessage(conversation.getId(), SENDER_AGENT, adminId, content);
         conversationMapper.touchAfterAgentMessage(conversation.getId(), content);
         return toMessageVO(message);
     }
@@ -148,7 +151,10 @@ public class SupportService {
 
     private List<SupportModels.MessageVO> listMessages(Long conversationId, Long afterId) {
         long safeAfterId = afterId == null ? 0L : Math.max(afterId, 0L);
-        return messageMapper.findAfterId(conversationId, safeAfterId).stream()
+        List<SupportMessageEntity> entities = safeAfterId <= 0
+                ? messageMapper.findLatest(conversationId, INITIAL_MESSAGE_LIMIT)
+                : messageMapper.findAfterId(conversationId, safeAfterId);
+        return entities.stream()
                 .map(this::toMessageVO)
                 .toList();
     }
