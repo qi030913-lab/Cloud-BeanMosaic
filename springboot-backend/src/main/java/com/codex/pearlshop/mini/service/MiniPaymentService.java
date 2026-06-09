@@ -2,7 +2,7 @@ package com.codex.pearlshop.mini.service;
 
 import com.codex.pearlshop.common.exception.BusinessException;
 import com.codex.pearlshop.mini.auth.MiniSessionUser;
-import com.codex.pearlshop.mini.model.MiniModels;
+import com.codex.pearlshop.mini.model.MiniPaymentModels;
 import com.codex.pearlshop.persistence.entity.OrderEntity;
 import com.codex.pearlshop.persistence.entity.PayTransactionEntity;
 import com.codex.pearlshop.persistence.mapper.PayTransactionMapper;
@@ -37,7 +37,7 @@ public class MiniPaymentService {
     }
 
     @Transactional
-    public MiniModels.PayPrepareVO unifiedOrder(String orderNo) {
+    public MiniPaymentModels.PayPrepareVO unifiedOrder(String orderNo) {
         OrderEntity order = miniOrderService.requireOwnedOrder(orderNo);
         if (order.getOrderStatus() != paymentLifecycleService.pendingPayStatus()
                 || order.getPayStatus() != paymentLifecycleService.unpaidStatus()) {
@@ -45,7 +45,7 @@ public class MiniPaymentService {
         }
 
         MiniSessionUser currentUser = miniSessionSupport.requireCurrentUser();
-        MiniModels.PayPrepareVO payPrepareVO = wechatPayGatewayService.prepay(
+        MiniPaymentModels.PayPrepareVO payPrepareVO = wechatPayGatewayService.prepay(
                 order,
                 currentUser.openId(),
                 ShopFormatSupport.buildOrderDescription(order.getOrderNo())
@@ -78,7 +78,7 @@ public class MiniPaymentService {
     }
 
     @Transactional
-    public void handlePaymentNotify(MiniModels.PaymentNotifyHeaders headers, String body) {
+    public void handlePaymentNotify(MiniPaymentModels.PaymentNotifyHeaders headers, String body) {
         Transaction transaction = wechatPayGatewayService.parseTransaction(headers, body);
         if (transaction.getTradeState() != Transaction.TradeStateEnum.SUCCESS) {
             return;

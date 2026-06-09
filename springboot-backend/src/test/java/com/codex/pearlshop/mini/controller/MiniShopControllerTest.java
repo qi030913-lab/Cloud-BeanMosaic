@@ -1,7 +1,7 @@
 package com.codex.pearlshop.mini.controller;
 
 import com.codex.pearlshop.common.exception.BusinessException;
-import com.codex.pearlshop.mini.model.MiniModels;
+import com.codex.pearlshop.mini.model.MiniPaymentModels;
 import com.codex.pearlshop.mini.service.MiniShopService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,7 +28,7 @@ class MiniShopControllerTest {
     @Test
     void payNotifyReturnsNoContentWhenHandledSuccessfully() {
         doNothing().when(miniShopService).handlePaymentNotify(
-                new MiniModels.PaymentNotifyHeaders("serial", "nonce", "signature", "timestamp", "RSA"),
+                new MiniPaymentModels.PaymentNotifyHeaders("serial", "nonce", "signature", "timestamp", "RSA"),
                 "{\"event\":\"ok\"}"
         );
 
@@ -48,7 +48,7 @@ class MiniShopControllerTest {
     void payNotifyReturnsBadRequestForBusinessValidationFailure() {
         doThrow(new BusinessException(400, "invalid notify"))
                 .when(miniShopService)
-                .handlePaymentNotify(new MiniModels.PaymentNotifyHeaders("serial", "nonce", "signature", "timestamp", "RSA"),
+                .handlePaymentNotify(new MiniPaymentModels.PaymentNotifyHeaders("serial", "nonce", "signature", "timestamp", "RSA"),
                         "{\"event\":\"bad\"}");
 
         ResponseEntity<?> response = miniShopController.payNotify(
@@ -69,7 +69,7 @@ class MiniShopControllerTest {
     void payNotifyReturnsServerErrorForUnexpectedException() {
         doThrow(new IllegalStateException("boom"))
                 .when(miniShopService)
-                .handlePaymentNotify(new MiniModels.PaymentNotifyHeaders("serial", "nonce", "signature", "timestamp", "RSA"),
+                .handlePaymentNotify(new MiniPaymentModels.PaymentNotifyHeaders("serial", "nonce", "signature", "timestamp", "RSA"),
                         "{\"event\":\"boom\"}");
 
         ResponseEntity<?> response = miniShopController.payNotify(

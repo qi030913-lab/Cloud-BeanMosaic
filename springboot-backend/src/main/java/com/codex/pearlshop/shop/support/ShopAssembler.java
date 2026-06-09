@@ -1,7 +1,10 @@
 package com.codex.pearlshop.shop.support;
 
 import com.codex.pearlshop.admin.model.AdminModels;
-import com.codex.pearlshop.mini.model.MiniModels;
+import com.codex.pearlshop.mini.model.MiniAddressModels;
+import com.codex.pearlshop.mini.model.MiniCartModels;
+import com.codex.pearlshop.mini.model.MiniCatalogModels;
+import com.codex.pearlshop.mini.model.MiniOrderModels;
 import com.codex.pearlshop.persistence.entity.AddressEntity;
 import com.codex.pearlshop.persistence.entity.CartItemEntity;
 import com.codex.pearlshop.persistence.entity.OrderEntity;
@@ -21,8 +24,8 @@ public class ShopAssembler {
         this.orderItemMapper = orderItemMapper;
     }
 
-    public MiniModels.ProductVO toMiniProduct(ProductEntity entity) {
-        return new MiniModels.ProductVO(
+    public MiniCatalogModels.ProductVO toMiniProduct(ProductEntity entity) {
+        return new MiniCatalogModels.ProductVO(
                 entity.getProductCode(),
                 entity.getCategoryCode(),
                 entity.getCategoryName(),
@@ -36,9 +39,9 @@ public class ShopAssembler {
         );
     }
 
-    public MiniModels.CartListVO toMiniCartList(List<CartItemEntity> entities) {
-        List<MiniModels.CartItemVO> items = entities.stream()
-                .map(item -> new MiniModels.CartItemVO(
+    public MiniCartModels.CartListVO toMiniCartList(List<CartItemEntity> entities) {
+        List<MiniCartModels.CartItemVO> items = entities.stream()
+                .map(item -> new MiniCartModels.CartItemVO(
                         item.getProductCode(),
                         item.getCategoryCode(),
                         item.getCategoryName(),
@@ -57,11 +60,11 @@ public class ShopAssembler {
                 .map(item -> item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        return new MiniModels.CartListVO(items, new MiniModels.CartSummaryVO(count, ShopFormatSupport.formatAmount(amount)));
+        return new MiniCartModels.CartListVO(items, new MiniCartModels.CartSummaryVO(count, ShopFormatSupport.formatAmount(amount)));
     }
 
-    public MiniModels.AddressVO toMiniAddress(AddressEntity entity) {
-        return new MiniModels.AddressVO(
+    public MiniAddressModels.AddressVO toMiniAddress(AddressEntity entity) {
+        return new MiniAddressModels.AddressVO(
                 entity.getId(),
                 entity.getReceiverName(),
                 entity.getReceiverPhone(),
@@ -73,9 +76,9 @@ public class ShopAssembler {
         );
     }
 
-    public MiniModels.OrderVO toMiniOrder(OrderEntity order) {
-        List<MiniModels.OrderItemVO> items = orderItemMapper.findByOrderNo(order.getOrderNo()).stream()
-                .map(item -> new MiniModels.OrderItemVO(
+    public MiniOrderModels.OrderVO toMiniOrder(OrderEntity order) {
+        List<MiniOrderModels.OrderItemVO> items = orderItemMapper.findByOrderNo(order.getOrderNo()).stream()
+                .map(item -> new MiniOrderModels.OrderItemVO(
                         item.getProductCode(),
                         item.getProductName(),
                         ShopFormatSupport.formatAmount(item.getPrice()),
@@ -84,7 +87,7 @@ public class ShopAssembler {
                 ))
                 .toList();
 
-        return new MiniModels.OrderVO(
+        return new MiniOrderModels.OrderVO(
                 order.getOrderNo(),
                 order.getOrderNo(),
                 ShopStatusSupport.orderStatusText(order.getOrderStatus()),

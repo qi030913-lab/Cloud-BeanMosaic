@@ -1,6 +1,11 @@
 package com.codex.pearlshop.mini.service;
 
-import com.codex.pearlshop.mini.model.MiniModels;
+import com.codex.pearlshop.mini.model.MiniAddressModels;
+import com.codex.pearlshop.mini.model.MiniAuthModels;
+import com.codex.pearlshop.mini.model.MiniCartModels;
+import com.codex.pearlshop.mini.model.MiniCatalogModels;
+import com.codex.pearlshop.mini.model.MiniOrderModels;
+import com.codex.pearlshop.mini.model.MiniPaymentModels;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -29,55 +34,55 @@ public class MiniShopService {
         this.miniPaymentService = miniPaymentService;
     }
 
-    public MiniModels.LoginVO login(MiniModels.LoginRequest request) {
+    public MiniAuthModels.LoginVO login(MiniAuthModels.LoginRequest request) {
         return wechatMiniLoginService.login(request.code());
     }
 
-    public List<MiniModels.CategoryVO> listCategories() {
+    public List<MiniCatalogModels.CategoryVO> listCategories() {
         return miniCatalogService.listCategories();
     }
 
-    public List<MiniModels.ProductVO> listProducts(String categoryId, String keyword) {
+    public List<MiniCatalogModels.ProductVO> listProducts(String categoryId, String keyword) {
         return miniCatalogService.listProducts(categoryId, keyword);
     }
 
-    public MiniModels.CartListVO getCart() {
+    public MiniCartModels.CartListVO getCart() {
         return miniCartService.getCart();
     }
 
-    public MiniModels.CartListVO addCart(MiniModels.CartAddRequest request) {
+    public MiniCartModels.CartListVO addCart(MiniCartModels.CartAddRequest request) {
         return miniCartService.addCartItem(request.productId(), request.quantity());
     }
 
-    public MiniModels.CartListVO updateCart(MiniModels.CartUpdateRequest request) {
+    public MiniCartModels.CartListVO updateCart(MiniCartModels.CartUpdateRequest request) {
         return miniCartService.updateCartItem(request.productId(), request.quantity());
     }
 
-    public MiniModels.AddressVO getDefaultAddress() {
+    public MiniAddressModels.AddressVO getDefaultAddress() {
         return miniAddressService.getDefaultAddress();
     }
 
-    public MiniModels.AddressVO saveAddress(MiniModels.AddressSaveRequest request) {
+    public MiniAddressModels.AddressVO saveAddress(MiniAddressModels.AddressSaveRequest request) {
         return miniAddressService.saveDefaultAddress(request);
     }
 
-    public MiniModels.OrderVO createOrder(MiniModels.CreateOrderRequest request) {
+    public MiniOrderModels.OrderVO createOrder(MiniOrderModels.CreateOrderRequest request) {
         return miniOrderService.createOrder(request);
     }
 
-    public List<MiniModels.OrderVO> listOrders(String status) {
+    public List<MiniOrderModels.OrderVO> listOrders(String status) {
         return miniOrderService.listOrders(status);
     }
 
-    public MiniModels.OrderVO updateOrderStatus(MiniModels.OrderStatusUpdateRequest request) {
+    public MiniOrderModels.OrderVO updateOrderStatus(MiniOrderModels.OrderStatusUpdateRequest request) {
         return miniOrderService.updateOrderStatus(request.resolvedOrderNo(), request.status());
     }
 
-    public MiniModels.PayPrepareVO unifiedOrder(MiniModels.PayUnifiedOrderRequest request) {
+    public MiniPaymentModels.PayPrepareVO unifiedOrder(MiniPaymentModels.PayUnifiedOrderRequest request) {
         return miniPaymentService.unifiedOrder(request.resolvedOrderNo());
     }
 
-    public void handlePaymentNotify(MiniModels.PaymentNotifyHeaders headers, String body) {
+    public void handlePaymentNotify(MiniPaymentModels.PaymentNotifyHeaders headers, String body) {
         miniPaymentService.handlePaymentNotify(headers, body);
     }
 }

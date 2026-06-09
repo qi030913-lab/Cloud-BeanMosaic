@@ -3,7 +3,7 @@ package com.codex.pearlshop.mini.service;
 import com.codex.pearlshop.common.exception.BusinessException;
 import com.codex.pearlshop.config.WechatMiniProperties;
 import com.codex.pearlshop.config.WechatPayProperties;
-import com.codex.pearlshop.mini.model.MiniModels;
+import com.codex.pearlshop.mini.model.MiniPaymentModels;
 import com.codex.pearlshop.persistence.entity.OrderEntity;
 import com.wechat.pay.java.core.exception.ServiceException;
 import com.wechat.pay.java.core.http.HttpHeaders;
@@ -79,7 +79,7 @@ class WechatPayGatewayServiceTest {
         when(jsapiServiceExtensionProvider.getIfAvailable()).thenReturn(jsapiServiceExtension);
         when(jsapiServiceExtension.prepayWithRequestPayment(any())).thenReturn(response);
 
-        MiniModels.PayPrepareVO payPrepareVO = wechatPayGatewayService.prepay(order, "openid-1", "订单支付");
+        MiniPaymentModels.PayPrepareVO payPrepareVO = wechatPayGatewayService.prepay(order, "openid-1", "订单支付");
 
         assertEquals("ORDER-3001", payPrepareVO.orderNo());
         assertEquals("ORDER-3001", payPrepareVO.orderId());

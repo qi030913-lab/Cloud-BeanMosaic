@@ -3,7 +3,7 @@ package com.codex.pearlshop.mini.service;
 import com.codex.pearlshop.common.exception.BusinessException;
 import com.codex.pearlshop.config.WechatMiniProperties;
 import com.codex.pearlshop.mini.auth.MiniAuthTokenService;
-import com.codex.pearlshop.mini.model.MiniModels;
+import com.codex.pearlshop.mini.model.MiniAuthModels;
 import com.codex.pearlshop.persistence.entity.UserEntity;
 import com.codex.pearlshop.persistence.mapper.UserMapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -36,7 +36,7 @@ public class WechatMiniLoginService {
         this.restClient = RestClient.builder().build();
     }
 
-    public MiniModels.LoginVO login(String code) {
+    public MiniAuthModels.LoginVO login(String code) {
         if (!StringUtils.hasText(wechatMiniProperties.getAppId()) || !StringUtils.hasText(wechatMiniProperties.getAppSecret())) {
             throw new BusinessException(500, "请先配置微信小程序 AppID 和 AppSecret");
         }
@@ -91,7 +91,7 @@ public class WechatMiniLoginService {
         }
 
         String token = miniAuthTokenService.generateToken(user.getId(), user.getOpenid());
-        return new MiniModels.LoginVO(user.getId(), user.getOpenid(), token, user.getNickname());
+        return new MiniAuthModels.LoginVO(user.getId(), user.getOpenid(), token, user.getNickname());
     }
 
     private JsonNode parseResponse(String responseBody) {

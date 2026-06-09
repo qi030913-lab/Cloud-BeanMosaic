@@ -1,7 +1,8 @@
 package com.codex.pearlshop.mini.service;
 
 import com.codex.pearlshop.common.exception.BusinessException;
-import com.codex.pearlshop.mini.model.MiniModels;
+import com.codex.pearlshop.mini.model.MiniAddressModels;
+import com.codex.pearlshop.mini.model.MiniOrderModels;
 import com.codex.pearlshop.persistence.entity.AddressEntity;
 import com.codex.pearlshop.persistence.entity.OrderEntity;
 import com.codex.pearlshop.persistence.entity.OrderItemEntity;
@@ -49,7 +50,7 @@ public class MiniOrderService {
         this.wechatPayGatewayService = wechatPayGatewayService;
     }
 
-    public List<MiniModels.OrderVO> listOrders(String statusText) {
+    public List<MiniOrderModels.OrderVO> listOrders(String statusText) {
         Integer status = ShopStatusSupport.parseOrderStatus(statusText);
         return orderMapper.findMiniList(miniSessionSupport.currentUserId(), status).stream()
                 .map(shopAssembler::toMiniOrder)
@@ -57,7 +58,7 @@ public class MiniOrderService {
     }
 
     @Transactional
-    public MiniModels.OrderVO createOrder(MiniModels.CreateOrderRequest request) {
+    public MiniOrderModels.OrderVO createOrder(MiniOrderModels.CreateOrderRequest request) {
         if (request.items() == null || request.items().isEmpty()) {
             throw new BusinessException("订单商品不能为空");
         }
@@ -66,7 +67,7 @@ public class MiniOrderService {
         BigDecimal totalAmount = BigDecimal.ZERO;
         List<OrderItemEntity> items = new ArrayList<>();
 
-        for (MiniModels.OrderSubmitItem submitItem : request.items()) {
+        for (MiniOrderModels.OrderSubmitItem submitItem : request.items()) {
             ProductEntity product = shopEntitySupport.requireProduct(submitItem.productId());
             if (!Boolean.TRUE.equals(product.getOnSale())) {
                 throw new BusinessException(product.getName() + " 已下架");
@@ -114,7 +115,7 @@ public class MiniOrderService {
     }
 
     @Transactional
-    public MiniModels.OrderVO updateOrderStatus(String orderNo, String statusText) {
+    public MiniOrderModels.OrderVO updateOrderStatus(String orderNo, String statusText) {
         OrderEntity order = requireOwnedOrder(orderNo);
         int targetStatus = ShopStatusSupport.orderStatusFromText(statusText);
 
@@ -148,7 +149,7 @@ public class MiniOrderService {
         return order;
     }
 
-    private AddressEntity toAddressEntity(Long userId, MiniModels.AddressSaveRequest request) {
+    private AddressEntity toAddressEntity(Long userId, MiniAddressModels.AddressSaveRequest request) {
         AddressEntity entity = new AddressEntity();
         entity.setUserId(userId);
         entity.setReceiverName(request.receiverName());

@@ -1,6 +1,6 @@
 package com.codex.pearlshop.mini.service;
 
-import com.codex.pearlshop.mini.model.MiniModels;
+import com.codex.pearlshop.mini.model.MiniCatalogModels;
 import com.codex.pearlshop.persistence.mapper.CategoryMapper;
 import com.codex.pearlshop.persistence.mapper.ProductMapper;
 import com.codex.pearlshop.shop.support.ShopAssembler;
@@ -24,13 +24,13 @@ public class MiniCatalogService {
         this.shopAssembler = shopAssembler;
     }
 
-    public List<MiniModels.CategoryVO> listCategories() {
+    public List<MiniCatalogModels.CategoryVO> listCategories() {
         return categoryMapper.findAll().stream()
-                .map(item -> new MiniModels.CategoryVO(item.getCategoryCode(), item.getName(), item.getDescription()))
+                .map(item -> new MiniCatalogModels.CategoryVO(item.getCategoryCode(), item.getName(), item.getDescription()))
                 .toList();
     }
 
-    public List<MiniModels.ProductVO> listProducts(String categoryId, String keyword) {
+    public List<MiniCatalogModels.ProductVO> listProducts(String categoryId, String keyword) {
         return productMapper.findMiniList(ShopFormatSupport.emptyToNull(categoryId), ShopFormatSupport.emptyToNull(keyword)).stream()
                 .map(shopAssembler::toMiniProduct)
                 .toList();

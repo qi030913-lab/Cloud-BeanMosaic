@@ -3,7 +3,7 @@ package com.codex.pearlshop.mini.service;
 import com.codex.pearlshop.common.exception.BusinessException;
 import com.codex.pearlshop.config.WechatMiniProperties;
 import com.codex.pearlshop.config.WechatPayProperties;
-import com.codex.pearlshop.mini.model.MiniModels;
+import com.codex.pearlshop.mini.model.MiniPaymentModels;
 import com.codex.pearlshop.persistence.entity.OrderEntity;
 import com.wechat.pay.java.core.exception.HttpException;
 import com.wechat.pay.java.core.exception.MalformedMessageException;
@@ -49,7 +49,7 @@ public class WechatPayGatewayService {
         return wechatPayProperties.isEnabled();
     }
 
-    public MiniModels.PayPrepareVO prepay(OrderEntity order, String openId, String description) {
+    public MiniPaymentModels.PayPrepareVO prepay(OrderEntity order, String openId, String description) {
         ensurePayConfigured();
         JsapiServiceExtension service = jsapiServiceExtensionProvider.getIfAvailable();
         if (service == null) {
@@ -76,7 +76,7 @@ public class WechatPayGatewayService {
 
         try {
             PrepayWithRequestPaymentResponse response = service.prepayWithRequestPayment(request);
-            return new MiniModels.PayPrepareVO(
+            return new MiniPaymentModels.PayPrepareVO(
                     order.getOrderNo(),
                     order.getOrderNo(),
                     order.getPayAmount().setScale(2).toPlainString(),
@@ -118,7 +118,7 @@ public class WechatPayGatewayService {
         }
     }
 
-    public Transaction parseTransaction(MiniModels.PaymentNotifyHeaders headers, String body) {
+    public Transaction parseTransaction(MiniPaymentModels.PaymentNotifyHeaders headers, String body) {
         ensurePayConfigured();
         NotificationConfig notificationConfig = notificationConfigProvider.getIfAvailable();
         if (notificationConfig == null) {

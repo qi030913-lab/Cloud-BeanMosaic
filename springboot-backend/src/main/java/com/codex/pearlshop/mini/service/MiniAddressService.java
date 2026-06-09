@@ -1,7 +1,7 @@
 package com.codex.pearlshop.mini.service;
 
 import com.codex.pearlshop.common.exception.BusinessException;
-import com.codex.pearlshop.mini.model.MiniModels;
+import com.codex.pearlshop.mini.model.MiniAddressModels;
 import com.codex.pearlshop.persistence.entity.AddressEntity;
 import com.codex.pearlshop.persistence.mapper.AddressMapper;
 import com.codex.pearlshop.shop.support.MiniSessionSupport;
@@ -24,7 +24,7 @@ public class MiniAddressService {
         this.shopAssembler = shopAssembler;
     }
 
-    public MiniModels.AddressVO getDefaultAddress() {
+    public MiniAddressModels.AddressVO getDefaultAddress() {
         AddressEntity entity = addressMapper.findDefaultByUserId(miniSessionSupport.currentUserId());
         if (entity == null) {
             throw new BusinessException("默认地址不存在，请先保存地址");
@@ -33,7 +33,7 @@ public class MiniAddressService {
     }
 
     @Transactional
-    public MiniModels.AddressVO saveDefaultAddress(MiniModels.AddressSaveRequest request) {
+    public MiniAddressModels.AddressVO saveDefaultAddress(MiniAddressModels.AddressSaveRequest request) {
         Long userId = miniSessionSupport.currentUserId();
         AddressEntity entity = addressMapper.findDefaultByUserId(userId);
 

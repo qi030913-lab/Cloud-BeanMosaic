@@ -3,7 +3,9 @@ package com.codex.pearlshop.mini.service;
 import com.codex.pearlshop.common.exception.BusinessException;
 import com.codex.pearlshop.mini.auth.MiniSessionUser;
 import com.codex.pearlshop.mini.auth.MiniUserContext;
-import com.codex.pearlshop.mini.model.MiniModels;
+import com.codex.pearlshop.mini.model.MiniAddressModels;
+import com.codex.pearlshop.mini.model.MiniOrderModels;
+import com.codex.pearlshop.mini.model.MiniPaymentModels;
 import com.codex.pearlshop.persistence.entity.AddressEntity;
 import com.codex.pearlshop.persistence.entity.OrderEntity;
 import com.codex.pearlshop.persistence.entity.OrderItemEntity;
@@ -144,13 +146,13 @@ class MiniCommerceServicesTest {
         });
         when(orderItemMapper.findByOrderNo(anyString())).thenReturn(List.of(buildOrderItem()));
 
-        MiniModels.CreateOrderRequest request = new MiniModels.CreateOrderRequest(
-                List.of(new MiniModels.OrderSubmitItem("prod-1", 2)),
-                new MiniModels.AddressSaveRequest("李四", "13800000000", "上海市", "上海市", "浦东新区", "张江路99号"),
+        MiniOrderModels.CreateOrderRequest request = new MiniOrderModels.CreateOrderRequest(
+                List.of(new MiniOrderModels.OrderSubmitItem("prod-1", 2)),
+                new MiniAddressModels.AddressSaveRequest("李四", "13800000000", "上海市", "上海市", "浦东新区", "张江路99号"),
                 "测试备注"
         );
 
-        MiniModels.OrderVO orderVO = miniOrderService.createOrder(request);
+        MiniOrderModels.OrderVO orderVO = miniOrderService.createOrder(request);
 
         ArgumentCaptor<OrderEntity> orderCaptor = ArgumentCaptor.forClass(OrderEntity.class);
         verify(orderMapper).insert(orderCaptor.capture());
@@ -173,8 +175,8 @@ class MiniCommerceServicesTest {
 
         when(addressMapper.findDefaultByUserId(1L)).thenReturn(existing);
 
-        MiniModels.AddressVO addressVO = miniAddressService.saveDefaultAddress(
-                new MiniModels.AddressSaveRequest("王五", "13900000000", "浙江省", "杭州市", "西湖区", "古墩路1号")
+        MiniAddressModels.AddressVO addressVO = miniAddressService.saveDefaultAddress(
+                new MiniAddressModels.AddressSaveRequest("王五", "13900000000", "浙江省", "杭州市", "西湖区", "古墩路1号")
         );
 
         verify(addressMapper).clearDefault(1L);
@@ -257,7 +259,7 @@ class MiniCommerceServicesTest {
         when(productMapper.decreaseStock("prod-2", 1)).thenReturn(1);
 
         miniPaymentService.handlePaymentNotify(
-                new MiniModels.PaymentNotifyHeaders("serial-1", "nonce-1", "sig-1", "1717921800", "RSA"),
+                new MiniPaymentModels.PaymentNotifyHeaders("serial-1", "nonce-1", "sig-1", "1717921800", "RSA"),
                 "{\"event\":\"pay.success\"}"
         );
 
@@ -296,7 +298,7 @@ class MiniCommerceServicesTest {
         when(payTransactionMapper.findByOrderNo("202606090003")).thenReturn(payment);
 
         miniPaymentService.handlePaymentNotify(
-                new MiniModels.PaymentNotifyHeaders("serial-2", "nonce-2", "sig-2", "1717923600", "RSA"),
+                new MiniPaymentModels.PaymentNotifyHeaders("serial-2", "nonce-2", "sig-2", "1717923600", "RSA"),
                 "{\"event\":\"pay.success.dup\"}"
         );
 
@@ -330,7 +332,7 @@ class MiniCommerceServicesTest {
         assertThrows(
                 BusinessException.class,
                 () -> miniPaymentService.handlePaymentNotify(
-                        new MiniModels.PaymentNotifyHeaders("serial-3", "nonce-3", "sig-3", "1717925400", "RSA"),
+                        new MiniPaymentModels.PaymentNotifyHeaders("serial-3", "nonce-3", "sig-3", "1717925400", "RSA"),
                         "{\"event\":\"pay.mismatch\"}"
                 )
         );

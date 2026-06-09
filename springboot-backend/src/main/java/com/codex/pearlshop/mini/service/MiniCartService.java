@@ -1,7 +1,7 @@
 package com.codex.pearlshop.mini.service;
 
 import com.codex.pearlshop.common.exception.BusinessException;
-import com.codex.pearlshop.mini.model.MiniModels;
+import com.codex.pearlshop.mini.model.MiniCartModels;
 import com.codex.pearlshop.persistence.entity.CartItemEntity;
 import com.codex.pearlshop.persistence.entity.ProductEntity;
 import com.codex.pearlshop.persistence.mapper.CartMapper;
@@ -29,12 +29,12 @@ public class MiniCartService {
         this.shopAssembler = shopAssembler;
     }
 
-    public MiniModels.CartListVO getCart() {
+    public MiniCartModels.CartListVO getCart() {
         return shopAssembler.toMiniCartList(cartMapper.findByUserId(miniSessionSupport.currentUserId()));
     }
 
     @Transactional
-    public MiniModels.CartListVO addCartItem(String productCode, int quantity) {
+    public MiniCartModels.CartListVO addCartItem(String productCode, int quantity) {
         ProductEntity product = shopEntitySupport.requireProduct(productCode);
         if (!Boolean.TRUE.equals(product.getOnSale())) {
             throw new BusinessException("商品已下架");
@@ -51,7 +51,7 @@ public class MiniCartService {
     }
 
     @Transactional
-    public MiniModels.CartListVO updateCartItem(String productCode, int quantity) {
+    public MiniCartModels.CartListVO updateCartItem(String productCode, int quantity) {
         shopEntitySupport.requireProduct(productCode);
         Long userId = miniSessionSupport.currentUserId();
         if (quantity <= 0) {
