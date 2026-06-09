@@ -1,5 +1,5 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
-import { hasLoginSession } from '../api/http'
+import { resolveAuthRedirect } from './guard'
 
 const LoginView = () => import('../views/LoginView.vue')
 const AdminLayout = () => import('../layouts/AdminLayout.vue')
@@ -68,20 +68,6 @@ const router = createRouter({
   ]
 })
 
-router.beforeEach(to => {
-  if (to.path === '/login') {
-    if (hasLoginSession()) {
-      return '/admin/dashboard'
-    }
-
-    return true
-  }
-
-  if (!hasLoginSession()) {
-    return '/login'
-  }
-
-  return true
-})
+router.beforeEach(to => resolveAuthRedirect(to))
 
 export default router

@@ -36,7 +36,7 @@ export function clearLoginSession() {
   localStorage.removeItem(PROFILE_STORAGE_KEY)
 }
 
-async function request(path, options = {}) {
+export async function request(path, options = {}) {
   const { method = 'GET', data, headers = {} } = options
   const token = localStorage.getItem(TOKEN_STORAGE_KEY)
   const requestHeaders = { ...headers }
@@ -116,4 +116,9 @@ export function hasLoginSession() {
 
 export function getStoredProfile() {
   return parseStoredJson(PROFILE_STORAGE_KEY)
+}
+
+export const __testing__ = {
+  buildQuery,
+  parseStoredJson
 }
