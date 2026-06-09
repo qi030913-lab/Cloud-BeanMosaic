@@ -76,33 +76,32 @@
       </div>
     </div>
 
-    <el-dialog v-model="stockDialogVisible" title="调整库存" width="420px" destroy-on-close>
-      <el-form ref="stockFormRef" label-width="90px" :model="stockForm" :rules="stockRules">
-        <el-form-item label="商品名称">
-          <div class="stock-name">{{ stockForm.name }}</div>
-        </el-form-item>
-        <el-form-item label="库存数量" prop="stock">
-          <el-input-number v-model="stockForm.stock" :min="0" :step="1" style="width: 100%" />
-        </el-form-item>
-      </el-form>
-
-      <template #footer>
-        <el-button @click="stockDialogVisible = false">取消</el-button>
-        <el-button :loading="saving" type="primary" @click="submitStock">更新库存</el-button>
-      </template>
-    </el-dialog>
+    <ProductStockDialog
+      ref="stockDialogRef"
+      :visible="stockDialogVisible"
+      :form="stockForm"
+      :saving="saving"
+      @update:visible="value => (stockDialogVisible = value)"
+      @submit="submitStock"
+    />
   </div>
 </template>
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
+import ProductStockDialog from '../components/product/ProductStockDialog.vue'
 import { fetchProductPage, updateProductStock } from '../api/admin'
+import {
+  createEmptyStockForm,
+  createStockUpdatePayload,
+  fillStockForm
+} from '../lib/productManagement'
 
 const loading = ref(false)
 const saving = ref(false)
 const stockDialogVisible = ref(false)
-const stockFormRef = ref()
+const stockDialogRef = ref(null)
 const pageNum = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
@@ -113,15 +112,7 @@ const filters = reactive({
   status: ''
 })
 
-const stockForm = reactive({
-  id: '',
-  name: '',
-  stock: 0
-})
-
-const stockRules = {
-  stock: [{ required: true, message: '请输入库存数量', trigger: 'change' }]
-}
+const stockForm = reactive(createEmptyStockForm())
 
 const warningCount = computed(() => tableData.value.filter(item => item.onSale && item.stock <= 20).length)
 const offlineCount = computed(() => tableData.value.filter(item => !item.onSale).length)
@@ -191,15 +182,13 @@ function applyWarningFilter() {
 }
 
 function openStockDialog(row) {
-  stockForm.id = row.id
-  stockForm.name = row.name
-  stockForm.stock = row.stock
+  fillStockForm(stockForm, row)
   stockDialogVisible.value = true
 }
 
 async function submitStock() {
   try {
-    await stockFormRef.value?.validate()
+    await stockDialogRef.value?.validate()
   } catch {
     return
   }
@@ -207,10 +196,7 @@ async function submitStock() {
   saving.value = true
 
   try {
-    await updateProductStock({
-      id: stockForm.id,
-      stock: Number(stockForm.stock)
-    })
+    await updateProductStock(createStockUpdatePayload(stockForm))
     ElMessage.success('库存已更新')
     stockDialogVisible.value = false
     loadInventory()
@@ -292,11 +278,6 @@ onMounted(loadInventory)
   margin-top: 18px;
   display: flex;
   justify-content: flex-end;
-}
-
-.stock-name {
-  font-weight: 600;
-  color: #172033;
 }
 
 @media (max-width: 1100px) {
