@@ -56,11 +56,11 @@ public class MiniShopService {
     }
 
     public MiniModels.OrderVO updateOrderStatus(MiniModels.OrderStatusUpdateRequest request) {
-        return databaseShopService.updateMiniOrderStatus(request.orderId(), request.status());
+        return databaseShopService.updateMiniOrderStatus(request.resolvedOrderNo(), request.status());
     }
 
     public MiniModels.PayPrepareVO unifiedOrder(MiniModels.PayUnifiedOrderRequest request) {
-        return databaseShopService.unifiedOrder(request.orderId());
+        return databaseShopService.unifiedOrder(request.resolvedOrderNo());
     }
 
     public void handlePaymentNotify(MiniModels.PaymentNotifyHeaders headers, String body) {

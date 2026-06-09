@@ -119,15 +119,15 @@ Page({
   },
 
   async handlePrimaryAction(event) {
-    const { id, status } = event.currentTarget.dataset
+    const { orderNo, status } = event.currentTarget.dataset
 
     try {
       if (status === '待支付') {
-        const payInfo = await api.unifiedOrder({ orderId: id })
+        const payInfo = await api.unifiedOrder({ orderNo })
         await requestPayment(payInfo)
         wx.showToast({ title: '支付结果确认中', icon: 'none' })
       } else if (status === '待收货') {
-        await api.updateOrderStatus({ orderId: id, status: '已完成' })
+        await api.updateOrderStatus({ orderNo, status: '已完成' })
         wx.showToast({ title: '已确认收货', icon: 'success' })
       } else {
         wx.redirectTo({ url: '/pages/index/index' })
@@ -151,11 +151,11 @@ Page({
   },
 
   async handleSecondaryAction(event) {
-    const { id, status } = event.currentTarget.dataset
+    const { orderNo, status } = event.currentTarget.dataset
 
     try {
       if (status === '待支付') {
-        await api.updateOrderStatus({ orderId: id, status: '已关闭' })
+        await api.updateOrderStatus({ orderNo, status: '已关闭' })
         wx.showToast({ title: '订单已关闭', icon: 'none' })
         this.loadOrders()
         return

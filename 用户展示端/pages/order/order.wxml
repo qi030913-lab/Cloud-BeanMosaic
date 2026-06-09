@@ -28,7 +28,7 @@
 
     <view wx:if="{{orderList.length === 0}}" class="empty-card">当前筛选下还没有订单记录。</view>
 
-    <view wx:for="{{orderList}}" wx:key="id" class="order-card">
+    <view wx:for="{{orderList}}" wx:key="orderNo" class="order-card">
       <view class="order-head">
         <view class="order-no">订单号：{{item.orderNo}}</view>
         <view class="order-tag {{item.tagClass}}">{{item.status}}</view>
@@ -39,10 +39,10 @@
       <view class="order-foot">
         <view class="order-amount">合计 ￥{{item.amount}}</view>
         <view class="order-actions">
-          <view class="action-btn" data-id="{{item.id}}" data-status="{{item.status}}" bindtap="handleSecondaryAction">
+          <view class="action-btn" data-order-no="{{item.orderNo}}" data-status="{{item.status}}" bindtap="handleSecondaryAction">
             {{item.secondaryActionText}}
           </view>
-          <view class="action-btn action-btn-primary" data-id="{{item.id}}" data-status="{{item.status}}" bindtap="handlePrimaryAction">
+          <view class="action-btn action-btn-primary" data-order-no="{{item.orderNo}}" data-status="{{item.status}}" bindtap="handlePrimaryAction">
             {{item.primaryActionText}}
           </view>
         </view>

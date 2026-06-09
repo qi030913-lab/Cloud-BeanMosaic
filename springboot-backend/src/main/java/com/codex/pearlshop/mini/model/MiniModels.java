@@ -1,6 +1,7 @@
 package com.codex.pearlshop.mini.model;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -149,14 +150,38 @@ public final class MiniModels {
     }
 
     public record OrderStatusUpdateRequest(
-            @NotBlank(message = "订单ID不能为空") String orderId,
+            String orderNo,
+            String orderId,
             @NotBlank(message = "订单状态不能为空") String status
     ) {
+        @AssertTrue(message = "订单号不能为空")
+        public boolean hasOrderNo() {
+            return resolvedOrderNo() != null && !resolvedOrderNo().isBlank();
+        }
+
+        public String resolvedOrderNo() {
+            if (orderNo != null && !orderNo.isBlank()) {
+                return orderNo;
+            }
+            return orderId;
+        }
     }
 
     public record PayUnifiedOrderRequest(
-            @NotBlank(message = "订单ID不能为空") String orderId
+            String orderNo,
+            String orderId
     ) {
+        @AssertTrue(message = "订单号不能为空")
+        public boolean hasOrderNo() {
+            return resolvedOrderNo() != null && !resolvedOrderNo().isBlank();
+        }
+
+        public String resolvedOrderNo() {
+            if (orderNo != null && !orderNo.isBlank()) {
+                return orderNo;
+            }
+            return orderId;
+        }
     }
 
     public record PaymentNotifyHeaders(
