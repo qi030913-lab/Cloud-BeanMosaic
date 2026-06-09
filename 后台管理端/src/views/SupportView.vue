@@ -31,7 +31,8 @@
 import { computed } from 'vue'
 import SupportChatPanel from '../components/support/SupportChatPanel.vue'
 import SupportConversationList from '../components/support/SupportConversationList.vue'
-import { supportStatusOptions, useSupportInbox } from '../composables/useSupportInbox'
+import { useSupportInbox } from '../composables/useSupportInbox'
+import { supportStatusOptions } from '../lib/supportInbox'
 
 const supportInbox = useSupportInbox()
 

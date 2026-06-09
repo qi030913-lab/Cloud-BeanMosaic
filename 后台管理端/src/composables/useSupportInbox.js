@@ -7,23 +7,6 @@ import {
   updateSupportConversationStatus
 } from '../api/admin'
 
-export const supportStatusOptions = [
-  { label: '全部', value: 'ALL' },
-  { label: '进行中', value: 'OPEN' },
-  { label: '已结束', value: 'CLOSED' }
-]
-
-export function avatarText(name) {
-  return (name || '用').slice(0, 1)
-}
-
-export function shortTime(value) {
-  if (!value) {
-    return ''
-  }
-  return value.length > 10 ? value.slice(5) : value
-}
-
 export function useSupportInbox() {
   const conversations = ref([])
   const selectedId = ref(null)
