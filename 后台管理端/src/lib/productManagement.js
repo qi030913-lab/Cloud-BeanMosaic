@@ -5,6 +5,8 @@ export const productStatusFilterOptions = [
   { label: '已下架', value: '已下架' }
 ]
 
+export const inventoryStatusFilterOptions = productStatusFilterOptions
+
 export function getProductStatusTagType(status) {
   if (status === '上架中') {
     return 'success'
@@ -81,4 +83,20 @@ export function createStockUpdatePayload(form) {
     id: form.id,
     stock: Number(form.stock)
   }
+}
+
+export function getInventoryStatusText(row) {
+  if (!row?.onSale) {
+    return '已下架'
+  }
+
+  return Number(row.stock) <= 20 ? '库存预警' : '库存充足'
+}
+
+export function getInventoryStatusTagType(row) {
+  if (!row?.onSale) {
+    return 'info'
+  }
+
+  return Number(row.stock) <= 20 ? 'warning' : 'success'
 }

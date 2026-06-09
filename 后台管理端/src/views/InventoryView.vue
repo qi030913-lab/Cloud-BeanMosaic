@@ -1,23 +1,6 @@
 <template>
   <div class="page-space">
-    <div class="summary-grid">
-      <div class="panel-card summary-card">
-        <div class="summary-card__label">当前列表商品</div>
-        <div class="summary-card__value">{{ total }}</div>
-      </div>
-      <div class="panel-card summary-card">
-        <div class="summary-card__label">库存预警商品</div>
-        <div class="summary-card__value">{{ warningCount }}</div>
-      </div>
-      <div class="panel-card summary-card">
-        <div class="summary-card__label">当前页库存总量</div>
-        <div class="summary-card__value">{{ stockTotal }}</div>
-      </div>
-      <div class="panel-card summary-card">
-        <div class="summary-card__label">已下架商品</div>
-        <div class="summary-card__value">{{ offlineCount }}</div>
-      </div>
-    </div>
+    <InventorySummaryGrid :cards="summaryCards" />
 
     <div class="panel-card toolbar-card">
       <div>
@@ -30,51 +13,34 @@
       </div>
     </div>
 
-    <div class="panel-card table-card">
+    <div class="panel-card filter-card">
       <div class="filter-row">
         <el-input v-model="filters.keyword" placeholder="搜索商品名称" clearable @keyup.enter="handleSearch" />
         <el-select v-model="filters.status" placeholder="库存状态" clearable>
-          <el-option label="全部状态" value="" />
-          <el-option label="上架中" value="上架中" />
-          <el-option label="库存预警" value="库存预警" />
-          <el-option label="已下架" value="已下架" />
+          <el-option
+            v-for="option in inventoryStatusFilterOptions"
+            :key="option.value || 'all'"
+            :label="option.label"
+            :value="option.value"
+          />
         </el-select>
         <el-button type="primary" @click="handleSearch">查询</el-button>
       </div>
-
-      <el-table v-loading="loading" :data="tableData" style="width: 100%">
-        <el-table-column prop="name" label="商品名称" min-width="220" />
-        <el-table-column prop="category" label="分类" min-width="140" />
-        <el-table-column prop="stock" label="当前库存" width="110" />
-        <el-table-column prop="sales" label="累计销量" width="110" />
-        <el-table-column label="库存状态" min-width="120">
-          <template #default="{ row }">
-            <el-tag :type="statusTagType(row)" effect="light">
-              {{ statusText(row) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" min-width="220" fixed="right">
-          <template #default="{ row }">
-            <el-button link type="primary" @click="openStockDialog(row)">调整库存</el-button>
-            <el-button link type="primary" @click="quickRestock(row)">补到 100</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="table-footer">
-        <el-pagination
-          background
-          layout="total, sizes, prev, pager, next"
-          :current-page="pageNum"
-          :page-size="pageSize"
-          :page-sizes="[5, 10, 20]"
-          :total="total"
-          @current-change="handlePageChange"
-          @size-change="handleSizeChange"
-        />
-      </div>
     </div>
+
+    <InventoryTable
+      :loading="loading"
+      :table-data="tableData"
+      :page-num="pageNum"
+      :page-size="pageSize"
+      :total="total"
+      :status-text="statusText"
+      :status-tag-type="statusTagType"
+      @open-stock="openStockDialog"
+      @quick-restock="quickRestock"
+      @page-change="handlePageChange"
+      @size-change="handleSizeChange"
+    />
 
     <ProductStockDialog
       ref="stockDialogRef"
@@ -82,145 +48,47 @@
       :form="stockForm"
       :saving="saving"
       @update:visible="value => (stockDialogVisible = value)"
-      @submit="submitStock"
+      @submit="handleSubmitStock"
     />
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import { onMounted, ref } from 'vue'
+import InventorySummaryGrid from '../components/inventory/InventorySummaryGrid.vue'
+import InventoryTable from '../components/inventory/InventoryTable.vue'
 import ProductStockDialog from '../components/product/ProductStockDialog.vue'
-import { fetchProductPage, updateProductStock } from '../api/admin'
-import {
-  createEmptyStockForm,
-  createStockUpdatePayload,
-  fillStockForm
-} from '../lib/productManagement'
+import { useInventoryManagement } from '../composables/useInventoryManagement'
+import { inventoryStatusFilterOptions } from '../lib/productManagement'
 
-const loading = ref(false)
-const saving = ref(false)
-const stockDialogVisible = ref(false)
+const inventoryManagement = useInventoryManagement()
 const stockDialogRef = ref(null)
-const pageNum = ref(1)
-const pageSize = ref(10)
-const total = ref(0)
-const tableData = ref([])
 
-const filters = reactive({
-  keyword: '',
-  status: ''
-})
+const loading = inventoryManagement.loading
+const saving = inventoryManagement.saving
+const stockDialogVisible = inventoryManagement.stockDialogVisible
+const pageNum = inventoryManagement.pageNum
+const pageSize = inventoryManagement.pageSize
+const total = inventoryManagement.total
+const tableData = inventoryManagement.tableData
+const filters = inventoryManagement.filters
+const stockForm = inventoryManagement.stockForm
+const summaryCards = inventoryManagement.summaryCards
+const statusText = inventoryManagement.statusText
+const statusTagType = inventoryManagement.statusTagType
+const handleSearch = inventoryManagement.handleSearch
+const handlePageChange = inventoryManagement.handlePageChange
+const handleSizeChange = inventoryManagement.handleSizeChange
+const resetFilters = inventoryManagement.resetFilters
+const applyWarningFilter = inventoryManagement.applyWarningFilter
+const openStockDialog = inventoryManagement.openStockDialog
+const quickRestock = inventoryManagement.quickRestock
 
-const stockForm = reactive(createEmptyStockForm())
-
-const warningCount = computed(() => tableData.value.filter(item => item.onSale && item.stock <= 20).length)
-const offlineCount = computed(() => tableData.value.filter(item => !item.onSale).length)
-const stockTotal = computed(() => tableData.value.reduce((sum, item) => sum + Number(item.stock || 0), 0))
-
-function statusText(row) {
-  if (!row.onSale) {
-    return '已下架'
-  }
-
-  return row.stock <= 20 ? '库存预警' : '库存充足'
+async function handleSubmitStock() {
+  await inventoryManagement.submitStock(stockDialogRef.value)
 }
 
-function statusTagType(row) {
-  if (!row.onSale) {
-    return 'info'
-  }
-
-  return row.stock <= 20 ? 'warning' : 'success'
-}
-
-async function loadInventory() {
-  loading.value = true
-
-  try {
-    const pageData = await fetchProductPage({
-      pageNum: pageNum.value,
-      pageSize: pageSize.value,
-      keyword: filters.keyword,
-      status: filters.status
-    })
-
-    tableData.value = pageData.list
-    total.value = pageData.total
-  } catch (error) {
-    ElMessage.error(error.message || '库存数据加载失败')
-  } finally {
-    loading.value = false
-  }
-}
-
-function handleSearch() {
-  pageNum.value = 1
-  loadInventory()
-}
-
-function handlePageChange(value) {
-  pageNum.value = value
-  loadInventory()
-}
-
-function handleSizeChange(value) {
-  pageSize.value = value
-  pageNum.value = 1
-  loadInventory()
-}
-
-function resetFilters() {
-  filters.keyword = ''
-  filters.status = ''
-  handleSearch()
-}
-
-function applyWarningFilter() {
-  filters.status = '库存预警'
-  handleSearch()
-}
-
-function openStockDialog(row) {
-  fillStockForm(stockForm, row)
-  stockDialogVisible.value = true
-}
-
-async function submitStock() {
-  try {
-    await stockDialogRef.value?.validate()
-  } catch {
-    return
-  }
-
-  saving.value = true
-
-  try {
-    await updateProductStock(createStockUpdatePayload(stockForm))
-    ElMessage.success('库存已更新')
-    stockDialogVisible.value = false
-    loadInventory()
-  } catch (error) {
-    ElMessage.error(error.message || '更新库存失败')
-  } finally {
-    saving.value = false
-  }
-}
-
-async function quickRestock(row) {
-  try {
-    await updateProductStock({
-      id: row.id,
-      stock: 100
-    })
-    ElMessage.success(`已将 ${row.name} 库存补到 100`)
-    loadInventory()
-  } catch (error) {
-    ElMessage.error(error.message || '快速补货失败')
-  }
-}
-
-onMounted(loadInventory)
+onMounted(inventoryManagement.loadInventory)
 </script>
 
 <style scoped>
@@ -229,29 +97,8 @@ onMounted(loadInventory)
   gap: 18px;
 }
 
-.summary-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.summary-card {
-  padding: 20px;
-}
-
-.summary-card__label {
-  color: var(--app-muted);
-  font-size: 14px;
-}
-
-.summary-card__value {
-  margin-top: 10px;
-  font-size: 30px;
-  font-weight: 700;
-}
-
 .toolbar-card,
-.table-card {
+.filter-card {
   padding: 20px;
 }
 
@@ -271,32 +118,15 @@ onMounted(loadInventory)
   display: grid;
   grid-template-columns: 1.4fr 0.8fr auto;
   gap: 12px;
-  margin-bottom: 18px;
-}
-
-.table-footer {
-  margin-top: 18px;
-  display: flex;
-  justify-content: flex-end;
 }
 
 @media (max-width: 1100px) {
-  .summary-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .toolbar-card {
     flex-direction: column;
     align-items: stretch;
   }
 
   .filter-row {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 760px) {
-  .summary-grid {
     grid-template-columns: 1fr;
   }
 }
