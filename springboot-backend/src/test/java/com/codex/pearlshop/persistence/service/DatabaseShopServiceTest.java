@@ -1,0 +1,226 @@
+package com.codex.pearlshop.persistence.service;
+
+import com.codex.pearlshop.admin.auth.AdminAuthTokenService;
+import com.codex.pearlshop.admin.auth.AdminPasswordService;
+import com.codex.pearlshop.mini.auth.MiniSessionUser;
+import com.codex.pearlshop.mini.auth.MiniUserContext;
+import com.codex.pearlshop.mini.model.MiniModels;
+import com.codex.pearlshop.mini.service.WechatMiniLoginService;
+import com.codex.pearlshop.mini.service.WechatPayGatewayService;
+import com.codex.pearlshop.persistence.entity.AddressEntity;
+import com.codex.pearlshop.persistence.entity.OrderEntity;
+import com.codex.pearlshop.persistence.entity.OrderItemEntity;
+import com.codex.pearlshop.persistence.entity.PayTransactionEntity;
+import com.codex.pearlshop.persistence.entity.ProductEntity;
+import com.codex.pearlshop.persistence.mapper.AddressMapper;
+import com.codex.pearlshop.persistence.mapper.AdminMapper;
+import com.codex.pearlshop.persistence.mapper.CartMapper;
+import com.codex.pearlshop.persistence.mapper.CategoryMapper;
+import com.codex.pearlshop.persistence.mapper.OrderItemMapper;
+import com.codex.pearlshop.persistence.mapper.OrderMapper;
+import com.codex.pearlshop.persistence.mapper.PayTransactionMapper;
+import com.codex.pearlshop.persistence.mapper.ProductMapper;
+import com.codex.pearlshop.persistence.mapper.UserMapper;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class DatabaseShopServiceTest {
+
+    @Mock
+    private AdminMapper adminMapper;
+    @Mock
+    private AdminAuthTokenService adminAuthTokenService;
+    @Mock
+    private AdminPasswordService adminPasswordService;
+    @Mock
+    private CategoryMapper categoryMapper;
+    @Mock
+    private ProductMapper productMapper;
+    @Mock
+    private UserMapper userMapper;
+    @Mock
+    private AddressMapper addressMapper;
+    @Mock
+    private CartMapper cartMapper;
+    @Mock
+    private OrderMapper orderMapper;
+    @Mock
+    private OrderItemMapper orderItemMapper;
+    @Mock
+    private PayTransactionMapper payTransactionMapper;
+    @Mock
+    private WechatMiniLoginService wechatMiniLoginService;
+    @Mock
+    private WechatPayGatewayService wechatPayGatewayService;
+
+    private DatabaseShopService databaseShopService;
+
+    @BeforeEach
+    void setUp() {
+        databaseShopService = new DatabaseShopService(
+                adminMapper,
+                adminAuthTokenService,
+                adminPasswordService,
+                categoryMapper,
+                productMapper,
+                userMapper,
+                addressMapper,
+                cartMapper,
+                orderMapper,
+                orderItemMapper,
+                payTransactionMapper,
+                wechatMiniLoginService,
+                wechatPayGatewayService
+        );
+        MiniUserContext.set(new MiniSessionUser(1L, "openid-1"));
+    }
+
+    @AfterEach
+    void tearDown() {
+        MiniUserContext.clear();
+    }
+
+    @Test
+    void createOrderUsesSubmittedAddressAndDoesNotIncreaseOrderCount() {
+        ProductEntity product = new ProductEntity();
+        product.setProductCode("prod-1");
+        product.setName("测试商品");
+        product.setPrice(new BigDecimal("19.90"));
+        product.setStock(10);
+        product.setTag("热卖");
+        product.setOnSale(true);
+
+        when(productMapper.findByCode("prod-1")).thenReturn(product);
+        doAnswer(invocation -> {
+            OrderEntity order = invocation.getArgument(0);
+            order.setId(99L);
+            return 1;
+        }).when(orderMapper).insert(any(OrderEntity.class));
+        when(orderMapper.findByOrderNo(anyString())).thenAnswer(invocation -> {
+            String orderNo = invocation.getArgument(0);
+            OrderEntity order = new OrderEntity();
+            order.setId(99L);
+            order.setOrderNo(orderNo);
+            order.setUserId(1L);
+            order.setPayAmount(new BigDecimal("39.80"));
+            order.setOrderStatus(0);
+            order.setPayStatus(0);
+            order.setReceiverName("李四");
+            order.setReceiverPhone("13800000000");
+            order.setReceiverAddress("上海市浦东新区张江路99号");
+            order.setCreatedAt(LocalDateTime.of(2026, 6, 9, 10, 0));
+            return order;
+        });
+        when(orderItemMapper.findByOrderNo(anyString())).thenReturn(List.of(buildOrderItem()));
+
+        MiniModels.CreateOrderRequest request = new MiniModels.CreateOrderRequest(
+                List.of(new MiniModels.OrderSubmitItem("prod-1", 2)),
+                new MiniModels.AddressSaveRequest("李四", "13800000000", "上海市", "上海市", "浦东新区", "张江路99号"),
+                "测试备注"
+        );
+
+        MiniModels.OrderVO orderVO = databaseShopService.createOrder(request);
+
+        ArgumentCaptor<OrderEntity> orderCaptor = ArgumentCaptor.forClass(OrderEntity.class);
+        verify(orderMapper).insert(orderCaptor.capture());
+        OrderEntity savedOrder = orderCaptor.getValue();
+        assertEquals("李四", savedOrder.getReceiverName());
+        assertEquals("13800000000", savedOrder.getReceiverPhone());
+        assertEquals("上海市上海市浦东新区张江路99号", savedOrder.getReceiverAddress());
+        verify(userMapper, never()).increaseOrderCount(anyLong());
+        assertEquals("李四", orderVO.receiver());
+        assertEquals("13800000000", orderVO.receiverPhone());
+        assertTrue(orderVO.address().contains("张江路99号"));
+    }
+
+    @Test
+    void saveDefaultAddressUpdatesExistingDefaultInsteadOfInsertingDuplicate() {
+        AddressEntity existing = new AddressEntity();
+        existing.setId(12L);
+        existing.setUserId(1L);
+        existing.setIsDefault(true);
+
+        when(addressMapper.findDefaultByUserId(1L)).thenReturn(existing);
+
+        MiniModels.AddressVO addressVO = databaseShopService.saveDefaultAddress(
+                new MiniModels.AddressSaveRequest("王五", "13900000000", "浙江省", "杭州市", "西湖区", "古墩路1号")
+        );
+
+        verify(addressMapper).clearDefault(1L);
+        verify(addressMapper).update(existing);
+        verify(addressMapper, never()).insert(any(AddressEntity.class));
+        assertEquals(12L, addressVO.id());
+        assertEquals("王五", addressVO.receiverName());
+        assertEquals(Boolean.TRUE, addressVO.isDefault());
+    }
+
+    @Test
+    void markOrderPaidIncreasesOrderCountAfterPayment() {
+        OrderEntity order = new OrderEntity();
+        order.setOrderNo("202606090001");
+        order.setUserId(7L);
+        order.setPayAmount(new BigDecimal("39.80"));
+        order.setOrderStatus(0);
+        order.setPayStatus(0);
+
+        OrderItemEntity orderItem = buildOrderItem();
+        orderItem.setQuantity(2);
+
+        PayTransactionEntity transaction = new PayTransactionEntity();
+        transaction.setOrderNo("202606090001");
+        transaction.setPrepayId("prepay-id");
+
+        when(orderItemMapper.findByOrderNo("202606090001")).thenReturn(List.of(orderItem));
+        when(productMapper.decreaseStock("prod-1", 2)).thenReturn(1);
+
+        databaseShopService.markOrderPaid(
+                order,
+                transaction,
+                "openid-7",
+                "wx-tx-1",
+                "SUCCESS",
+                LocalDateTime.of(2026, 6, 9, 12, 0),
+                "{\"event\":\"paid\"}"
+        );
+
+        verify(orderMapper).updateStatus(order);
+        verify(userMapper).increaseOrderCount(7L);
+        verify(payTransactionMapper).update(transaction);
+        assertEquals(1, order.getPayStatus());
+        assertEquals(1, order.getOrderStatus());
+        assertNotNull(order.getPayTime());
+    }
+
+    private OrderItemEntity buildOrderItem() {
+        OrderItemEntity item = new OrderItemEntity();
+        item.setOrderId(99L);
+        item.setOrderNo("202606090001");
+        item.setProductCode("prod-1");
+        item.setProductName("测试商品");
+        item.setProductTag("热卖");
+        item.setPrice(new BigDecimal("19.90"));
+        item.setQuantity(1);
+        return item;
+    }
+}

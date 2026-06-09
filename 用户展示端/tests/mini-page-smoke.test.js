@@ -1,0 +1,225 @@
+const assert = require('node:assert/strict')
+const path = require('node:path')
+
+const projectRoot = path.resolve(__dirname, '..')
+
+function clearModule(modulePath) {
+  const resolved = require.resolve(modulePath)
+  delete require.cache[resolved]
+}
+
+function createPageInstance(definition, app) {
+  const instance = {
+    data: JSON.parse(JSON.stringify(definition.data || {})),
+    setData(update) {
+      Object.entries(update).forEach(([key, value]) => {
+        if (!key.includes('.')) {
+          this.data[key] = value
+          return
+        }
+        const segments = key.split('.')
+        let current = this.data
+        for (let i = 0; i < segments.length - 1; i += 1) {
+          const segment = segments[i]
+          if (!current[segment] || typeof current[segment] !== 'object') {
+            current[segment] = {}
+          }
+          current = current[segment]
+        }
+        current[segments[segments.length - 1]] = value
+      })
+    }
+  }
+
+  Object.entries(definition).forEach(([key, value]) => {
+    if (key === 'data') {
+      return
+    }
+    instance[key] = typeof value === 'function' ? value.bind(instance) : value
+  })
+
+  global.getApp = () => app
+  return instance
+}
+
+function loadPage(pageRelativePath, app, wxStub, apiStub) {
+  const pagePath = path.join(projectRoot, pageRelativePath)
+  const apiPath = path.join(projectRoot, 'utils', 'api.js')
+
+  clearModule(apiPath)
+  require.cache[require.resolve(apiPath)] = {
+    id: require.resolve(apiPath),
+    filename: require.resolve(apiPath),
+    loaded: true,
+    exports: apiStub
+  }
+
+  clearModule(pagePath)
+  global.wx = wxStub
+  global.Page = definition => {
+    global.__lastPageDefinition = definition
+  }
+  require(pagePath)
+  return createPageInstance(global.__lastPageDefinition, app)
+}
+
+async function testOrderPageUsesOrderNo() {
+  const calls = []
+  const app = {
+    isLoggedIn: () => true,
+    requireLogin: async () => true
+  }
+  const wxStub = {
+    showToast(options) {
+      calls.push({ type: 'toast', options })
+    },
+    requestPayment(options) {
+      calls.push({ type: 'payment', options })
+      options.success({ errMsg: 'requestPayment:ok' })
+    },
+    redirectTo(options) {
+      calls.push({ type: 'redirect', options })
+    }
+  }
+  const apiStub = {
+    listOrders: async () => [],
+    unifiedOrder: async payload => {
+      calls.push({ type: 'unifiedOrder', payload })
+      return {
+        timeStamp: '1',
+        nonceStr: 'nonce',
+        packageValue: 'prepay_id=123',
+        signType: 'RSA',
+        paySign: 'sign'
+      }
+    },
+    updateOrderStatus: async payload => {
+      calls.push({ type: 'updateOrderStatus', payload })
+      return {}
+    }
+  }
+
+  const page = loadPage(path.join('pages', 'order', 'order.js'), app, wxStub, apiStub)
+
+  await page.handlePrimaryAction({
+    currentTarget: {
+      dataset: {
+        orderNo: 'ORDER-1001',
+        status: '待支付'
+      }
+    }
+  })
+
+  await page.handleSecondaryAction({
+    currentTarget: {
+      dataset: {
+        orderNo: 'ORDER-1001',
+        status: '待支付'
+      }
+    }
+  })
+
+  assert.deepEqual(
+    calls.filter(item => item.type === 'unifiedOrder')[0].payload,
+    { orderNo: 'ORDER-1001' }
+  )
+  assert.deepEqual(
+    calls.filter(item => item.type === 'updateOrderStatus')[0].payload,
+    { orderNo: 'ORDER-1001', status: '已关闭' }
+  )
+}
+
+async function testCartSubmitUsesAddressAndOrderNoRedirect() {
+  const calls = []
+  const app = {
+    isLoggedIn: () => true,
+    requireLogin: async () => true
+  }
+  const wxStub = {
+    showLoading(options) {
+      calls.push({ type: 'showLoading', options })
+    },
+    hideLoading() {
+      calls.push({ type: 'hideLoading' })
+    },
+    showToast(options) {
+      calls.push({ type: 'toast', options })
+    },
+    navigateTo(options) {
+      calls.push({ type: 'navigateTo', options })
+    },
+    redirectTo(options) {
+      calls.push({ type: 'redirectTo', options })
+    }
+  }
+  const apiStub = {
+    getCart: async () => ({
+      items: [],
+      summary: { count: 0, amount: '0.00' }
+    }),
+    getDefaultAddress: async () => null,
+    createOrder: async payload => {
+      calls.push({ type: 'createOrder', payload })
+      return { orderNo: 'ORDER-2002' }
+    }
+  }
+
+  const page = loadPage(path.join('pages', 'cart', 'cart.js'), app, wxStub, apiStub)
+  page.setData({
+    isLoggedIn: true,
+    cartItems: [
+      { id: 'prod-1', quantity: 2 }
+    ],
+    address: {
+      receiverName: '张三',
+      receiverPhone: '13800000000',
+      province: '上海市',
+      city: '上海市',
+      district: '浦东新区',
+      detailAddress: '张江路88号'
+    }
+  })
+
+  const originalSetTimeout = global.setTimeout
+  global.setTimeout = fn => {
+    fn()
+    return 1
+  }
+
+  try {
+    await page.submitOrder()
+  } finally {
+    global.setTimeout = originalSetTimeout
+  }
+
+  assert.deepEqual(
+    calls.find(item => item.type === 'createOrder').payload,
+    {
+      items: [{ productId: 'prod-1', quantity: 2 }],
+      address: {
+        receiverName: '张三',
+        receiverPhone: '13800000000',
+        province: '上海市',
+        city: '上海市',
+        district: '浦东新区',
+        detailAddress: '张江路88号'
+      },
+      remark: ''
+    }
+  )
+  assert.equal(
+    calls.find(item => item.type === 'redirectTo').options.url,
+    '/pages/order/order?orderNo=ORDER-2002'
+  )
+}
+
+async function run() {
+  await testOrderPageUsesOrderNo()
+  await testCartSubmitUsesAddressAndOrderNoRedirect()
+  console.log('mini-page smoke tests passed')
+}
+
+run().catch(error => {
+  console.error(error)
+  process.exitCode = 1
+})
