@@ -265,7 +265,6 @@ public class DatabaseShopService {
             cartMapper.deleteByUserIdAndProductCode(userId, item.getProductCode());
         }
 
-        userMapper.increaseOrderCount(userId);
         return toMiniOrder(orderMapper.findByOrderNo(order.getOrderNo()));
     }
 
@@ -552,6 +551,7 @@ public class DatabaseShopService {
         order.setPayStatus(PAY_STATUS_PAID);
         order.setPayTime(successTime == null ? LocalDateTime.now() : successTime);
         orderMapper.updateStatus(order);
+        userMapper.increaseOrderCount(order.getUserId());
 
         PayTransactionEntity entity = transaction == null ? new PayTransactionEntity() : transaction;
         if (transaction == null) {
