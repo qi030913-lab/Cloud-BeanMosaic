@@ -21,6 +21,10 @@ import com.codex.pearlshop.persistence.mapper.OrderMapper;
 import com.codex.pearlshop.persistence.mapper.PayTransactionMapper;
 import com.codex.pearlshop.persistence.mapper.ProductMapper;
 import com.codex.pearlshop.persistence.mapper.UserMapper;
+import com.codex.pearlshop.common.exception.BusinessException;
+import com.wechat.pay.java.service.payments.model.Transaction;
+import com.wechat.pay.java.service.payments.model.TransactionAmount;
+import com.wechat.pay.java.service.payments.model.TransactionPayer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,6 +39,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -212,6 +217,124 @@ class DatabaseShopServiceTest {
         assertNotNull(order.getPayTime());
     }
 
+    @Test
+    void handlePaymentNotifyMarksOrderPaidWhenTradeSucceeds() {
+        OrderEntity order = new OrderEntity();
+        order.setOrderNo("202606090002");
+        order.setUserId(8L);
+        order.setPayAmount(new BigDecimal("39.80"));
+        order.setOrderStatus(0);
+        order.setPayStatus(0);
+
+        OrderItemEntity orderItem = new OrderItemEntity();
+        orderItem.setProductCode("prod-2");
+        orderItem.setProductName("娴嬭瘯绀艰");
+        orderItem.setQuantity(1);
+
+        PayTransactionEntity payment = new PayTransactionEntity();
+        payment.setOrderNo("202606090002");
+        payment.setPrepayId("prepay-2");
+        payment.setPayStatus(0);
+
+        Transaction transaction = buildTransaction(
+                "202606090002",
+                "wx-tx-2",
+                "openid-8",
+                3980,
+                Transaction.TradeStateEnum.SUCCESS,
+                "2026-06-09T12:30:00+08:00"
+        );
+
+        when(wechatPayGatewayService.parseTransaction(any(), anyString())).thenReturn(transaction);
+        when(orderMapper.findByOrderNo("202606090002")).thenReturn(order);
+        when(payTransactionMapper.findByOrderNo("202606090002")).thenReturn(payment);
+        when(orderItemMapper.findByOrderNo("202606090002")).thenReturn(List.of(orderItem));
+        when(productMapper.decreaseStock("prod-2", 1)).thenReturn(1);
+
+        databaseShopService.handlePaymentNotify(
+                new MiniModels.PaymentNotifyHeaders("serial-1", "nonce-1", "sig-1", "1717921800", "RSA"),
+                "{\"event\":\"pay.success\"}"
+        );
+
+        verify(orderMapper).updateStatus(order);
+        verify(userMapper).increaseOrderCount(8L);
+        verify(payTransactionMapper).update(payment);
+        assertEquals(1, order.getPayStatus());
+        assertEquals(1, order.getOrderStatus());
+        assertNotNull(order.getPayTime());
+    }
+
+    @Test
+    void handlePaymentNotifyIgnoresDuplicatePaidTransaction() {
+        OrderEntity order = new OrderEntity();
+        order.setOrderNo("202606090003");
+        order.setUserId(9L);
+        order.setPayAmount(new BigDecimal("19.90"));
+        order.setOrderStatus(0);
+        order.setPayStatus(0);
+
+        PayTransactionEntity payment = new PayTransactionEntity();
+        payment.setOrderNo("202606090003");
+        payment.setPayStatus(1);
+
+        Transaction transaction = buildTransaction(
+                "202606090003",
+                "wx-tx-3",
+                "openid-9",
+                1990,
+                Transaction.TradeStateEnum.SUCCESS,
+                "2026-06-09T13:00:00+08:00"
+        );
+
+        when(wechatPayGatewayService.parseTransaction(any(), anyString())).thenReturn(transaction);
+        when(orderMapper.findByOrderNo("202606090003")).thenReturn(order);
+        when(payTransactionMapper.findByOrderNo("202606090003")).thenReturn(payment);
+
+        databaseShopService.handlePaymentNotify(
+                new MiniModels.PaymentNotifyHeaders("serial-2", "nonce-2", "sig-2", "1717923600", "RSA"),
+                "{\"event\":\"pay.success.dup\"}"
+        );
+
+        verify(orderMapper, never()).updateStatus(any(OrderEntity.class));
+        verify(userMapper, never()).increaseOrderCount(anyLong());
+        verify(payTransactionMapper, never()).update(any(PayTransactionEntity.class));
+        verify(productMapper, never()).decreaseStock(anyString(), any());
+    }
+
+    @Test
+    void handlePaymentNotifyRejectsAmountMismatch() {
+        OrderEntity order = new OrderEntity();
+        order.setOrderNo("202606090004");
+        order.setUserId(10L);
+        order.setPayAmount(new BigDecimal("39.80"));
+        order.setOrderStatus(0);
+        order.setPayStatus(0);
+
+        Transaction transaction = buildTransaction(
+                "202606090004",
+                "wx-tx-4",
+                "openid-10",
+                3800,
+                Transaction.TradeStateEnum.SUCCESS,
+                "2026-06-09T13:30:00+08:00"
+        );
+
+        when(wechatPayGatewayService.parseTransaction(any(), anyString())).thenReturn(transaction);
+        when(orderMapper.findByOrderNo("202606090004")).thenReturn(order);
+
+        assertThrows(
+                BusinessException.class,
+                () -> databaseShopService.handlePaymentNotify(
+                        new MiniModels.PaymentNotifyHeaders("serial-3", "nonce-3", "sig-3", "1717925400", "RSA"),
+                        "{\"event\":\"pay.mismatch\"}"
+                )
+        );
+
+        verify(payTransactionMapper, never()).findByOrderNo(anyString());
+        verify(orderMapper, never()).updateStatus(any(OrderEntity.class));
+        verify(userMapper, never()).increaseOrderCount(anyLong());
+    }
+
     private OrderItemEntity buildOrderItem() {
         OrderItemEntity item = new OrderItemEntity();
         item.setOrderId(99L);
@@ -222,5 +345,29 @@ class DatabaseShopServiceTest {
         item.setPrice(new BigDecimal("19.90"));
         item.setQuantity(1);
         return item;
+    }
+
+    private Transaction buildTransaction(String orderNo,
+                                         String transactionId,
+                                         String openId,
+                                         Integer totalFen,
+                                         Transaction.TradeStateEnum tradeState,
+                                         String successTime) {
+        Transaction transaction = new Transaction();
+        transaction.setOutTradeNo(orderNo);
+        transaction.setTransactionId(transactionId);
+        transaction.setTradeState(tradeState);
+        transaction.setSuccessTime(successTime);
+
+        TransactionAmount amount = new TransactionAmount();
+        amount.setTotal(totalFen);
+        amount.setCurrency("CNY");
+        transaction.setAmount(amount);
+
+        TransactionPayer payer = new TransactionPayer();
+        payer.setOpenid(openId);
+        transaction.setPayer(payer);
+
+        return transaction;
     }
 }
