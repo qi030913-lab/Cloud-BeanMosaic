@@ -30,14 +30,26 @@ public interface UserMapper {
     UserEntity findByOpenId(@Param("openid") String openid);
 
     @Select("""
+            SELECT COUNT(1)
+            FROM ums_user
+            WHERE (#{keyword} IS NULL OR nickname LIKE CONCAT('%', #{keyword}, '%')
+                OR phone LIKE CONCAT('%', #{keyword}, '%')
+                OR city LIKE CONCAT('%', #{keyword}, '%'))
+            """)
+    long countAll(@Param("keyword") String keyword);
+
+    @Select("""
             SELECT id, openid, unionid, nickname, phone, city, order_count, level
             FROM ums_user
             WHERE (#{keyword} IS NULL OR nickname LIKE CONCAT('%', #{keyword}, '%')
                 OR phone LIKE CONCAT('%', #{keyword}, '%')
                 OR city LIKE CONCAT('%', #{keyword}, '%'))
             ORDER BY id ASC
+            LIMIT #{limit} OFFSET #{offset}
             """)
-    List<UserEntity> findAll(@Param("keyword") String keyword);
+    List<UserEntity> findPage(@Param("keyword") String keyword,
+                              @Param("offset") int offset,
+                              @Param("limit") int limit);
 
     @Insert("""
             INSERT INTO ums_user (openid, unionid, nickname, phone, city, order_count, level)

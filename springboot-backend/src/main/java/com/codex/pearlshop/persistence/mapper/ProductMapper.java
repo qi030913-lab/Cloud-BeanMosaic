@@ -14,6 +14,20 @@ import java.util.List;
 public interface ProductMapper {
 
     @Select("""
+            SELECT COUNT(1)
+            FROM pms_product p
+            WHERE (#{keyword} IS NULL OR p.name LIKE CONCAT('%', #{keyword}, '%') OR p.description LIKE CONCAT('%', #{keyword}, '%'))
+              AND (#{categoryCode} IS NULL OR p.category_code = #{categoryCode})
+              AND (#{statusText} IS NULL
+                   OR (#{statusText} = '上架中' AND p.on_sale = 1 AND p.stock > 20)
+                   OR (#{statusText} = '库存预警' AND p.on_sale = 1 AND p.stock <= 20)
+                   OR (#{statusText} = '已下架' AND p.on_sale = 0))
+            """)
+    long countAdminList(@Param("keyword") String keyword,
+                        @Param("categoryCode") String categoryCode,
+                        @Param("statusText") String statusText);
+
+    @Select("""
             SELECT
               p.id,
               p.product_code,
@@ -57,10 +71,13 @@ public interface ProductMapper {
                    OR (#{statusText} = '库存预警' AND p.on_sale = 1 AND p.stock <= 20)
                    OR (#{statusText} = '已下架' AND p.on_sale = 0))
             ORDER BY p.id ASC
+            LIMIT #{limit} OFFSET #{offset}
             """)
     List<ProductEntity> findAdminList(@Param("keyword") String keyword,
                                       @Param("categoryCode") String categoryCode,
-                                      @Param("statusText") String statusText);
+                                      @Param("statusText") String statusText,
+                                      @Param("offset") int offset,
+                                      @Param("limit") int limit);
 
     @Select("""
             SELECT

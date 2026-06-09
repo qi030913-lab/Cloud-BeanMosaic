@@ -1,27 +1,24 @@
-package com.codex.pearlshop.persistence.service;
+package com.codex.pearlshop.mini.service;
 
-import com.codex.pearlshop.admin.auth.AdminAuthTokenService;
-import com.codex.pearlshop.admin.auth.AdminPasswordService;
+import com.codex.pearlshop.common.exception.BusinessException;
 import com.codex.pearlshop.mini.auth.MiniSessionUser;
 import com.codex.pearlshop.mini.auth.MiniUserContext;
 import com.codex.pearlshop.mini.model.MiniModels;
-import com.codex.pearlshop.mini.service.WechatMiniLoginService;
-import com.codex.pearlshop.mini.service.WechatPayGatewayService;
 import com.codex.pearlshop.persistence.entity.AddressEntity;
 import com.codex.pearlshop.persistence.entity.OrderEntity;
 import com.codex.pearlshop.persistence.entity.OrderItemEntity;
 import com.codex.pearlshop.persistence.entity.PayTransactionEntity;
 import com.codex.pearlshop.persistence.entity.ProductEntity;
 import com.codex.pearlshop.persistence.mapper.AddressMapper;
-import com.codex.pearlshop.persistence.mapper.AdminMapper;
 import com.codex.pearlshop.persistence.mapper.CartMapper;
-import com.codex.pearlshop.persistence.mapper.CategoryMapper;
 import com.codex.pearlshop.persistence.mapper.OrderItemMapper;
 import com.codex.pearlshop.persistence.mapper.OrderMapper;
 import com.codex.pearlshop.persistence.mapper.PayTransactionMapper;
 import com.codex.pearlshop.persistence.mapper.ProductMapper;
 import com.codex.pearlshop.persistence.mapper.UserMapper;
-import com.codex.pearlshop.common.exception.BusinessException;
+import com.codex.pearlshop.shop.support.MiniSessionSupport;
+import com.codex.pearlshop.shop.support.ShopAssembler;
+import com.codex.pearlshop.shop.support.ShopEntitySupport;
 import com.wechat.pay.java.service.payments.model.Transaction;
 import com.wechat.pay.java.service.payments.model.TransactionAmount;
 import com.wechat.pay.java.service.payments.model.TransactionPayer;
@@ -50,20 +47,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class DatabaseShopServiceTest {
+class MiniCommerceServicesTest {
 
     @Mock
-    private AdminMapper adminMapper;
-    @Mock
-    private AdminAuthTokenService adminAuthTokenService;
-    @Mock
-    private AdminPasswordService adminPasswordService;
-    @Mock
-    private CategoryMapper categoryMapper;
-    @Mock
     private ProductMapper productMapper;
-    @Mock
-    private UserMapper userMapper;
     @Mock
     private AddressMapper addressMapper;
     @Mock
@@ -73,31 +60,49 @@ class DatabaseShopServiceTest {
     @Mock
     private OrderItemMapper orderItemMapper;
     @Mock
-    private PayTransactionMapper payTransactionMapper;
+    private UserMapper userMapper;
     @Mock
-    private WechatMiniLoginService wechatMiniLoginService;
+    private PayTransactionMapper payTransactionMapper;
     @Mock
     private WechatPayGatewayService wechatPayGatewayService;
 
-    private DatabaseShopService databaseShopService;
+    private MiniAddressService miniAddressService;
+    private MiniOrderService miniOrderService;
+    private PaymentLifecycleService paymentLifecycleService;
+    private MiniPaymentService miniPaymentService;
 
     @BeforeEach
     void setUp() {
-        databaseShopService = new DatabaseShopService(
-                adminMapper,
-                adminAuthTokenService,
-                adminPasswordService,
-                categoryMapper,
-                productMapper,
-                userMapper,
-                addressMapper,
+        MiniSessionSupport miniSessionSupport = new MiniSessionSupport();
+        ShopEntitySupport shopEntitySupport = new ShopEntitySupport(productMapper, orderMapper);
+        ShopAssembler shopAssembler = new ShopAssembler(orderItemMapper);
+
+        miniAddressService = new MiniAddressService(addressMapper, miniSessionSupport, shopAssembler);
+        miniOrderService = new MiniOrderService(
                 cartMapper,
                 orderMapper,
                 orderItemMapper,
-                payTransactionMapper,
-                wechatMiniLoginService,
+                miniSessionSupport,
+                shopEntitySupport,
+                shopAssembler,
                 wechatPayGatewayService
         );
+        paymentLifecycleService = new PaymentLifecycleService(
+                orderMapper,
+                orderItemMapper,
+                productMapper,
+                userMapper,
+                payTransactionMapper,
+                shopEntitySupport
+        );
+        miniPaymentService = new MiniPaymentService(
+                payTransactionMapper,
+                miniSessionSupport,
+                miniOrderService,
+                wechatPayGatewayService,
+                paymentLifecycleService
+        );
+
         MiniUserContext.set(new MiniSessionUser(1L, "openid-1"));
     }
 
@@ -145,7 +150,7 @@ class DatabaseShopServiceTest {
                 "测试备注"
         );
 
-        MiniModels.OrderVO orderVO = databaseShopService.createOrder(request);
+        MiniModels.OrderVO orderVO = miniOrderService.createOrder(request);
 
         ArgumentCaptor<OrderEntity> orderCaptor = ArgumentCaptor.forClass(OrderEntity.class);
         verify(orderMapper).insert(orderCaptor.capture());
@@ -168,7 +173,7 @@ class DatabaseShopServiceTest {
 
         when(addressMapper.findDefaultByUserId(1L)).thenReturn(existing);
 
-        MiniModels.AddressVO addressVO = databaseShopService.saveDefaultAddress(
+        MiniModels.AddressVO addressVO = miniAddressService.saveDefaultAddress(
                 new MiniModels.AddressSaveRequest("王五", "13900000000", "浙江省", "杭州市", "西湖区", "古墩路1号")
         );
 
@@ -199,7 +204,7 @@ class DatabaseShopServiceTest {
         when(orderItemMapper.findByOrderNo("202606090001")).thenReturn(List.of(orderItem));
         when(productMapper.decreaseStock("prod-1", 2)).thenReturn(1);
 
-        databaseShopService.markOrderPaid(
+        paymentLifecycleService.markOrderPaid(
                 order,
                 transaction,
                 "openid-7",
@@ -228,7 +233,7 @@ class DatabaseShopServiceTest {
 
         OrderItemEntity orderItem = new OrderItemEntity();
         orderItem.setProductCode("prod-2");
-        orderItem.setProductName("娴嬭瘯绀艰");
+        orderItem.setProductName("测试礼装");
         orderItem.setQuantity(1);
 
         PayTransactionEntity payment = new PayTransactionEntity();
@@ -251,7 +256,7 @@ class DatabaseShopServiceTest {
         when(orderItemMapper.findByOrderNo("202606090002")).thenReturn(List.of(orderItem));
         when(productMapper.decreaseStock("prod-2", 1)).thenReturn(1);
 
-        databaseShopService.handlePaymentNotify(
+        miniPaymentService.handlePaymentNotify(
                 new MiniModels.PaymentNotifyHeaders("serial-1", "nonce-1", "sig-1", "1717921800", "RSA"),
                 "{\"event\":\"pay.success\"}"
         );
@@ -290,7 +295,7 @@ class DatabaseShopServiceTest {
         when(orderMapper.findByOrderNo("202606090003")).thenReturn(order);
         when(payTransactionMapper.findByOrderNo("202606090003")).thenReturn(payment);
 
-        databaseShopService.handlePaymentNotify(
+        miniPaymentService.handlePaymentNotify(
                 new MiniModels.PaymentNotifyHeaders("serial-2", "nonce-2", "sig-2", "1717923600", "RSA"),
                 "{\"event\":\"pay.success.dup\"}"
         );
@@ -324,7 +329,7 @@ class DatabaseShopServiceTest {
 
         assertThrows(
                 BusinessException.class,
-                () -> databaseShopService.handlePaymentNotify(
+                () -> miniPaymentService.handlePaymentNotify(
                         new MiniModels.PaymentNotifyHeaders("serial-3", "nonce-3", "sig-3", "1717925400", "RSA"),
                         "{\"event\":\"pay.mismatch\"}"
                 )
@@ -359,15 +364,13 @@ class DatabaseShopServiceTest {
         transaction.setTradeState(tradeState);
         transaction.setSuccessTime(successTime);
 
-        TransactionAmount amount = new TransactionAmount();
-        amount.setTotal(totalFen);
-        amount.setCurrency("CNY");
-        transaction.setAmount(amount);
-
         TransactionPayer payer = new TransactionPayer();
         payer.setOpenid(openId);
         transaction.setPayer(payer);
 
+        TransactionAmount amount = new TransactionAmount();
+        amount.setTotal(totalFen);
+        transaction.setAmount(amount);
         return transaction;
     }
 }

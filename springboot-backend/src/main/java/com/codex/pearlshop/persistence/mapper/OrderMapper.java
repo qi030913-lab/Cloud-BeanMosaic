@@ -14,6 +14,19 @@ import java.util.List;
 public interface OrderMapper {
 
     @Select("""
+            SELECT COUNT(1)
+            FROM oms_order
+            WHERE (#{keyword} IS NULL OR order_no LIKE CONCAT('%', #{keyword}, '%')
+                OR receiver_phone LIKE CONCAT('%', #{keyword}, '%')
+                OR receiver_name LIKE CONCAT('%', #{keyword}, '%'))
+              AND (#{payStatus} IS NULL OR pay_status = #{payStatus})
+              AND (#{orderStatus} IS NULL OR order_status = #{orderStatus})
+            """)
+    long countAdminList(@Param("keyword") String keyword,
+                        @Param("payStatus") Integer payStatus,
+                        @Param("orderStatus") Integer orderStatus);
+
+    @Select("""
             SELECT id, order_no, user_id, total_amount, pay_amount, order_status, pay_status, source_type,
                    receiver_name, receiver_phone, receiver_address, remark, logistics_company, logistics_no,
                    pay_time, deliver_time, created_at
@@ -45,10 +58,13 @@ public interface OrderMapper {
               AND (#{payStatus} IS NULL OR pay_status = #{payStatus})
               AND (#{orderStatus} IS NULL OR order_status = #{orderStatus})
             ORDER BY created_at DESC
+            LIMIT #{limit} OFFSET #{offset}
             """)
     List<OrderEntity> findAdminList(@Param("keyword") String keyword,
                                     @Param("payStatus") Integer payStatus,
-                                    @Param("orderStatus") Integer orderStatus);
+                                    @Param("orderStatus") Integer orderStatus,
+                                    @Param("offset") int offset,
+                                    @Param("limit") int limit);
 
     @Insert("""
             INSERT INTO oms_order (order_no, user_id, total_amount, pay_amount, order_status, pay_status, source_type,

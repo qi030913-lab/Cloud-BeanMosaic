@@ -2,7 +2,6 @@ package com.codex.pearlshop.admin.service;
 
 import com.codex.pearlshop.admin.model.AdminModels;
 import com.codex.pearlshop.common.api.PageResponse;
-import com.codex.pearlshop.persistence.service.DatabaseShopService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -10,77 +9,89 @@ import java.util.List;
 @Service
 public class AdminService {
 
-    private final DatabaseShopService databaseShopService;
+    private final AdminAuthService adminAuthService;
+    private final AdminDashboardService adminDashboardService;
+    private final AdminProductService adminProductService;
+    private final AdminOrderService adminOrderService;
+    private final AdminUserService adminUserService;
 
-    public AdminService(DatabaseShopService databaseShopService) {
-        this.databaseShopService = databaseShopService;
+    public AdminService(AdminAuthService adminAuthService,
+                        AdminDashboardService adminDashboardService,
+                        AdminProductService adminProductService,
+                        AdminOrderService adminOrderService,
+                        AdminUserService adminUserService) {
+        this.adminAuthService = adminAuthService;
+        this.adminDashboardService = adminDashboardService;
+        this.adminProductService = adminProductService;
+        this.adminOrderService = adminOrderService;
+        this.adminUserService = adminUserService;
     }
 
     public AdminModels.LoginVO login(AdminModels.LoginRequest request) {
-        return databaseShopService.adminLogin(request);
+        return adminAuthService.login(request);
     }
 
     public List<AdminModels.SummaryCardVO> summary() {
-        return databaseShopService.dashboardSummary();
+        return adminDashboardService.summary();
     }
 
     public AdminModels.DashboardOrderTrendVO orderTrend() {
-        return databaseShopService.dashboardOrderTrend();
+        return adminDashboardService.orderTrend();
     }
 
     public AdminModels.DashboardSalesTrendVO salesTrend() {
-        return databaseShopService.dashboardSalesTrend();
+        return adminDashboardService.salesTrend();
     }
 
     public List<AdminModels.NamedValueVO> sourceDistribution() {
-        return databaseShopService.sourceDistribution();
+        return adminDashboardService.sourceDistribution();
     }
 
     public List<AdminModels.NamedValueVO> categoryRanking() {
-        return databaseShopService.categoryRanking();
+        return adminDashboardService.categoryRanking();
     }
 
     public List<AdminModels.NamedValueVO> inventoryWarning() {
-        return databaseShopService.inventoryWarning();
+        return adminDashboardService.inventoryWarning();
     }
 
     public List<AdminModels.NamedValueVO> fulfillmentFunnel() {
-        return databaseShopService.fulfillmentFunnel();
+        return adminDashboardService.fulfillmentFunnel();
     }
 
     public List<AdminModels.TodoItemVO> todoList() {
-        return databaseShopService.todoList();
+        return adminDashboardService.todoList();
     }
 
     public PageResponse<AdminModels.ProductPageItemVO> pageProducts(int pageNum, int pageSize, String keyword, String category, String status) {
-        return databaseShopService.pageProducts(pageNum, pageSize, keyword, category, status);
+        return adminProductService.pageProducts(pageNum, pageSize, keyword, category, status);
     }
 
     public AdminModels.ProductPageItemVO saveProduct(AdminModels.ProductSaveRequest request) {
-        return databaseShopService.saveProduct(request);
+        return adminProductService.saveProduct(request);
     }
 
     public AdminModels.ProductPageItemVO updateProductStatus(AdminModels.ProductStatusUpdateRequest request) {
-        return databaseShopService.updateProductStatus(request);
+        return adminProductService.updateProductStatus(request);
     }
 
     public AdminModels.ProductPageItemVO updateProductStock(AdminModels.ProductStockUpdateRequest request) {
-        return databaseShopService.updateProductStock(request);
+        return adminProductService.updateProductStock(request);
     }
 
     public PageResponse<AdminModels.OrderPageItemVO> pageOrders(int pageNum, int pageSize, String keyword, String payStatus, String orderStatus) {
-        return databaseShopService.pageOrders(pageNum, pageSize, keyword, payStatus, orderStatus);
+        return adminOrderService.pageOrders(pageNum, pageSize, keyword, payStatus, orderStatus);
     }
 
     public AdminModels.OrderStatusTrendVO orderStatusTrend() {
-        return databaseShopService.orderTrend();
+        return adminOrderService.orderTrend();
     }
 
     public AdminModels.OrderPageItemVO deliverOrder(AdminModels.OrderDeliverRequest request) {
-        return databaseShopService.deliverOrder(request);
+        return adminOrderService.deliverOrder(request);
     }
 
     public PageResponse<AdminModels.UserPageItemVO> pageUsers(int pageNum, int pageSize, String keyword) {
-        return databaseShopService.pageUsers(pageNum, pageSize, keyword);
+        return adminUserService.pageUsers(pageNum, pageSize, keyword);
     }
 }
