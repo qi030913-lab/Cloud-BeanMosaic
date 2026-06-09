@@ -2,7 +2,7 @@ package com.codex.pearlshop.admin.controller;
 
 import com.codex.pearlshop.common.api.ApiResponse;
 import com.codex.pearlshop.support.model.SupportModels;
-import com.codex.pearlshop.support.service.SupportService;
+import com.codex.pearlshop.support.service.AdminSupportAppService;
 import jakarta.validation.Valid;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,10 +19,10 @@ import java.util.List;
 @RequestMapping("/api/admin/support")
 public class AdminSupportController {
 
-    private final SupportService supportService;
+    private final AdminSupportAppService adminSupportAppService;
 
-    public AdminSupportController(SupportService supportService) {
-        this.supportService = supportService;
+    public AdminSupportController(AdminSupportAppService adminSupportAppService) {
+        this.adminSupportAppService = adminSupportAppService;
     }
 
     @GetMapping("/conversation/list")
@@ -30,7 +30,7 @@ public class AdminSupportController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String keyword
     ) {
-        return ApiResponse.success(supportService.listAdminConversations(status, keyword));
+        return ApiResponse.success(adminSupportAppService.listConversations(status, keyword));
     }
 
     @GetMapping("/message/list")
@@ -38,20 +38,20 @@ public class AdminSupportController {
             @RequestParam Long conversationId,
             @RequestParam(defaultValue = "0") Long afterId
     ) {
-        return ApiResponse.success(supportService.listAdminMessages(conversationId, afterId));
+        return ApiResponse.success(adminSupportAppService.listMessages(conversationId, afterId));
     }
 
     @PostMapping("/message/send")
     public ApiResponse<SupportModels.MessageVO> sendMessage(
             @Valid @RequestBody SupportModels.MessageSendRequest request
     ) {
-        return ApiResponse.success("消息已发送", supportService.sendAdminMessage(request));
+        return ApiResponse.success("消息已发送", adminSupportAppService.sendMessage(request));
     }
 
     @PostMapping("/conversation/status")
     public ApiResponse<SupportModels.ConversationVO> updateStatus(
             @Valid @RequestBody SupportModels.ConversationStatusRequest request
     ) {
-        return ApiResponse.success("会话状态已更新", supportService.updateAdminConversationStatus(request));
+        return ApiResponse.success("会话状态已更新", adminSupportAppService.updateConversationStatus(request));
     }
 }

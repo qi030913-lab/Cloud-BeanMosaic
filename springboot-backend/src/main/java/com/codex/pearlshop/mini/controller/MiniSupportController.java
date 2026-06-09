@@ -2,7 +2,7 @@ package com.codex.pearlshop.mini.controller;
 
 import com.codex.pearlshop.common.api.ApiResponse;
 import com.codex.pearlshop.support.model.SupportModels;
-import com.codex.pearlshop.support.service.SupportService;
+import com.codex.pearlshop.support.service.MiniSupportAppService;
 import jakarta.validation.Valid;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,22 +19,22 @@ import java.util.List;
 @RequestMapping("/api/mini/support")
 public class MiniSupportController {
 
-    private final SupportService supportService;
+    private final MiniSupportAppService miniSupportAppService;
 
-    public MiniSupportController(SupportService supportService) {
-        this.supportService = supportService;
+    public MiniSupportController(MiniSupportAppService miniSupportAppService) {
+        this.miniSupportAppService = miniSupportAppService;
     }
 
     @GetMapping("/conversation")
     public ApiResponse<SupportModels.ConversationVO> conversation() {
-        return ApiResponse.success(supportService.getOrCreateMiniConversation());
+        return ApiResponse.success(miniSupportAppService.getOrCreateConversation());
     }
 
     @GetMapping("/conversation/detail")
     public ApiResponse<SupportModels.ConversationVO> conversationDetail(
             @RequestParam Long conversationId
     ) {
-        return ApiResponse.success(supportService.getMiniConversation(conversationId));
+        return ApiResponse.success(miniSupportAppService.getConversation(conversationId));
     }
 
     @GetMapping("/message/list")
@@ -42,20 +42,20 @@ public class MiniSupportController {
             @RequestParam Long conversationId,
             @RequestParam(defaultValue = "0") Long afterId
     ) {
-        return ApiResponse.success(supportService.listMiniMessages(conversationId, afterId));
+        return ApiResponse.success(miniSupportAppService.listMessages(conversationId, afterId));
     }
 
     @PostMapping("/message/send")
     public ApiResponse<SupportModels.MessageVO> sendMessage(
             @Valid @RequestBody SupportModels.MessageSendRequest request
     ) {
-        return ApiResponse.success("消息已发送", supportService.sendMiniMessage(request));
+        return ApiResponse.success("消息已发送", miniSupportAppService.sendMessage(request));
     }
 
     @PostMapping("/conversation/close")
     public ApiResponse<SupportModels.ConversationVO> closeConversation(
             @Valid @RequestBody SupportModels.ConversationRequest request
     ) {
-        return ApiResponse.success("会话已结束", supportService.closeMiniConversation(request.conversationId()));
+        return ApiResponse.success("会话已结束", miniSupportAppService.closeConversation(request.conversationId()));
     }
 }
