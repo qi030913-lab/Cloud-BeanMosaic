@@ -1,5 +1,3 @@
-USE pearl_shop;
-
 CREATE TABLE IF NOT EXISTS cs_conversation (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
   user_id BIGINT NOT NULL,
