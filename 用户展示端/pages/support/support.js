@@ -1,15 +1,20 @@
 const api = require('../../utils/api')
 const { authReasons } = require('../../utils/constants')
+const {
+  buildAppendedMessageState,
+  buildMessageListState,
+  buildPageState,
+  createConversationState,
+  createDraftState,
+  createLoadingState,
+  createSendingState,
+  mergeMessages,
+  resetMessageState
+} = require('./support-state')
+const { showClosedConversationModal, showErrorToast } = require('./support-actions')
 
 Page({
-  data: {
-    conversation: null,
-    messages: [],
-    draft: '',
-    loading: true,
-    sending: false,
-    scrollIntoView: ''
-  },
+  data: buildPageState(),
 
   onLoad() {
     this.bootstrap()
@@ -35,28 +40,22 @@ Page({
         reason: authReasons.support,
         redirect: '/pages/support/support'
       })
-      this.setData({ loading: false })
+      this.setData(createLoadingState(false))
       return
     }
 
     this.stopPolling()
-    this.setData({
-      loading: true,
-      messages: []
-    })
+    this.setData(resetMessageState())
 
     try {
       const conversation = await api.getSupportConversation()
-      this.setData({ conversation })
+      this.setData(createConversationState(conversation))
       await this.loadMessages(true)
       this.startPolling()
     } catch (error) {
-      wx.showToast({
-        title: error.message || '客服会话加载失败',
-        icon: 'none'
-      })
+      showErrorToast(error.message, '客服会话加载失败')
     } finally {
-      this.setData({ loading: false })
+      this.setData(createLoadingState(false))
     }
   },
 
@@ -96,7 +95,7 @@ Page({
       ])
 
       if (latestConversation.status !== conversation.status) {
-        this.setData({ conversation: latestConversation })
+        this.setData(createConversationState(latestConversation))
         if (latestConversation.status === 'CLOSED') {
           this.stopPolling()
         }
@@ -106,19 +105,11 @@ Page({
         return
       }
 
-      const knownIds = new Set(currentMessages.map(item => item.id))
-      const messages = currentMessages.concat(incoming.filter(item => !knownIds.has(item.id)))
-      const newest = messages[messages.length - 1]
-      this.setData({
-        messages,
-        scrollIntoView: newest ? `message-${newest.id}` : ''
-      })
+      const messages = mergeMessages(currentMessages, incoming)
+      this.setData(buildMessageListState(messages))
     } catch (error) {
       if (!silent) {
-        wx.showToast({
-          title: error.message || '消息加载失败',
-          icon: 'none'
-        })
+        showErrorToast(error.message, '消息加载失败')
       }
     } finally {
       this.refreshing = false
@@ -126,9 +117,7 @@ Page({
   },
 
   handleDraftInput(event) {
-    this.setData({
-      draft: event.detail.value
-    })
+    this.setData(createDraftState(event.detail.value))
   },
 
   async sendMessage() {
@@ -138,26 +127,18 @@ Page({
       return
     }
 
-    this.setData({ sending: true })
+    this.setData(createSendingState(true))
 
     try {
       const message = await api.sendSupportMessage({
         conversationId: conversation.id,
         content
       })
-      const messages = this.data.messages.concat(message)
-      this.setData({
-        draft: '',
-        messages,
-        scrollIntoView: `message-${message.id}`
-      })
+      this.setData(buildAppendedMessageState(this.data.messages, message))
     } catch (error) {
-      wx.showToast({
-        title: error.message || '消息发送失败',
-        icon: 'none'
-      })
+      showErrorToast(error.message, '消息发送失败')
     } finally {
-      this.setData({ sending: false })
+      this.setData(createSendingState(false))
     }
   },
 
@@ -167,26 +148,15 @@ Page({
       return
     }
 
-    wx.showModal({
-      title: '结束本次咨询',
-      content: '结束后仍可重新发起新的客服会话。',
-      confirmText: '结束咨询',
-      success: async result => {
-        if (!result.confirm) {
-          return
-        }
-        try {
-          const updated = await api.closeSupportConversation({
-            conversationId: conversation.id
-          })
-          this.stopPolling()
-          this.setData({ conversation: updated })
-        } catch (error) {
-          wx.showToast({
-            title: error.message || '会话结束失败',
-            icon: 'none'
-          })
-        }
+    showClosedConversationModal(async () => {
+      try {
+        const updated = await api.closeSupportConversation({
+          conversationId: conversation.id
+        })
+        this.stopPolling()
+        this.setData(createConversationState(updated))
+      } catch (error) {
+        showErrorToast(error.message, '会话结束失败')
       }
     })
   },

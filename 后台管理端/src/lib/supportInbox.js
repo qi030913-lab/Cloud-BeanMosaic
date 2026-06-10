@@ -23,3 +23,24 @@ export function supportStatusTagType(status) {
 export function supportStatusLabel(status) {
   return status === 'OPEN' ? '进行中' : '已结束'
 }
+
+export function mergeSupportMessages(currentMessages, incomingMessages) {
+  if (!incomingMessages || !incomingMessages.length) {
+    return currentMessages
+  }
+
+  const knownIds = new Set((currentMessages || []).map(item => item.id))
+  return (currentMessages || []).concat(incomingMessages.filter(item => !knownIds.has(item.id)))
+}
+
+export function findSelectedConversation(conversations, selectedId) {
+  return (conversations || []).find(item => item.id === selectedId) || null
+}
+
+export function countUnreadConversations(conversations) {
+  return (conversations || []).reduce((total, item) => total + (item.unreadAdminCount || 0), 0)
+}
+
+export function shouldResetSelectedConversation(conversations, selectedId) {
+  return Boolean(selectedId) && !(conversations || []).some(item => item.id === selectedId)
+}

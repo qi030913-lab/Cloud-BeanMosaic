@@ -6,6 +6,12 @@ import {
   sendSupportMessage,
   updateSupportConversationStatus
 } from '../api/admin'
+import {
+  countUnreadConversations,
+  findSelectedConversation,
+  mergeSupportMessages,
+  shouldResetSelectedConversation
+} from '../lib/supportInbox'
 
 export function useSupportInbox() {
   const conversations = ref([])
@@ -24,11 +30,11 @@ export function useSupportInbox() {
   let refreshingMessages = false
 
   const selectedConversation = computed(() => {
-    return conversations.value.find(item => item.id === selectedId.value) || null
+    return findSelectedConversation(conversations.value, selectedId.value)
   })
 
   const totalUnread = computed(() => {
-    return conversations.value.reduce((total, item) => total + (item.unreadAdminCount || 0), 0)
+    return countUnreadConversations(conversations.value)
   })
 
   async function loadConversations(silent = false) {
@@ -43,7 +49,7 @@ export function useSupportInbox() {
       })
       conversations.value = list
 
-      if (selectedId.value && !list.some(item => item.id === selectedId.value)) {
+      if (shouldResetSelectedConversation(list, selectedId.value)) {
         selectedId.value = null
         messages.value = []
       }
@@ -89,8 +95,7 @@ export function useSupportInbox() {
       })
 
       if (incoming.length) {
-        const knownIds = new Set(currentMessages.map(item => item.id))
-        messages.value = currentMessages.concat(incoming.filter(item => !knownIds.has(item.id)))
+        messages.value = mergeSupportMessages(currentMessages, incoming)
         await scrollToBottom()
       }
     } catch (error) {
