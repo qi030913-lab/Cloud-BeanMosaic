@@ -388,6 +388,60 @@ async function testIndexPageDefersPendingCartUntilLogin() {
   assert.equal(calls.some(item => item.type === 'addCart'), false)
 }
 
+async function testIndexPageOpensAndClosesProductDetail() {
+  const app = {
+    isLoggedIn: () => true,
+    requireLogin: async () => true
+  }
+  const wxStub = {
+    showToast() {},
+    navigateTo() {},
+    redirectTo() {},
+    showLoading() {},
+    hideLoading() {},
+    showShareMenu() {}
+  }
+  const apiStub = {
+    listCategories: async () => [],
+    listProducts: async () => [],
+    getCart: async () => ({ summary: { count: 0, amount: '0.00' } }),
+    addCart: async () => ({ summary: { count: 1, amount: '19.90' } })
+  }
+
+  const page = loadPage(path.join('pages', 'index', 'index.js'), app, wxStub, apiStub)
+  page.setData({
+    goodsList: [
+      {
+        id: 'prod-b1',
+        name: 'B色系补充装（32包）',
+        desc: 'B色系32包每包10g1000粒融合豆',
+        price: '32.00',
+        stock: 24,
+        sales: 67,
+        tag: '补货推荐'
+      }
+    ]
+  })
+
+  page.openProductDetail({
+    currentTarget: {
+      dataset: {
+        id: 'prod-b1'
+      }
+    }
+  })
+
+  assert.equal(page.data.showProductDetail, true)
+  assert.equal(page.data.selectedProduct.name, 'B色系补充装（32包）')
+  assert.equal(Array.isArray(page.data.selectedProduct.previewDots), true)
+  assert.equal(page.data.selectedProduct.previewDots.length, 28)
+
+  page.closeProductDetail()
+
+  assert.equal(page.data.showProductDetail, false)
+  assert.equal(page.data.selectedProduct, null)
+}
+
 async function run() {
   await testOrderPageUsesOrderNo()
   await testOrderHelpersDecorateAndHighlightOrders()
@@ -395,6 +449,7 @@ async function run() {
   await testCartHelpersBuildSummaryAndPayload()
   await testIndexHelpersBuildStateAndSummary()
   await testIndexPageDefersPendingCartUntilLogin()
+  await testIndexPageOpensAndClosesProductDetail()
   console.log('mini-page smoke tests passed')
 }
 
