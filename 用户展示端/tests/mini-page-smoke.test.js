@@ -129,6 +129,36 @@ async function testOrderPageUsesOrderNo() {
   )
 }
 
+async function testOrderHelpersDecorateAndHighlightOrders() {
+  const {
+    decorateOrders,
+    sortOrdersByHighlight
+  } = require(path.join(projectRoot, 'pages', 'order', 'order-state.js'))
+
+  const decorated = decorateOrders([
+    {
+      orderNo: 'ORDER-2',
+      status: '待支付',
+      items: [{ name: '拼豆花束', quantity: 2 }]
+    },
+    {
+      orderNo: 'ORDER-1',
+      status: '待收货',
+      items: [{ name: '拼豆挂件', quantity: 1 }]
+    }
+  ])
+
+  assert.equal(decorated[0].summary, '拼豆花束 x2')
+  assert.equal(decorated[0].primaryActionText, '去支付')
+  assert.equal(decorated[0].secondaryActionText, '关闭订单')
+  assert.equal(decorated[1].primaryActionText, '确认收货')
+  assert.equal(decorated[1].tagClass, 'order-tag-success')
+
+  const sorted = sortOrdersByHighlight(decorated, 'ORDER-1')
+  assert.equal(sorted[0].orderNo, 'ORDER-1')
+  assert.equal(sorted[1].orderNo, 'ORDER-2')
+}
+
 async function testCartSubmitUsesAddressAndOrderNoRedirect() {
   const calls = []
   const app = {
@@ -215,6 +245,7 @@ async function testCartSubmitUsesAddressAndOrderNoRedirect() {
 
 async function run() {
   await testOrderPageUsesOrderNo()
+  await testOrderHelpersDecorateAndHighlightOrders()
   await testCartSubmitUsesAddressAndOrderNoRedirect()
   console.log('mini-page smoke tests passed')
 }
