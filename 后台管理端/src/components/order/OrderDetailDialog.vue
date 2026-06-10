@@ -4,7 +4,7 @@
     title="订单详情"
     width="520px"
     destroy-on-close
-    @update:model-value="value => $emit('update:visible', value)"
+    @update:model-value="updateVisible"
   >
     <DetailList v-if="order" :items="createOrderDetailItems(order)" />
   </el-dialog>
@@ -12,6 +12,7 @@
 
 <script setup>
 import DetailList from '../DetailList.vue'
+import { useDialogVisibility } from '../../composables/useDialogVisibility'
 import { createOrderDetailItems } from './orderDetailState'
 
 defineProps({
@@ -25,5 +26,6 @@ defineProps({
   }
 })
 
-defineEmits(['update:visible'])
+const emit = defineEmits(['update:visible'])
+const { updateVisible } = useDialogVisibility(emit)
 </script>

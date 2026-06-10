@@ -4,7 +4,7 @@
     :title="title"
     width="640px"
     destroy-on-close
-    @update:model-value="value => $emit('update:visible', value)"
+    @update:model-value="updateVisible"
   >
     <el-form ref="formRef" label-width="90px" :model="form" :rules="productRules">
       <el-form-item label="分类" prop="categoryId">
@@ -40,7 +40,7 @@
     </el-form>
 
     <template #footer>
-      <el-button @click="$emit('update:visible', false)">取消</el-button>
+      <el-button @click="closeDialog">取消</el-button>
       <el-button :loading="saving" type="primary" @click="$emit('submit')">保存</el-button>
     </template>
   </el-dialog>
@@ -48,6 +48,7 @@
 
 <script setup>
 import { useDialogFormExpose } from '../../composables/useDialogFormExpose'
+import { useDialogVisibility } from '../../composables/useDialogVisibility'
 import { productRules } from './productEditorRules'
 
 defineProps({
@@ -73,9 +74,10 @@ defineProps({
   }
 })
 
-defineEmits(['update:visible', 'submit'])
+const emit = defineEmits(['update:visible', 'submit'])
 
 const { formRef, validate } = useDialogFormExpose()
+const { closeDialog, updateVisible } = useDialogVisibility(emit)
 
 defineExpose({ validate })
 </script>

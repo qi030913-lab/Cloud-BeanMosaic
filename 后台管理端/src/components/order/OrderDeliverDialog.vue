@@ -4,7 +4,7 @@
     title="订单发货"
     width="480px"
     destroy-on-close
-    @update:model-value="value => $emit('update:visible', value)"
+    @update:model-value="updateVisible"
   >
     <el-form ref="formRef" label-width="90px" :model="form" :rules="deliverRules">
       <el-form-item label="订单号">
@@ -19,7 +19,7 @@
     </el-form>
 
     <template #footer>
-      <el-button @click="$emit('update:visible', false)">取消</el-button>
+      <el-button @click="closeDialog">取消</el-button>
       <el-button :loading="delivering" type="primary" @click="$emit('submit')">确认发货</el-button>
     </template>
   </el-dialog>
@@ -27,6 +27,7 @@
 
 <script setup>
 import { useDialogFormExpose } from '../../composables/useDialogFormExpose'
+import { useDialogVisibility } from '../../composables/useDialogVisibility'
 
 const deliverRules = {
   logisticsCompany: [{ required: true, message: '请输入物流公司', trigger: 'blur' }],
@@ -48,9 +49,10 @@ defineProps({
   }
 })
 
-defineEmits(['update:visible', 'submit'])
+const emit = defineEmits(['update:visible', 'submit'])
 
 const { formRef, validate } = useDialogFormExpose()
+const { closeDialog, updateVisible } = useDialogVisibility(emit)
 
 defineExpose({ validate })
 </script>

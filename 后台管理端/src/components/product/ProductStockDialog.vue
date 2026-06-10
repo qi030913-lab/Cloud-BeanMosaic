@@ -4,7 +4,7 @@
     :title="title"
     width="420px"
     destroy-on-close
-    @update:model-value="value => $emit('update:visible', value)"
+    @update:model-value="updateVisible"
   >
     <el-form ref="formRef" label-width="90px" :model="form" :rules="stockRules">
       <el-form-item label="商品名称">
@@ -16,7 +16,7 @@
     </el-form>
 
     <template #footer>
-      <el-button @click="$emit('update:visible', false)">取消</el-button>
+      <el-button @click="closeDialog">取消</el-button>
       <el-button :loading="saving" type="primary" @click="$emit('submit')">{{ confirmText }}</el-button>
     </template>
   </el-dialog>
@@ -24,6 +24,7 @@
 
 <script setup>
 import { useDialogFormExpose } from '../../composables/useDialogFormExpose'
+import { useDialogVisibility } from '../../composables/useDialogVisibility'
 
 const stockRules = {
   stock: [{ required: true, message: '请输入库存数量', trigger: 'change' }]
@@ -52,9 +53,10 @@ defineProps({
   }
 })
 
-defineEmits(['update:visible', 'submit'])
+const emit = defineEmits(['update:visible', 'submit'])
 
 const { formRef, validate } = useDialogFormExpose()
+const { closeDialog, updateVisible } = useDialogVisibility(emit)
 
 defineExpose({ validate })
 </script>
