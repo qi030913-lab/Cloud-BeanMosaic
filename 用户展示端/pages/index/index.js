@@ -1,29 +1,29 @@
 const api = require('../../utils/api')
-
-function showLoginConfirm() {
-  return new Promise(resolve => {
-    wx.showModal({
-      title: '请登录后再购买',
-      content: '登录后即可加入购物车并继续下单。',
-      confirmText: '微信登录',
-      cancelText: '再逛逛',
-      success: result => resolve(result.confirm),
-      fail: () => resolve(false)
-    })
-  })
-}
+const {
+  buildCategoryState,
+  buildPageState,
+  createActiveCategoryState,
+  createCartSummaryState,
+  createEmptyCartSummary,
+  createGoodsListState,
+  createLoadingState,
+  createLoginState,
+  createPendingCartState,
+  resolveInitialCategoryId
+} = require('./index-state')
+const {
+  hideLoading,
+  navigateToCart,
+  redirectToMine,
+  redirectToOrder,
+  showErrorToast,
+  showLoading,
+  showLoginConfirm,
+  showToast
+} = require('./index-actions')
 
 Page({
-  data: {
-    categories: [],
-    activeCategoryId: '',
-    goodsList: [],
-    cartCount: 0,
-    cartAmount: '0.00',
-    loading: false,
-    isLoggedIn: false,
-    pendingCartProductId: ''
-  },
+  data: buildPageState(),
 
   onLoad() {
     this.initPage()
@@ -33,32 +33,29 @@ Page({
     const isLoggedIn = getApp().isLoggedIn()
     const pendingCartProductId = this.data.pendingCartProductId
 
-    this.setData({ isLoggedIn })
+    this.setData(createLoginState(isLoggedIn))
 
     if (isLoggedIn && pendingCartProductId) {
-      this.setData({ pendingCartProductId: '' })
+      this.setData(createPendingCartState(''))
       this.addProductToCart(pendingCartProductId)
       return
     }
 
     if (!isLoggedIn && pendingCartProductId) {
-      this.setData({ pendingCartProductId: '' })
+      this.setData(createPendingCartState(''))
     }
 
     this.syncCart()
   },
 
   async initPage() {
-    this.setData({ loading: true })
+    this.setData(createLoadingState(true))
 
     try {
       const categories = await api.listCategories()
-      const activeCategoryId = categories.length ? categories[0].id : ''
+      const activeCategoryId = resolveInitialCategoryId(categories)
 
-      this.setData({
-        categories,
-        activeCategoryId
-      })
+      this.setData(buildCategoryState(categories))
 
       if (activeCategoryId) {
         await this.loadProducts(activeCategoryId)
@@ -66,12 +63,9 @@ Page({
 
       await this.syncCart()
     } catch (error) {
-      wx.showToast({
-        title: error.message || '首页加载失败',
-        icon: 'none'
-      })
+      showErrorToast(error.message, '首页加载失败')
     } finally {
-      this.setData({ loading: false })
+      this.setData(createLoadingState(false))
     }
   },
 
@@ -80,9 +74,7 @@ Page({
       categoryId
     })
 
-    this.setData({
-      goodsList
-    })
+    this.setData(createGoodsListState(goodsList))
   },
 
   async selectCategory(event) {
@@ -92,23 +84,16 @@ Page({
       return
     }
 
-    this.setData({
-      activeCategoryId: id
-    })
+    this.setData(createActiveCategoryState(id))
 
-    wx.showLoading({
-      title: '加载中'
-    })
+    showLoading()
 
     try {
       await this.loadProducts(id)
     } catch (error) {
-      wx.showToast({
-        title: error.message || '商品加载失败',
-        icon: 'none'
-      })
+      showErrorToast(error.message, '商品加载失败')
     } finally {
-      wx.hideLoading()
+      hideLoading()
     }
   },
 
@@ -126,7 +111,7 @@ Page({
         return
       }
 
-      this.setData({ pendingCartProductId: id })
+      this.setData(createPendingCartState(id))
       await getApp().requireLogin()
       return
     }
@@ -142,24 +127,15 @@ Page({
       })
 
       this.applyCartSummary(cart.summary)
-      wx.showToast({
-        title: '已加入购物车',
-        icon: 'success'
-      })
+      showToast('已加入购物车', 'success')
     } catch (error) {
-      wx.showToast({
-        title: error.message || '加入购物车失败',
-        icon: 'none'
-      })
+      showErrorToast(error.message, '加入购物车失败')
     }
   },
 
   async syncCart() {
     if (!getApp().isLoggedIn()) {
-      this.applyCartSummary({
-        count: 0,
-        amount: '0.00'
-      })
+      this.applyCartSummary()
       return
     }
 
@@ -167,35 +143,23 @@ Page({
       const cart = await api.getCart()
       this.applyCartSummary(cart.summary)
     } catch (error) {
-      this.applyCartSummary({
-        count: 0,
-        amount: '0.00'
-      })
+      this.applyCartSummary()
     }
   },
 
   applyCartSummary(summary) {
-    this.setData({
-      cartCount: summary ? Number(summary.count || 0) : 0,
-      cartAmount: summary ? summary.amount || '0.00' : '0.00'
-    })
+    this.setData(summary ? createCartSummaryState(summary) : createEmptyCartSummary())
   },
 
   goCart() {
-    wx.navigateTo({
-      url: '/pages/cart/cart'
-    })
+    navigateToCart()
   },
 
   goOrder() {
-    wx.redirectTo({
-      url: '/pages/order/order'
-    })
+    redirectToOrder()
   },
 
   goMine() {
-    wx.redirectTo({
-      url: '/pages/mine/mine'
-    })
+    redirectToMine()
   }
 })

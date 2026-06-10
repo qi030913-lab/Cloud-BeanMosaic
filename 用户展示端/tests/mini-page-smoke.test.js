@@ -306,11 +306,95 @@ async function testCartHelpersBuildSummaryAndPayload() {
   )
 }
 
+async function testIndexHelpersBuildStateAndSummary() {
+  const {
+    buildCategoryState,
+    createCartSummaryState,
+    createEmptyCartSummary,
+    resolveInitialCategoryId
+  } = require(path.join(projectRoot, 'pages', 'index', 'index-state.js'))
+
+  const categories = [
+    { id: 'cat-1', name: '基础豆' },
+    { id: 'cat-2', name: '工具' }
+  ]
+
+  assert.deepEqual(buildCategoryState(categories), {
+    categories,
+    activeCategoryId: 'cat-1'
+  })
+  assert.equal(resolveInitialCategoryId(categories), 'cat-1')
+  assert.equal(resolveInitialCategoryId([]), '')
+
+  assert.deepEqual(createCartSummaryState({ count: '3', amount: '59.90' }), {
+    cartCount: 3,
+    cartAmount: '59.90'
+  })
+
+  assert.deepEqual(createEmptyCartSummary(), {
+    cartCount: 0,
+    cartAmount: '0.00'
+  })
+}
+
+async function testIndexPageDefersPendingCartUntilLogin() {
+  const calls = []
+  const app = {
+    isLoggedIn: () => false,
+    requireLogin: async () => {
+      calls.push({ type: 'requireLogin' })
+      return false
+    }
+  }
+  const wxStub = {
+    showModal(options) {
+      calls.push({ type: 'showModal', options })
+      options.success({ confirm: true })
+    },
+    showToast(options) {
+      calls.push({ type: 'toast', options })
+    },
+    navigateTo(options) {
+      calls.push({ type: 'navigateTo', options })
+    },
+    redirectTo(options) {
+      calls.push({ type: 'redirectTo', options })
+    },
+    showLoading() {},
+    hideLoading() {}
+  }
+  const apiStub = {
+    listCategories: async () => [],
+    listProducts: async () => [],
+    getCart: async () => ({ summary: { count: 0, amount: '0.00' } }),
+    addCart: async payload => {
+      calls.push({ type: 'addCart', payload })
+      return { summary: { count: 1, amount: '19.90' } }
+    }
+  }
+
+  const page = loadPage(path.join('pages', 'index', 'index.js'), app, wxStub, apiStub)
+
+  await page.addToCart({
+    currentTarget: {
+      dataset: {
+        id: 'prod-9'
+      }
+    }
+  })
+
+  assert.equal(page.data.pendingCartProductId, 'prod-9')
+  assert.equal(calls.find(item => item.type === 'requireLogin').type, 'requireLogin')
+  assert.equal(calls.some(item => item.type === 'addCart'), false)
+}
+
 async function run() {
   await testOrderPageUsesOrderNo()
   await testOrderHelpersDecorateAndHighlightOrders()
   await testCartSubmitUsesAddressAndOrderNoRedirect()
   await testCartHelpersBuildSummaryAndPayload()
+  await testIndexHelpersBuildStateAndSummary()
+  await testIndexPageDefersPendingCartUntilLogin()
   console.log('mini-page smoke tests passed')
 }
 
