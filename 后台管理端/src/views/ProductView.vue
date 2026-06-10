@@ -67,51 +67,42 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
 import ProductEditorDialog from '../components/product/ProductEditorDialog.vue'
 import ProductStockDialog from '../components/product/ProductStockDialog.vue'
 import ProductTable from '../components/product/ProductTable.vue'
-import { useProductManagement } from '../composables/useProductManagement'
+import { useProductViewState } from '../composables/product/useProductViewState'
 import { productStatusFilterOptions } from '../lib/productManagement'
 
-const productManagement = useProductManagement()
-const productEditorDialogRef = ref(null)
-const productStockDialogRef = ref(null)
+const productView = useProductViewState()
 
-const loading = productManagement.loading
-const saving = productManagement.saving
-const stockSaving = productManagement.stockSaving
-const dialogVisible = productManagement.dialogVisible
-const stockDialogVisible = productManagement.stockDialogVisible
-const pageNum = productManagement.pageNum
-const pageSize = productManagement.pageSize
-const total = productManagement.total
-const categories = productManagement.categories
-const tableData = productManagement.tableData
-const selectedRows = productManagement.selectedRows
-const filters = productManagement.filters
-const productForm = productManagement.productForm
-const stockForm = productManagement.stockForm
-const productDialogTitle = productManagement.productDialogTitle
-const handleSearch = productManagement.handleSearch
-const handlePageChange = productManagement.handlePageChange
-const handleSizeChange = productManagement.handleSizeChange
-const handleSelectionChange = productManagement.handleSelectionChange
-const openCreateDialog = productManagement.openCreateDialog
-const openEditDialog = productManagement.openEditDialog
-const openStockDialog = productManagement.openStockDialog
-const toggleProductStatus = productManagement.toggleProductStatus
-const handleBatchOffline = productManagement.handleBatchOffline
-
-async function handleSubmitProduct() {
-  await productManagement.submitProduct(productEditorDialogRef.value)
-}
-
-async function handleSubmitStock() {
-  await productManagement.submitStock(productStockDialogRef.value)
-}
-
-onMounted(productManagement.initialize)
+const productEditorDialogRef = productView.productEditorDialogRef
+const productStockDialogRef = productView.productStockDialogRef
+const loading = productView.loading
+const saving = productView.saving
+const stockSaving = productView.stockSaving
+const dialogVisible = productView.dialogVisible
+const stockDialogVisible = productView.stockDialogVisible
+const pageNum = productView.pageNum
+const pageSize = productView.pageSize
+const total = productView.total
+const categories = productView.categories
+const tableData = productView.tableData
+const selectedRows = productView.selectedRows
+const filters = productView.filters
+const productForm = productView.productForm
+const stockForm = productView.stockForm
+const productDialogTitle = productView.productDialogTitle
+const handleSearch = productView.handleSearch
+const handlePageChange = productView.handlePageChange
+const handleSizeChange = productView.handleSizeChange
+const handleSelectionChange = productView.handleSelectionChange
+const openCreateDialog = productView.openCreateDialog
+const openEditDialog = productView.openEditDialog
+const openStockDialog = productView.openStockDialog
+const toggleProductStatus = productView.toggleProductStatus
+const handleBatchOffline = productView.handleBatchOffline
+const handleSubmitProduct = productView.handleSubmitProduct
+const handleSubmitStock = productView.handleSubmitStock
 </script>
 
 <style scoped>

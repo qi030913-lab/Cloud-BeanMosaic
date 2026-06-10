@@ -54,41 +54,35 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
 import InventorySummaryGrid from '../components/inventory/InventorySummaryGrid.vue'
 import InventoryTable from '../components/inventory/InventoryTable.vue'
 import ProductStockDialog from '../components/product/ProductStockDialog.vue'
-import { useInventoryManagement } from '../composables/useInventoryManagement'
+import { useInventoryViewState } from '../composables/inventory/useInventoryViewState'
 import { inventoryStatusFilterOptions } from '../lib/productManagement'
 
-const inventoryManagement = useInventoryManagement()
-const stockDialogRef = ref(null)
+const inventoryView = useInventoryViewState()
 
-const loading = inventoryManagement.loading
-const saving = inventoryManagement.saving
-const stockDialogVisible = inventoryManagement.stockDialogVisible
-const pageNum = inventoryManagement.pageNum
-const pageSize = inventoryManagement.pageSize
-const total = inventoryManagement.total
-const tableData = inventoryManagement.tableData
-const filters = inventoryManagement.filters
-const stockForm = inventoryManagement.stockForm
-const summaryCards = inventoryManagement.summaryCards
-const statusText = inventoryManagement.statusText
-const statusTagType = inventoryManagement.statusTagType
-const handleSearch = inventoryManagement.handleSearch
-const handlePageChange = inventoryManagement.handlePageChange
-const handleSizeChange = inventoryManagement.handleSizeChange
-const resetFilters = inventoryManagement.resetFilters
-const applyWarningFilter = inventoryManagement.applyWarningFilter
-const openStockDialog = inventoryManagement.openStockDialog
-const quickRestock = inventoryManagement.quickRestock
-
-async function handleSubmitStock() {
-  await inventoryManagement.submitStock(stockDialogRef.value)
-}
-
-onMounted(inventoryManagement.loadInventory)
+const stockDialogRef = inventoryView.stockDialogRef
+const loading = inventoryView.loading
+const saving = inventoryView.saving
+const stockDialogVisible = inventoryView.stockDialogVisible
+const pageNum = inventoryView.pageNum
+const pageSize = inventoryView.pageSize
+const total = inventoryView.total
+const tableData = inventoryView.tableData
+const filters = inventoryView.filters
+const stockForm = inventoryView.stockForm
+const summaryCards = inventoryView.summaryCards
+const statusText = inventoryView.statusText
+const statusTagType = inventoryView.statusTagType
+const handleSearch = inventoryView.handleSearch
+const handlePageChange = inventoryView.handlePageChange
+const handleSizeChange = inventoryView.handleSizeChange
+const resetFilters = inventoryView.resetFilters
+const applyWarningFilter = inventoryView.applyWarningFilter
+const openStockDialog = inventoryView.openStockDialog
+const quickRestock = inventoryView.quickRestock
+const handleSubmitStock = inventoryView.handleSubmitStock
 </script>
 
 <style scoped>

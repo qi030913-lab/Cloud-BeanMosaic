@@ -51,33 +51,21 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
 import DashboardSummaryGrid from '../components/dashboard/DashboardSummaryGrid.vue'
 import DashboardTodoCard from '../components/dashboard/DashboardTodoCard.vue'
 import EChartCard from '../components/EChartCard.vue'
-import { useDashboard } from '../composables/useDashboard'
-import {
-  createCategoryOption,
-  createFunnelOption,
-  createInventoryOption,
-  createOrderTrendOption,
-  createSalesTrendOption,
-  createSourceOption
-} from '../lib/dashboardChartOptions'
+import { useDashboardViewState } from '../composables/dashboard/useDashboardViewState'
 
-const dashboard = useDashboard()
-const loading = dashboard.loading
-const summaryCards = dashboard.summaryCards
-const todoList = dashboard.todoList
-
-const orderTrendOption = computed(() => createOrderTrendOption(dashboard.orderTrend.value))
-const salesTrendOption = computed(() => createSalesTrendOption(dashboard.salesTrend.value))
-const sourceOption = computed(() => createSourceOption(dashboard.sourceDistribution.value))
-const categoryOption = computed(() => createCategoryOption(dashboard.categoryRanking.value))
-const inventoryOption = computed(() => createInventoryOption(dashboard.inventoryWarning.value))
-const funnelOption = computed(() => createFunnelOption(dashboard.fulfillmentSteps.value))
-
-onMounted(dashboard.loadDashboard)
+const dashboardView = useDashboardViewState()
+const loading = dashboardView.loading
+const summaryCards = dashboardView.summaryCards
+const todoList = dashboardView.todoList
+const orderTrendOption = dashboardView.orderTrendOption
+const salesTrendOption = dashboardView.salesTrendOption
+const sourceOption = dashboardView.sourceOption
+const categoryOption = dashboardView.categoryOption
+const inventoryOption = dashboardView.inventoryOption
+const funnelOption = dashboardView.funnelOption
 </script>
 
 <style scoped>

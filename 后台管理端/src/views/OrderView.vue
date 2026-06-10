@@ -72,45 +72,37 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
 import OrderDeliverDialog from '../components/order/OrderDeliverDialog.vue'
 import OrderDetailDialog from '../components/order/OrderDetailDialog.vue'
 import OrderTable from '../components/order/OrderTable.vue'
 import EChartCard from '../components/EChartCard.vue'
-import { useOrderManagement } from '../composables/useOrderManagement'
+import { useOrderViewState } from '../composables/order/useOrderViewState'
 import { orderStatusFilterOptions, payStatusFilterOptions } from '../lib/orderManagement'
 
-const route = useRoute()
-const orderManagement = useOrderManagement(route)
-const deliverDialogRef = ref(null)
+const orderView = useOrderViewState()
 
-const loading = orderManagement.loading
-const delivering = orderManagement.delivering
-const detailDialogVisible = orderManagement.detailDialogVisible
-const deliverDialogVisible = orderManagement.deliverDialogVisible
-const pageNum = orderManagement.pageNum
-const pageSize = orderManagement.pageSize
-const total = orderManagement.total
-const tableData = orderManagement.tableData
-const currentOrder = orderManagement.currentOrder
-const filters = orderManagement.filters
-const deliverForm = orderManagement.deliverForm
-const statusTrendOption = orderManagement.statusTrendOption
-const loadOrders = orderManagement.loadOrders
-const handleSearch = orderManagement.handleSearch
-const handlePageChange = orderManagement.handlePageChange
-const handleSizeChange = orderManagement.handleSizeChange
-const showOrderDetail = orderManagement.showOrderDetail
-const openDeliverDialog = orderManagement.openDeliverDialog
-const copyOrderNo = orderManagement.copyOrderNo
-const copyAllVisibleOrderNos = orderManagement.copyAllVisibleOrderNos
-
-async function handleSubmitDeliver() {
-  await orderManagement.submitDeliver(deliverDialogRef.value)
-}
-
-onMounted(orderManagement.initialize)
+const deliverDialogRef = orderView.deliverDialogRef
+const loading = orderView.loading
+const delivering = orderView.delivering
+const detailDialogVisible = orderView.detailDialogVisible
+const deliverDialogVisible = orderView.deliverDialogVisible
+const pageNum = orderView.pageNum
+const pageSize = orderView.pageSize
+const total = orderView.total
+const tableData = orderView.tableData
+const currentOrder = orderView.currentOrder
+const filters = orderView.filters
+const deliverForm = orderView.deliverForm
+const statusTrendOption = orderView.statusTrendOption
+const loadOrders = orderView.loadOrders
+const handleSearch = orderView.handleSearch
+const handlePageChange = orderView.handlePageChange
+const handleSizeChange = orderView.handleSizeChange
+const showOrderDetail = orderView.showOrderDetail
+const openDeliverDialog = orderView.openDeliverDialog
+const copyOrderNo = orderView.copyOrderNo
+const copyAllVisibleOrderNos = orderView.copyAllVisibleOrderNos
+const handleSubmitDeliver = orderView.handleSubmitDeliver
 </script>
 
 <style scoped>
