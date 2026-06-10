@@ -12,8 +12,7 @@
 </template>
 
 <script setup>
-import echarts from '../lib/echarts'
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useEChart } from '../composables/useEChart'
 
 const props = defineProps({
   title: {
@@ -34,50 +33,7 @@ const props = defineProps({
   }
 })
 
-const chartRef = ref(null)
-let chartInstance
-
-function renderChart() {
-  if (!chartRef.value) {
-    return
-  }
-
-  if (!chartInstance) {
-    chartInstance = echarts.init(chartRef.value)
-  }
-
-  chartInstance.setOption(props.option, true)
-  chartInstance.resize()
-}
-
-function handleResize() {
-  if (chartInstance) {
-    chartInstance.resize()
-  }
-}
-
-onMounted(async () => {
-  await nextTick()
-  renderChart()
-  window.addEventListener('resize', handleResize)
-})
-
-watch(
-  () => props.option,
-  async () => {
-    await nextTick()
-    renderChart()
-  },
-  { deep: true }
-)
-
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', handleResize)
-  if (chartInstance) {
-    chartInstance.dispose()
-    chartInstance = null
-  }
-})
+const { chartRef } = useEChart(() => props.option)
 </script>
 
 <style scoped>
