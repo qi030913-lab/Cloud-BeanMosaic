@@ -1,6 +1,6 @@
-import { clearLoginSession, getStoredToken } from './session'
+import { clearLoginSession, getStoredToken } from './session.js'
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? ''
+const API_BASE = import.meta.env?.VITE_API_BASE ?? ''
 
 function buildQuery(params = {}) {
   const searchParams = new URLSearchParams()

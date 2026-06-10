@@ -1,4 +1,4 @@
-import { normalizeList, trendAxisStyle } from './shared'
+import { normalizeList, trendAxisStyle } from './shared.js'
 
 export function createDefaultOrderTrend() {
   return {

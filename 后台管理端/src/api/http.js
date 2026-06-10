@@ -1,4 +1,4 @@
-export { get, post, request } from './requestCore'
+export { get, post, request } from './requestCore.js'
 export {
   TOKEN_STORAGE_KEY,
   PROFILE_STORAGE_KEY,
@@ -6,9 +6,9 @@ export {
   persistLoginSession,
   hasLoginSession,
   getStoredProfile
-} from './session'
-import { __testing__ as requestCoreTesting } from './requestCore'
-import { __testing__ as sessionTesting } from './session'
+} from './session.js'
+import { __testing__ as requestCoreTesting } from './requestCore.js'
+import { __testing__ as sessionTesting } from './session.js'
 
 export const __testing__ = {
   ...requestCoreTesting,

@@ -1,4 +1,4 @@
-import { axisStyle, normalizeList } from './chartShared'
+import { axisStyle, normalizeList } from './chartShared.js'
 
 export function createInventoryOption(inventoryWarning = []) {
   const data = normalizeList(inventoryWarning)

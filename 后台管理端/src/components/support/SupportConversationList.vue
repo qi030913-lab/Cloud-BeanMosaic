@@ -3,7 +3,7 @@
     <div class="conversation-toolbar">
       <div>
         <h2 class="panel-title">会话队列</h2>
-        <p class="panel-copy">{{ conversations.length }} 个匹配会话</p>
+        <p class="panel-copy">{{ getSupportConversationCountText(conversations) }}</p>
       </div>
       <el-badge :value="totalUnread" :hidden="!totalUnread" />
     </div>
@@ -11,7 +11,7 @@
     <el-input
       v-model="localKeyword"
       clearable
-      placeholder="搜索昵称或手机号"
+      :placeholder="supportConversationSearchPlaceholder"
       :prefix-icon="Search"
       @input="$emit('search')"
     />
@@ -34,7 +34,7 @@
 
       <el-empty
         v-if="!loading && !conversations.length"
-        description="暂无匹配的客服会话"
+        :description="supportConversationListEmptyDescription"
         :image-size="88"
       />
     </div>
@@ -43,8 +43,13 @@
 
 <script setup>
 import { Search } from '@element-plus/icons-vue'
-import { computed } from 'vue'
 import SupportConversationItem from './SupportConversationItem.vue'
+import {
+  createSupportKeywordModel,
+  getSupportConversationCountText,
+  supportConversationListEmptyDescription,
+  supportConversationSearchPlaceholder
+} from './supportConversationListState'
 
 const props = defineProps({
   conversations: {
@@ -79,10 +84,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:keyword', 'search', 'status-change', 'select'])
 
-const localKeyword = computed({
-  get: () => props.keyword,
-  set: value => emit('update:keyword', value)
-})
+const localKeyword = createSupportKeywordModel(props, emit)
 </script>
 
 <style scoped>

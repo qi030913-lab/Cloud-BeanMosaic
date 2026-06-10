@@ -25,14 +25,8 @@ async function importModule(relativePath) {
 }
 
 async function loadHttpModule() {
-  const sourcePath = path.join(projectRoot, 'src', 'api', 'http.js')
-  const source = await import('node:fs/promises').then(fs => fs.readFile(sourcePath, 'utf8'))
-  const patched = source.replace(
-    "const API_BASE = import.meta.env.VITE_API_BASE ?? ''",
-    "const API_BASE = (globalThis.__TEST_IMPORT_META_ENV__ && globalThis.__TEST_IMPORT_META_ENV__.VITE_API_BASE) ?? ''"
-  )
-  const encoded = Buffer.from(patched, 'utf8').toString('base64')
-  return import(`data:text/javascript;base64,${encoded}`)
+  const fullPath = path.join(projectRoot, 'src', 'api', 'http.js')
+  return import(`${pathToFileURL(fullPath).href}?t=${Date.now()}`)
 }
 
 async function testHttpClearsSessionOn401Status() {
@@ -40,7 +34,6 @@ async function testHttpClearsSessionOn401Status() {
     'pearlshop-admin-token': 'token-1',
     'pearlshop-admin-profile': '{"username":"admin"}'
   })
-  global.__TEST_IMPORT_META_ENV__ = { VITE_API_BASE: '' }
   global.fetch = async () => ({
     ok: false,
     status: 401,
@@ -63,7 +56,6 @@ async function testHttpAddsAuthorizationHeaderAndBuildsQuery() {
   global.localStorage = createStorage({
     'pearlshop-admin-token': 'token-2'
   })
-  global.__TEST_IMPORT_META_ENV__ = { VITE_API_BASE: '' }
   let capturedRequest = null
   global.fetch = async (url, options) => {
     capturedRequest = { url, options }
@@ -96,7 +88,7 @@ async function testGuardRedirectsByLoginState() {
   const fs = await import('node:fs/promises')
   const source = await fs.readFile(guardSourcePath, 'utf8')
   const patched = source.replace(
-    "import { hasLoginSession } from '../api/http'",
+    "import { hasLoginSession } from '../api/http.js'",
     "const hasLoginSession = globalThis.__TEST_HAS_LOGIN_SESSION__"
   )
   global.__TEST_HAS_LOGIN_SESSION__ = () =>

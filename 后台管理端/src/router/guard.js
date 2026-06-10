@@ -1,4 +1,4 @@
-import { hasLoginSession } from '../api/http'
+import { hasLoginSession } from '../api/http.js'
 
 export function resolveAuthRedirect(to) {
   if (to.path === '/login') {

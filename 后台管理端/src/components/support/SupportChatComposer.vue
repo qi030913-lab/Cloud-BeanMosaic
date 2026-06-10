@@ -7,26 +7,34 @@
       :rows="3"
       maxlength="1000"
       show-word-limit
-      :disabled="conversationStatus !== 'OPEN'"
-      :placeholder="conversationStatus === 'OPEN' ? '输入回复，Ctrl + Enter 发送' : '会话已结束，重新开启后可回复'"
+      :disabled="!isSupportConversationReplyEnabled(conversationStatus)"
+      :placeholder="getSupportComposerPlaceholder(conversationStatus)"
       @update:model-value="value => $emit('update:draft', value)"
       @keydown.ctrl.enter.prevent="$emit('send')"
     />
     <div class="composer-actions">
-      <span>消息每 2 秒自动同步</span>
+      <span>{{ supportComposerSyncText }}</span>
       <el-button
         type="primary"
         :loading="sending"
-        :disabled="!draft.trim() || conversationStatus !== 'OPEN'"
+        :disabled="!canSendSupportReply(draft, conversationStatus)"
         @click="$emit('send')"
       >
-        发送回复
+        {{ supportComposerSendText }}
       </el-button>
     </div>
   </footer>
 </template>
 
 <script setup>
+import {
+  canSendSupportReply,
+  getSupportComposerPlaceholder,
+  isSupportConversationReplyEnabled,
+  supportComposerSendText,
+  supportComposerSyncText
+} from './supportChatComposerState'
+
 defineProps({
   draft: {
     type: String,

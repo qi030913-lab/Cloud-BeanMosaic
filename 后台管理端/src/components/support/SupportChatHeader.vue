@@ -6,28 +6,27 @@
       </span>
       <div>
         <div class="chat-user-name">{{ conversation.userNickname }}</div>
-        <div class="chat-user-meta">
-          {{ conversation.userPhone || '未留手机号' }}
-          <span class="meta-divider">·</span>
-          会话 #{{ conversation.id }}
-        </div>
+        <div class="chat-user-meta">{{ getSupportConversationMetaText(conversation) }}</div>
       </div>
     </div>
     <el-button
-      v-if="conversation.status === 'OPEN'"
       plain
-      @click="$emit('status-change', 'CLOSED')"
+      :type="getSupportConversationStatusActionType(conversation.status)"
+      @click="$emit('status-change', getSupportConversationStatusActionNextStatus(conversation.status))"
     >
-      结束会话
-    </el-button>
-    <el-button v-else type="primary" plain @click="$emit('status-change', 'OPEN')">
-      重新开启
+      {{ getSupportConversationStatusActionLabel(conversation.status) }}
     </el-button>
   </header>
 </template>
 
 <script setup>
 import { avatarText } from '../../lib/supportInbox'
+import {
+  getSupportConversationMetaText,
+  getSupportConversationStatusActionLabel,
+  getSupportConversationStatusActionNextStatus,
+  getSupportConversationStatusActionType
+} from './supportChatHeaderState'
 
 defineProps({
   conversation: {
@@ -89,9 +88,5 @@ defineEmits(['status-change'])
   margin-top: 5px;
   color: #98a2b3;
   font-size: 12px;
-}
-
-.meta-divider {
-  margin: 0 5px;
 }
 </style>
