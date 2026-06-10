@@ -20,22 +20,18 @@
       </el-table-column>
     </el-table>
 
-    <div class="table-footer">
-      <el-pagination
-        background
-        layout="total, sizes, prev, pager, next"
-        :current-page="pageNum"
-        :page-size="pageSize"
-        :page-sizes="[5, 10, 20]"
-        :total="total"
-        @current-change="value => $emit('page-change', value)"
-        @size-change="value => $emit('size-change', value)"
-      />
-    </div>
+    <TablePagination
+      :page-num="pageNum"
+      :page-size="pageSize"
+      :total="total"
+      @page-change="value => $emit('page-change', value)"
+      @size-change="value => $emit('size-change', value)"
+    />
   </div>
 </template>
 
 <script setup>
+import TablePagination from '../TablePagination.vue'
 defineProps({
   loading: {
     type: Boolean,
@@ -73,11 +69,5 @@ defineEmits(['open-stock', 'quick-restock', 'page-change', 'size-change'])
 <style scoped>
 .table-card {
   padding: 20px;
-}
-
-.table-footer {
-  margin-top: 18px;
-  display: flex;
-  justify-content: flex-end;
 }
 </style>
