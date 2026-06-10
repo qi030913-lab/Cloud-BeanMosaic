@@ -1,5 +1,3 @@
-const api = require('../../utils/api')
-const { authReasons } = require('../../utils/constants')
 const {
   buildAppendedMessageState,
   buildMessageListState,
@@ -12,6 +10,16 @@ const {
   resetMessageState
 } = require('./support-state')
 const { showClosedConversationModal, showErrorToast } = require('./support-actions')
+const {
+  canSendSupportMessage,
+  fetchSupportConversation,
+  fetchSupportMessageBundle,
+  finishSupportConversation,
+  postSupportMessage,
+  requireSupportLogin,
+  shouldSkipMessageRefresh
+} = require('./support-service')
+const { startSupportPolling, stopSupportPolling } = require('./support-polling')
 
 Page({
   data: buildPageState(),
@@ -35,11 +43,8 @@ Page({
   },
 
   async bootstrap() {
-    if (!getApp().isLoggedIn()) {
-      await getApp().requireLogin({
-        reason: authReasons.support,
-        redirect: '/pages/support/support'
-      })
+    const loggedIn = await requireSupportLogin(getApp())
+    if (!loggedIn) {
       this.setData(createLoadingState(false))
       return
     }
@@ -48,7 +53,7 @@ Page({
     this.setData(resetMessageState())
 
     try {
-      const conversation = await api.getSupportConversation()
+      const conversation = await fetchSupportConversation()
       this.setData(createConversationState(conversation))
       await this.loadMessages(true)
       this.startPolling()
@@ -60,39 +65,29 @@ Page({
   },
 
   startPolling() {
-    this.stopPolling()
-    this.pollTimer = setInterval(() => {
+    startSupportPolling(this, () => {
       this.loadMessages(false, true)
-    }, 2000)
+    })
   },
 
   stopPolling() {
-    if (this.pollTimer) {
-      clearInterval(this.pollTimer)
-      this.pollTimer = null
-    }
+    stopSupportPolling(this)
   },
 
   async loadMessages(reset = false, silent = false) {
     const conversation = this.data.conversation
-    if (!conversation || this.refreshing) {
+    if (shouldSkipMessageRefresh(conversation, this.refreshing)) {
       return
     }
 
     this.refreshing = true
     const currentMessages = reset ? [] : this.data.messages
-    const lastMessage = currentMessages[currentMessages.length - 1]
 
     try {
-      const [incoming, latestConversation] = await Promise.all([
-        api.listSupportMessages({
-          conversationId: conversation.id,
-          afterId: lastMessage ? lastMessage.id : 0
-        }),
-        api.getSupportConversationDetail({
-          conversationId: conversation.id
-        })
-      ])
+      const [incoming, latestConversation] = await fetchSupportMessageBundle(
+        conversation.id,
+        currentMessages
+      )
 
       if (latestConversation.status !== conversation.status) {
         this.setData(createConversationState(latestConversation))
@@ -123,17 +118,14 @@ Page({
   async sendMessage() {
     const content = this.data.draft.trim()
     const conversation = this.data.conversation
-    if (!content || !conversation || this.data.sending || conversation.status !== 'OPEN') {
+    if (!canSendSupportMessage(content, conversation, this.data.sending)) {
       return
     }
 
     this.setData(createSendingState(true))
 
     try {
-      const message = await api.sendSupportMessage({
-        conversationId: conversation.id,
-        content
-      })
+      const message = await postSupportMessage(conversation.id, content)
       this.setData(buildAppendedMessageState(this.data.messages, message))
     } catch (error) {
       showErrorToast(error.message, '消息发送失败')
@@ -150,9 +142,7 @@ Page({
 
     showClosedConversationModal(async () => {
       try {
-        const updated = await api.closeSupportConversation({
-          conversationId: conversation.id
-        })
+        const updated = await finishSupportConversation(conversation.id)
         this.stopPolling()
         this.setData(createConversationState(updated))
       } catch (error) {
