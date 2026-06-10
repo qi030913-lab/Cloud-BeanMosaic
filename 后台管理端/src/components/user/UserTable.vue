@@ -7,7 +7,7 @@
       <el-table-column prop="orderCount" label="订单数" width="100" />
       <el-table-column prop="level" label="用户标签" min-width="140">
         <template #default="{ row }">
-          <el-tag effect="light" :type="row.level === '核心客户' ? 'success' : 'primary'">
+          <el-tag effect="light" :type="getUserLevelTagType(row.level)">
             {{ row.level }}
           </el-tag>
         </template>
@@ -32,6 +32,7 @@
 
 <script setup>
 import TablePagination from '../TablePagination.vue'
+import { getUserLevelTagType } from './userTableState'
 defineProps({
   loading: {
     type: Boolean,

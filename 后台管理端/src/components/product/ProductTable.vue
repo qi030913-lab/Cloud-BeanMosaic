@@ -21,7 +21,7 @@
       </el-table-column>
       <el-table-column prop="status" label="状态" width="120">
         <template #default="{ row }">
-          <el-tag :type="statusTagType(row.status)" effect="light">
+          <el-tag :type="getProductTableStatusTagType(row.status)" effect="light">
             {{ row.status }}
           </el-tag>
         </template>
@@ -30,7 +30,7 @@
         <template #default="{ row }">
           <el-button link type="primary" @click="$emit('edit', row)">编辑</el-button>
           <el-button link type="primary" @click="$emit('toggle-status', row)">
-            {{ row.onSale ? '下架' : '上架' }}
+            {{ getProductSaleActionText(row) }}
           </el-button>
           <el-button link type="primary" @click="$emit('open-stock', row)">调库存</el-button>
         </template>
@@ -49,7 +49,7 @@
 
 <script setup>
 import TablePagination from '../TablePagination.vue'
-import { getProductStatusTagType } from '../../lib/productManagement'
+import { getProductSaleActionText, getProductTableStatusTagType } from './productTableState'
 
 defineProps({
   loading: {
@@ -75,8 +75,6 @@ defineProps({
 })
 
 defineEmits(['selection-change', 'edit', 'toggle-status', 'open-stock', 'page-change', 'size-change'])
-
-const statusTagType = getProductStatusTagType
 </script>
 
 <style scoped>

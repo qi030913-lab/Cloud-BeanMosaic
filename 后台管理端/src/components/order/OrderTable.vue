@@ -10,14 +10,14 @@
       </el-table-column>
       <el-table-column prop="payStatus" label="支付状态" width="110">
         <template #default="{ row }">
-          <el-tag :type="payStatusTag(row.payStatus)" effect="light">
+          <el-tag :type="getOrderTablePayStatusTagType(row.payStatus)" effect="light">
             {{ row.payStatus }}
           </el-tag>
         </template>
       </el-table-column>
       <el-table-column prop="orderStatus" label="订单状态" width="110">
         <template #default="{ row }">
-          <el-tag :type="orderStatusTag(row.orderStatus)" effect="light">
+          <el-tag :type="getOrderTableStatusTagType(row.orderStatus)" effect="light">
             {{ row.orderStatus }}
           </el-tag>
         </template>
@@ -29,7 +29,7 @@
           <el-button
             link
             type="primary"
-            :disabled="row.orderStatus !== '待发货'"
+            :disabled="!canDeliverOrder(row)"
             @click="$emit('open-deliver', row)"
           >
             发货
@@ -51,7 +51,11 @@
 
 <script setup>
 import TablePagination from '../TablePagination.vue'
-import { getOrderStatusTagType, getPayStatusTagType } from '../../lib/orderManagement'
+import {
+  canDeliverOrder,
+  getOrderTablePayStatusTagType,
+  getOrderTableStatusTagType
+} from './orderTableState'
 
 defineProps({
   loading: {
@@ -77,9 +81,6 @@ defineProps({
 })
 
 defineEmits(['show-detail', 'open-deliver', 'copy-order-no', 'page-change', 'size-change'])
-
-const orderStatusTag = getOrderStatusTagType
-const payStatusTag = getPayStatusTagType
 </script>
 
 <style scoped>
