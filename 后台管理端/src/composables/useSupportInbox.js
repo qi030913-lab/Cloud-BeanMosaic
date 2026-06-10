@@ -1,33 +1,25 @@
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   fetchSupportConversations,
-  fetchSupportMessages,
-  sendSupportMessage,
   updateSupportConversationStatus
 } from '../api/admin'
 import {
   countUnreadConversations,
   findSelectedConversation,
-  mergeSupportMessages,
   shouldResetSelectedConversation
 } from '../lib/supportInbox'
+import { useSupportMessageSession } from './support/useSupportMessageSession'
+import { useSupportPolling } from './support/useSupportPolling'
 
 export function useSupportInbox() {
   const conversations = ref([])
   const selectedId = ref(null)
-  const messages = ref([])
   const keyword = ref('')
   const status = ref('OPEN')
-  const draft = ref('')
   const conversationLoading = ref(false)
-  const messageLoading = ref(false)
-  const sending = ref(false)
-  const messageScroller = ref(null)
 
-  let pollTimer = null
   let searchTimer = null
-  let refreshingMessages = false
 
   const selectedConversation = computed(() => {
     return findSelectedConversation(conversations.value, selectedId.value)
@@ -36,6 +28,11 @@ export function useSupportInbox() {
   const totalUnread = computed(() => {
     return countUnreadConversations(conversations.value)
   })
+
+  const messageSession = useSupportMessageSession(
+    () => selectedConversation.value,
+    async () => loadConversations(true)
+  )
 
   async function loadConversations(silent = false) {
     if (!silent) {
@@ -51,7 +48,7 @@ export function useSupportInbox() {
 
       if (shouldResetSelectedConversation(list, selectedId.value)) {
         selectedId.value = null
-        messages.value = []
+        messageSession.clearMessages()
       }
     } catch (error) {
       if (!silent) {
@@ -69,66 +66,9 @@ export function useSupportInbox() {
 
   async function selectConversation(conversation) {
     selectedId.value = conversation.id
-    messages.value = []
-    draft.value = ''
-    await loadMessages(true)
+    messageSession.resetSession()
+    await messageSession.loadMessages(true)
     await loadConversations(true)
-  }
-
-  async function loadMessages(reset = false, silent = false) {
-    if (!selectedId.value || refreshingMessages) {
-      return
-    }
-
-    refreshingMessages = true
-    if (!silent) {
-      messageLoading.value = true
-    }
-
-    const currentMessages = reset ? [] : messages.value
-    const lastMessage = currentMessages[currentMessages.length - 1]
-
-    try {
-      const incoming = await fetchSupportMessages({
-        conversationId: selectedId.value,
-        afterId: lastMessage ? lastMessage.id : 0
-      })
-
-      if (incoming.length) {
-        messages.value = mergeSupportMessages(currentMessages, incoming)
-        await scrollToBottom()
-      }
-    } catch (error) {
-      if (!silent) {
-        ElMessage.error(error.message || '消息记录加载失败')
-      }
-    } finally {
-      refreshingMessages = false
-      messageLoading.value = false
-    }
-  }
-
-  async function handleSend() {
-    const content = draft.value.trim()
-    if (!content || !selectedConversation.value || sending.value) {
-      return
-    }
-
-    sending.value = true
-    try {
-      const message = await sendSupportMessage({
-        conversationId: selectedConversation.value.id,
-        content
-      })
-      messages.value.push(message)
-      draft.value = ''
-      await scrollToBottom()
-      await loadConversations(true)
-    } catch (error) {
-      ElMessage.error(error.message || '消息发送失败')
-    } finally {
-      sending.value = false
-    }
   }
 
   async function changeConversationStatus(nextStatus) {
@@ -167,49 +107,34 @@ export function useSupportInbox() {
   async function poll() {
     await Promise.all([
       loadConversations(true),
-      loadMessages(false, true)
+      messageSession.loadMessages(false, true)
     ])
   }
 
-  async function scrollToBottom() {
-    await nextTick()
-    if (messageScroller.value) {
-      messageScroller.value.scrollTop = messageScroller.value.scrollHeight
-    }
-  }
-
-  function assignMessageScroller(element) {
-    messageScroller.value = element
-  }
-
-  onMounted(async () => {
-    await loadConversations()
-    pollTimer = setInterval(poll, 2000)
-  })
-
   onBeforeUnmount(() => {
-    clearInterval(pollTimer)
     clearTimeout(searchTimer)
   })
+
+  useSupportPolling(loadConversations, poll)
 
   return {
     conversations,
     selectedId,
-    messages,
+    messages: messageSession.messages,
     keyword,
     status,
-    draft,
+    draft: messageSession.draft,
     conversationLoading,
-    messageLoading,
-    sending,
-    messageScroller,
-    assignMessageScroller,
+    messageLoading: messageSession.messageLoading,
+    sending: messageSession.sending,
+    messageScroller: messageSession.messageScroller,
+    assignMessageScroller: messageSession.assignMessageScroller,
     selectedConversation,
     totalUnread,
     loadConversations,
     scheduleConversationRefresh,
     selectConversation,
-    handleSend,
+    handleSend: messageSession.handleSend,
     changeConversationStatus
   }
 }
