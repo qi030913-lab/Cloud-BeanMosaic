@@ -53,30 +53,7 @@ const viewUserOrders = userView.viewUserOrders
 </script>
 
 <style scoped>
-.page-space {
-  display: grid;
-  gap: 18px;
-}
-
-.toolbar-card,
-.table-card {
-  padding: 20px;
-}
-
-.toolbar-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.toolbar-actions {
-  display: flex;
-  gap: 12px;
-}
-
 @media (max-width: 900px) {
-  .toolbar-card,
   .toolbar-actions {
     flex-direction: column;
     align-items: stretch;

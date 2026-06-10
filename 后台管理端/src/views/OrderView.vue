@@ -106,28 +106,6 @@ const handleSubmitDeliver = orderView.handleSubmitDeliver
 </script>
 
 <style scoped>
-.page-space {
-  display: grid;
-  gap: 18px;
-}
-
-.toolbar-card,
-.filter-card {
-  padding: 20px;
-}
-
-.toolbar-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.toolbar-actions {
-  display: flex;
-  gap: 12px;
-}
-
 .filter-row {
   display: grid;
   grid-template-columns: 1.3fr 0.8fr 0.8fr auto;
@@ -135,11 +113,6 @@ const handleSubmitDeliver = orderView.handleSubmitDeliver
 }
 
 @media (max-width: 1100px) {
-  .toolbar-card {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
   .filter-row {
     grid-template-columns: 1fr;
   }
