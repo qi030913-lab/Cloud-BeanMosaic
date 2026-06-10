@@ -36,6 +36,25 @@ async function testConversationListState() {
   assert.equal(model.value, '明月')
 }
 
+async function testConversationPanelState() {
+  const { getSupportConversationBadgeHidden } = await importModule(
+    'src/components/support/supportConversationPanelState.js'
+  )
+
+  assert.equal(getSupportConversationBadgeHidden(0), true)
+  assert.equal(getSupportConversationBadgeHidden(7), false)
+}
+
+async function testConversationResultsState() {
+  const { shouldShowSupportConversationEmpty } = await importModule(
+    'src/components/support/supportConversationResultsState.js'
+  )
+
+  assert.equal(shouldShowSupportConversationEmpty(true, []), false)
+  assert.equal(shouldShowSupportConversationEmpty(false, []), true)
+  assert.equal(shouldShowSupportConversationEmpty(false, [{ id: 1 }]), false)
+}
+
 async function testMessageStreamState() {
   const {
     getSupportMessageAvatarText,
@@ -99,6 +118,8 @@ async function testChatComposerState() {
 
 async function run() {
   await testConversationListState()
+  await testConversationPanelState()
+  await testConversationResultsState()
   await testMessageStreamState()
   await testChatHeaderState()
   await testChatComposerState()
