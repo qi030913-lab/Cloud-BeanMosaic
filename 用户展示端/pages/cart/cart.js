@@ -1,29 +1,31 @@
 const api = require('../../utils/api')
 const { authReasons } = require('../../utils/constants')
-
-function showSubmitLoading() {
-  wx.showLoading({
-    title: '提交中'
-  })
-}
-
-function hideSubmitLoading() {
-  wx.hideLoading()
-}
+const {
+  buildCartState,
+  buildCartSummaryState,
+  buildCreateOrderPayload,
+  buildPageState,
+  createGuestState,
+  createLoadingState,
+  createLoginState,
+  normalizeQuantity,
+  shouldSkipQuantityChange
+} = require('./cart-state')
+const {
+  hideSubmitLoading,
+  navigateToAddress,
+  scheduleOrderRedirect,
+  showErrorToast,
+  showSubmitLoading,
+  showToast
+} = require('./cart-actions')
 
 Page({
-  data: {
-    cartItems: [],
-    summaryCount: 0,
-    summaryAmount: '0.00',
-    address: null,
-    loading: false,
-    isLoggedIn: false
-  },
+  data: buildPageState(),
 
   onShow() {
     const isLoggedIn = getApp().isLoggedIn()
-    this.setData({ isLoggedIn })
+    this.setData(createLoginState(isLoggedIn))
 
     if (!isLoggedIn) {
       this.resetGuestState()
@@ -34,17 +36,11 @@ Page({
   },
 
   resetGuestState() {
-    this.setData({
-      cartItems: [],
-      summaryCount: 0,
-      summaryAmount: '0.00',
-      address: null,
-      loading: false
-    })
+    this.setData(createGuestState())
   },
 
   async loadPageData() {
-    this.setData({ loading: true })
+    this.setData(createLoadingState(true))
 
     try {
       const [cart, address] = await Promise.all([
@@ -52,19 +48,11 @@ Page({
         api.getDefaultAddress().catch(() => null)
       ])
 
-      this.setData({
-        cartItems: cart.items || [],
-        summaryCount: Number((cart.summary && cart.summary.count) || 0),
-        summaryAmount: (cart.summary && cart.summary.amount) || '0.00',
-        address
-      })
+      this.setData(buildCartState(cart, address))
     } catch (error) {
-      wx.showToast({
-        title: error.message || '购物车加载失败',
-        icon: 'none'
-      })
+      showErrorToast(error.message, '购物车加载失败')
     } finally {
-      this.setData({ loading: false })
+      this.setData(createLoadingState(false))
     }
   },
 
@@ -74,7 +62,7 @@ Page({
       return false
     }
 
-    this.setData({ isLoggedIn: true })
+    this.setData(createLoginState(true))
     return true
   },
 
@@ -89,11 +77,11 @@ Page({
   },
 
   async changeItemQuantity(id, quantity) {
-    if (!id || Number.isNaN(quantity)) {
+    if (shouldSkipQuantityChange(id, quantity)) {
       return
     }
 
-    const safeQuantity = Math.max(Number(quantity), 0)
+    const safeQuantity = normalizeQuantity(quantity)
 
     try {
       const cart = await api.updateCart({
@@ -101,16 +89,9 @@ Page({
         quantity: safeQuantity
       })
 
-      this.setData({
-        cartItems: cart.items || [],
-        summaryCount: Number((cart.summary && cart.summary.count) || 0),
-        summaryAmount: (cart.summary && cart.summary.amount) || '0.00'
-      })
+      this.setData(buildCartSummaryState(cart))
     } catch (error) {
-      wx.showToast({
-        title: error.message || '更新购物车失败',
-        icon: 'none'
-      })
+      showErrorToast(error.message, '更新购物车失败')
     }
   },
 
@@ -120,9 +101,7 @@ Page({
       return
     }
 
-    wx.navigateTo({
-      url: '/pages/address/address'
-    })
+    navigateToAddress()
   },
 
   async goLogin() {
@@ -138,58 +117,27 @@ Page({
     }
 
     if (!this.data.cartItems.length) {
-      wx.showToast({
-        title: '购物车为空',
-        icon: 'none'
-      })
+      showToast('购物车为空')
       return
     }
 
     if (!this.data.address) {
-      wx.showToast({
-        title: '请先填写收货地址',
-        icon: 'none'
-      })
+      showToast('请先填写收货地址')
       return
     }
 
     showSubmitLoading()
 
     try {
-      const order = await api.createOrder({
-        items: this.data.cartItems.map(item => ({
-          productId: item.id,
-          quantity: item.quantity
-        })),
-        address: {
-          receiverName: this.data.address.receiverName,
-          receiverPhone: this.data.address.receiverPhone,
-          province: this.data.address.province,
-          city: this.data.address.city,
-          district: this.data.address.district,
-          detailAddress: this.data.address.detailAddress
-        },
-        remark: ''
-      })
+      const order = await api.createOrder(buildCreateOrderPayload(this.data.cartItems, this.data.address))
 
       hideSubmitLoading()
 
-      wx.showToast({
-        title: '订单已创建',
-        icon: 'success'
-      })
-
-      setTimeout(() => {
-        wx.redirectTo({
-          url: `/pages/order/order?orderNo=${order.orderNo || order.id}`
-        })
-      }, 500)
+      showToast('订单已创建', 'success')
+      scheduleOrderRedirect(order.orderNo || order.id)
     } catch (error) {
       hideSubmitLoading()
-      wx.showToast({
-        title: error.message || '创建订单失败',
-        icon: 'none'
-      })
+      showErrorToast(error.message, '创建订单失败')
     }
   }
 })

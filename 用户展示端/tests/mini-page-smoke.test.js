@@ -243,10 +243,74 @@ async function testCartSubmitUsesAddressAndOrderNoRedirect() {
   )
 }
 
+async function testCartHelpersBuildSummaryAndPayload() {
+  const {
+    buildCartState,
+    buildCartSummaryState,
+    buildCreateOrderPayload,
+    normalizeQuantity,
+    shouldSkipQuantityChange
+  } = require(path.join(projectRoot, 'pages', 'cart', 'cart-state.js'))
+
+  const cartState = buildCartState(
+    {
+      items: [{ id: 'prod-1', quantity: 2 }],
+      summary: { count: '2', amount: '88.00' }
+    },
+    { receiverName: '李四' }
+  )
+
+  assert.deepEqual(cartState, {
+    cartItems: [{ id: 'prod-1', quantity: 2 }],
+    summaryCount: 2,
+    summaryAmount: '88.00',
+    address: { receiverName: '李四' }
+  })
+
+  assert.deepEqual(buildCartSummaryState({ items: [], summary: {} }), {
+    cartItems: [],
+    summaryCount: 0,
+    summaryAmount: '0.00'
+  })
+
+  assert.equal(normalizeQuantity(-2), 0)
+  assert.equal(normalizeQuantity(3), 3)
+  assert.equal(shouldSkipQuantityChange('', 1), true)
+  assert.equal(shouldSkipQuantityChange('prod-1', Number.NaN), true)
+  assert.equal(shouldSkipQuantityChange('prod-1', 1), false)
+
+  assert.deepEqual(
+    buildCreateOrderPayload(
+      [{ id: 'prod-1', quantity: 2 }],
+      {
+        receiverName: '张三',
+        receiverPhone: '13800000000',
+        province: '上海市',
+        city: '上海市',
+        district: '浦东新区',
+        detailAddress: '张江路88号'
+      }
+    ),
+    {
+      items: [{ productId: 'prod-1', quantity: 2 }],
+      address: {
+        receiverName: '张三',
+        receiverPhone: '13800000000',
+        province: '上海市',
+        city: '上海市',
+        district: '浦东新区',
+        detailAddress: '张江路88号'
+      },
+      remark: ''
+    }
+  )
+}
+
 async function run() {
   await testOrderPageUsesOrderNo()
   await testOrderHelpersDecorateAndHighlightOrders()
   await testCartSubmitUsesAddressAndOrderNoRedirect()
+  await testCartHelpersBuildSummaryAndPayload()
   console.log('mini-page smoke tests passed')
 }
 
