@@ -17,29 +17,9 @@
         active-text-color="#ffffff"
         @select="handleSelect"
       >
-        <el-menu-item index="/admin/dashboard">
-          <el-icon><DataLine /></el-icon>
-          <span>首页看板</span>
-        </el-menu-item>
-        <el-menu-item index="/admin/products">
-          <el-icon><Goods /></el-icon>
-          <span>商品管理</span>
-        </el-menu-item>
-        <el-menu-item index="/admin/inventory">
-          <el-icon><Box /></el-icon>
-          <span>库存管理</span>
-        </el-menu-item>
-        <el-menu-item index="/admin/orders">
-          <el-icon><List /></el-icon>
-          <span>订单管理</span>
-        </el-menu-item>
-        <el-menu-item index="/admin/users">
-          <el-icon><User /></el-icon>
-          <span>用户管理</span>
-        </el-menu-item>
-        <el-menu-item index="/admin/support">
-          <el-icon><ChatDotRound /></el-icon>
-          <span>在线客服</span>
+        <el-menu-item v-for="item in menuItems" :key="item.index" :index="item.index">
+          <el-icon><component :is="item.icon" /></el-icon>
+          <span>{{ item.label }}</span>
         </el-menu-item>
       </el-menu>
     </el-aside>
@@ -47,7 +27,7 @@
     <el-container class="admin-content">
       <el-header class="admin-header">
         <div>
-          <h1 class="header-title">{{ route.meta.title || '后台管理' }}</h1>
+          <h1 class="header-title">{{ headerTitle }}</h1>
           <p class="header-subtitle">订单、商品、库存和经营趋势统一管理</p>
         </div>
         <div class="header-actions">
@@ -68,25 +48,15 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { Box, ChatDotRound, DataLine, Goods, List, User } from '@element-plus/icons-vue'
-import { clearLoginSession, getStoredProfile } from '../api/http'
+import { useAdminLayout } from '../composables/useAdminLayout'
 
-const route = useRoute()
-const router = useRouter()
-const profile = ref(getStoredProfile())
-
-const activePath = computed(() => route.path)
-
-function handleSelect(index) {
-  router.push(index)
-}
-
-function goLogin() {
-  clearLoginSession()
-  router.push('/login')
-}
+const adminLayout = useAdminLayout()
+const profile = adminLayout.profile
+const activePath = adminLayout.activePath
+const headerTitle = adminLayout.headerTitle
+const menuItems = adminLayout.menuItems
+const handleSelect = adminLayout.handleSelect
+const goLogin = adminLayout.goLogin
 </script>
 
 <style scoped>
