@@ -8,19 +8,19 @@
     <span class="conversation-avatar">{{ avatarText(item.userNickname) }}</span>
     <span class="conversation-content">
       <span class="conversation-heading">
-        <strong>{{ item.userNickname || `用户 ${item.userId}` }}</strong>
+        <strong>{{ getConversationDisplayName(item) }}</strong>
         <small>{{ shortTime(item.lastMessageAt) }}</small>
       </span>
-      <span class="conversation-preview">{{ item.lastMessage || '暂无消息' }}</span>
+      <span class="conversation-preview">{{ getConversationPreview(item) }}</span>
       <span class="conversation-meta">
-        <span>{{ item.userPhone || '未留手机号' }}</span>
+        <span>{{ getConversationPhone(item) }}</span>
         <el-tag size="small" effect="plain" :type="supportStatusTagType(item.status)">
           {{ supportStatusLabel(item.status) }}
         </el-tag>
       </span>
     </span>
     <span v-if="item.unreadAdminCount" class="unread-badge">
-      {{ item.unreadAdminCount > 99 ? '99+' : item.unreadAdminCount }}
+      {{ getUnreadBadgeText(item.unreadAdminCount) }}
     </span>
   </button>
 </template>
@@ -32,6 +32,12 @@ import {
   supportStatusLabel,
   supportStatusTagType
 } from '../../lib/supportInbox'
+import {
+  getConversationDisplayName,
+  getConversationPhone,
+  getConversationPreview,
+  getUnreadBadgeText
+} from './supportConversationItemState'
 
 defineProps({
   item: {
