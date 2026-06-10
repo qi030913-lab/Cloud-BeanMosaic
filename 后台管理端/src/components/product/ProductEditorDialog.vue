@@ -47,7 +47,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { useDialogFormExpose } from '../../composables/useDialogFormExpose'
 import { productRules } from './productEditorRules'
 
 defineProps({
@@ -75,11 +75,7 @@ defineProps({
 
 defineEmits(['update:visible', 'submit'])
 
-const formRef = ref(null)
-
-async function validate() {
-  await formRef.value?.validate()
-}
+const { formRef, validate } = useDialogFormExpose()
 
 defineExpose({ validate })
 </script>

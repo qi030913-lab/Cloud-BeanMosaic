@@ -23,7 +23,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { useDialogFormExpose } from '../../composables/useDialogFormExpose'
 
 const stockRules = {
   stock: [{ required: true, message: '请输入库存数量', trigger: 'change' }]
@@ -54,11 +54,7 @@ defineProps({
 
 defineEmits(['update:visible', 'submit'])
 
-const formRef = ref(null)
-
-async function validate() {
-  await formRef.value?.validate()
-}
+const { formRef, validate } = useDialogFormExpose()
 
 defineExpose({ validate })
 </script>
