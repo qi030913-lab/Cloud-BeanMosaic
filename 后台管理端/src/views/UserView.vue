@@ -34,22 +34,22 @@
 <script setup>
 import UserDetailDialog from '../components/user/UserDetailDialog.vue'
 import UserTable from '../components/user/UserTable.vue'
-import { useUserManagement } from '../composables/useUserManagement'
+import { useUserViewState } from '../composables/user/useUserViewState'
 
-const userManagement = useUserManagement()
-const loading = userManagement.loading
-const dialogVisible = userManagement.dialogVisible
-const currentUser = userManagement.currentUser
-const keyword = userManagement.keyword
-const pageNum = userManagement.pageNum
-const pageSize = userManagement.pageSize
-const total = userManagement.total
-const tableData = userManagement.tableData
-const handleSearch = userManagement.handleSearch
-const handlePageChange = userManagement.handlePageChange
-const handleSizeChange = userManagement.handleSizeChange
-const showUserDetail = userManagement.showUserDetail
-const viewUserOrders = userManagement.viewUserOrders
+const userView = useUserViewState()
+const loading = userView.loading
+const dialogVisible = userView.dialogVisible
+const currentUser = userView.currentUser
+const keyword = userView.keyword
+const pageNum = userView.pageNum
+const pageSize = userView.pageSize
+const total = userView.total
+const tableData = userView.tableData
+const handleSearch = userView.handleSearch
+const handlePageChange = userView.handlePageChange
+const handleSizeChange = userView.handleSizeChange
+const showUserDetail = userView.showUserDetail
+const viewUserOrders = userView.viewUserOrders
 </script>
 
 <style scoped>
