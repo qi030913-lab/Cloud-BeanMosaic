@@ -1,20 +1,17 @@
-import { onMounted, ref } from 'vue'
+import { onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import { useDialogSubmit } from '../useDialogSubmit'
 import { useOrderManagement } from '../useOrderManagement'
 
 export function useOrderViewState() {
   const route = useRoute()
   const orderManagement = useOrderManagement(route)
-  const deliverDialogRef = ref(null)
-
-  async function handleSubmitDeliver() {
-    await orderManagement.submitDeliver(deliverDialogRef.value)
-  }
+  const deliverDialog = useDialogSubmit(orderManagement.submitDeliver)
 
   onMounted(orderManagement.initialize)
 
   return {
-    deliverDialogRef,
+    deliverDialogRef: deliverDialog.dialogRef,
     loading: orderManagement.loading,
     delivering: orderManagement.delivering,
     detailDialogVisible: orderManagement.detailDialogVisible,
@@ -35,6 +32,6 @@ export function useOrderViewState() {
     openDeliverDialog: orderManagement.openDeliverDialog,
     copyOrderNo: orderManagement.copyOrderNo,
     copyAllVisibleOrderNos: orderManagement.copyAllVisibleOrderNos,
-    handleSubmitDeliver
+    handleSubmitDeliver: deliverDialog.handleSubmit
   }
 }

@@ -1,18 +1,15 @@
-import { onMounted, ref } from 'vue'
+import { onMounted } from 'vue'
+import { useDialogSubmit } from '../useDialogSubmit'
 import { useInventoryManagement } from '../useInventoryManagement'
 
 export function useInventoryViewState() {
   const inventoryManagement = useInventoryManagement()
-  const stockDialogRef = ref(null)
-
-  async function handleSubmitStock() {
-    await inventoryManagement.submitStock(stockDialogRef.value)
-  }
+  const stockDialog = useDialogSubmit(inventoryManagement.submitStock)
 
   onMounted(inventoryManagement.loadInventory)
 
   return {
-    stockDialogRef,
+    stockDialogRef: stockDialog.dialogRef,
     loading: inventoryManagement.loading,
     saving: inventoryManagement.saving,
     stockDialogVisible: inventoryManagement.stockDialogVisible,
@@ -32,6 +29,6 @@ export function useInventoryViewState() {
     applyWarningFilter: inventoryManagement.applyWarningFilter,
     openStockDialog: inventoryManagement.openStockDialog,
     quickRestock: inventoryManagement.quickRestock,
-    handleSubmitStock
+    handleSubmitStock: stockDialog.handleSubmit
   }
 }

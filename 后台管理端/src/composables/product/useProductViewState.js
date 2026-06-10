@@ -1,24 +1,17 @@
-import { onMounted, ref } from 'vue'
+import { onMounted } from 'vue'
+import { useDialogSubmit } from '../useDialogSubmit'
 import { useProductManagement } from '../useProductManagement'
 
 export function useProductViewState() {
   const productManagement = useProductManagement()
-  const productEditorDialogRef = ref(null)
-  const productStockDialogRef = ref(null)
-
-  async function handleSubmitProduct() {
-    await productManagement.submitProduct(productEditorDialogRef.value)
-  }
-
-  async function handleSubmitStock() {
-    await productManagement.submitStock(productStockDialogRef.value)
-  }
+  const productEditorDialog = useDialogSubmit(productManagement.submitProduct)
+  const productStockDialog = useDialogSubmit(productManagement.submitStock)
 
   onMounted(productManagement.initialize)
 
   return {
-    productEditorDialogRef,
-    productStockDialogRef,
+    productEditorDialogRef: productEditorDialog.dialogRef,
+    productStockDialogRef: productStockDialog.dialogRef,
     loading: productManagement.loading,
     saving: productManagement.saving,
     stockSaving: productManagement.stockSaving,
@@ -43,7 +36,7 @@ export function useProductViewState() {
     openStockDialog: productManagement.openStockDialog,
     toggleProductStatus: productManagement.toggleProductStatus,
     handleBatchOffline: productManagement.handleBatchOffline,
-    handleSubmitProduct,
-    handleSubmitStock
+    handleSubmitProduct: productEditorDialog.handleSubmit,
+    handleSubmitStock: productStockDialog.handleSubmit
   }
 }
