@@ -72,6 +72,23 @@ public class PaymentLifecycleService {
             throw new BusinessException("当前订单状态不允许支付成功");
         }
 
+        LocalDateTime resolvedPayTime = successTime == null ? LocalDateTime.now() : successTime;
+        int updated = orderMapper.updatePaymentStatusIfMatch(
+                order.getOrderNo(),
+                ShopStatusSupport.ORDER_STATUS_PENDING_PAY,
+                ShopStatusSupport.PAY_STATUS_UNPAID,
+                ShopStatusSupport.ORDER_STATUS_PENDING_SHIP,
+                ShopStatusSupport.PAY_STATUS_PAID,
+                resolvedPayTime
+        );
+        if (updated == 0) {
+            OrderEntity latestOrder = requireOrder(order.getOrderNo());
+            if (latestOrder.getPayStatus() != null && latestOrder.getPayStatus() == ShopStatusSupport.PAY_STATUS_PAID) {
+                return;
+            }
+            throw new BusinessException("当前订单状态不允许支付成功");
+        }
+
         List<OrderItemEntity> items = orderItemMapper.findByOrderNo(order.getOrderNo());
         for (OrderItemEntity item : items) {
             int affected = productMapper.decreaseStock(item.getProductCode(), item.getQuantity());
@@ -82,8 +99,7 @@ public class PaymentLifecycleService {
 
         order.setOrderStatus(ShopStatusSupport.ORDER_STATUS_PENDING_SHIP);
         order.setPayStatus(ShopStatusSupport.PAY_STATUS_PAID);
-        order.setPayTime(successTime == null ? LocalDateTime.now() : successTime);
-        orderMapper.updateStatus(order);
+        order.setPayTime(resolvedPayTime);
         userMapper.increaseOrderCount(order.getUserId());
 
         PayTransactionEntity entity = transaction == null ? new PayTransactionEntity() : transaction;

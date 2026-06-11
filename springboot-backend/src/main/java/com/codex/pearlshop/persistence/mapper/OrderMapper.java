@@ -87,4 +87,21 @@ public interface OrderMapper {
             WHERE order_no = #{orderNo}
             """)
     int updateStatus(OrderEntity entity);
+
+    @Update("""
+            UPDATE oms_order
+            SET order_status = #{targetOrderStatus},
+                pay_status = #{targetPayStatus},
+                pay_time = #{payTime},
+                updated_at = NOW()
+            WHERE order_no = #{orderNo}
+              AND order_status = #{sourceOrderStatus}
+              AND pay_status = #{sourcePayStatus}
+            """)
+    int updatePaymentStatusIfMatch(@Param("orderNo") String orderNo,
+                                   @Param("sourceOrderStatus") Integer sourceOrderStatus,
+                                   @Param("sourcePayStatus") Integer sourcePayStatus,
+                                   @Param("targetOrderStatus") Integer targetOrderStatus,
+                                   @Param("targetPayStatus") Integer targetPayStatus,
+                                   @Param("payTime") java.time.LocalDateTime payTime);
 }

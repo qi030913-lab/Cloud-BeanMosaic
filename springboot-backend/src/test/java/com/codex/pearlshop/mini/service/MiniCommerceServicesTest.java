@@ -42,6 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
@@ -205,6 +206,8 @@ class MiniCommerceServicesTest {
 
         when(orderItemMapper.findByOrderNo("202606090001")).thenReturn(List.of(orderItem));
         when(productMapper.decreaseStock("prod-1", 2)).thenReturn(1);
+        when(orderMapper.updatePaymentStatusIfMatch(anyString(), anyInt(), anyInt(), anyInt(), anyInt(), any()))
+                .thenReturn(1);
 
         paymentLifecycleService.markOrderPaid(
                 order,
@@ -216,7 +219,14 @@ class MiniCommerceServicesTest {
                 "{\"event\":\"paid\"}"
         );
 
-        verify(orderMapper).updateStatus(order);
+        verify(orderMapper).updatePaymentStatusIfMatch(
+                "202606090001",
+                0,
+                0,
+                1,
+                1,
+                LocalDateTime.of(2026, 6, 9, 12, 0)
+        );
         verify(userMapper).increaseOrderCount(7L);
         verify(payTransactionMapper).update(transaction);
         assertEquals(1, order.getPayStatus());
@@ -257,13 +267,22 @@ class MiniCommerceServicesTest {
         when(payTransactionMapper.findByOrderNo("202606090002")).thenReturn(payment);
         when(orderItemMapper.findByOrderNo("202606090002")).thenReturn(List.of(orderItem));
         when(productMapper.decreaseStock("prod-2", 1)).thenReturn(1);
+        when(orderMapper.updatePaymentStatusIfMatch(anyString(), anyInt(), anyInt(), anyInt(), anyInt(), any()))
+                .thenReturn(1);
 
         miniPaymentService.handlePaymentNotify(
                 new MiniPaymentModels.PaymentNotifyHeaders("serial-1", "nonce-1", "sig-1", "1717921800", "RSA"),
                 "{\"event\":\"pay.success\"}"
         );
 
-        verify(orderMapper).updateStatus(order);
+        verify(orderMapper).updatePaymentStatusIfMatch(
+                "202606090002",
+                0,
+                0,
+                1,
+                1,
+                LocalDateTime.of(2026, 6, 9, 12, 30)
+        );
         verify(userMapper).increaseOrderCount(8L);
         verify(payTransactionMapper).update(payment);
         assertEquals(1, order.getPayStatus());
@@ -303,9 +322,50 @@ class MiniCommerceServicesTest {
         );
 
         verify(orderMapper, never()).updateStatus(any(OrderEntity.class));
+        verify(orderMapper, never()).updatePaymentStatusIfMatch(anyString(), anyInt(), anyInt(), anyInt(), anyInt(), any());
         verify(userMapper, never()).increaseOrderCount(anyLong());
         verify(payTransactionMapper, never()).update(any(PayTransactionEntity.class));
         verify(productMapper, never()).decreaseStock(anyString(), any());
+    }
+
+    @Test
+    void markOrderPaidTreatsConcurrentPaidTransitionAsIdempotent() {
+        OrderEntity order = new OrderEntity();
+        order.setOrderNo("202606090005");
+        order.setUserId(11L);
+        order.setPayAmount(new BigDecimal("19.90"));
+        order.setOrderStatus(0);
+        order.setPayStatus(0);
+
+        PayTransactionEntity transaction = new PayTransactionEntity();
+        transaction.setOrderNo("202606090005");
+        transaction.setPrepayId("prepay-5");
+
+        OrderEntity paidOrder = new OrderEntity();
+        paidOrder.setOrderNo("202606090005");
+        paidOrder.setUserId(11L);
+        paidOrder.setPayAmount(new BigDecimal("19.90"));
+        paidOrder.setOrderStatus(1);
+        paidOrder.setPayStatus(1);
+
+        when(orderMapper.updatePaymentStatusIfMatch(anyString(), anyInt(), anyInt(), anyInt(), anyInt(), any()))
+                .thenReturn(0);
+        when(orderMapper.findByOrderNo("202606090005")).thenReturn(paidOrder);
+
+        paymentLifecycleService.markOrderPaid(
+                order,
+                transaction,
+                "openid-11",
+                "wx-tx-5",
+                "SUCCESS",
+                LocalDateTime.of(2026, 6, 9, 14, 0),
+                "{\"event\":\"paid.concurrent\"}"
+        );
+
+        verify(orderItemMapper, never()).findByOrderNo(anyString());
+        verify(productMapper, never()).decreaseStock(anyString(), any());
+        verify(userMapper, never()).increaseOrderCount(anyLong());
+        verify(payTransactionMapper, never()).update(any(PayTransactionEntity.class));
     }
 
     @Test
