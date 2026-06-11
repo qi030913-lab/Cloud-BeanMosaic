@@ -1,9 +1,11 @@
 <template>
   <section class="summary-grid">
     <div v-for="card in cards" :key="card.title" class="summary-card panel-card">
-      <div class="summary-card__label">{{ card.title }}</div>
+      <div class="summary-card__head">
+        <div class="summary-card__label">{{ card.title }}</div>
+        <el-tag :type="card.type" effect="plain">{{ card.change }}</el-tag>
+      </div>
       <div class="summary-card__value">{{ card.value }}</div>
-      <el-tag :type="card.type" effect="light" round>{{ card.change }}</el-tag>
     </div>
   </section>
 </template>
@@ -21,21 +23,28 @@ defineProps({
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
+  gap: 16px;
 }
 
 .summary-card {
-  padding: 20px;
+  padding: 16px 18px;
+}
+
+.summary-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .summary-card__label {
   color: var(--app-muted);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .summary-card__value {
-  margin: 10px 0 16px;
-  font-size: 32px;
+  margin: 12px 0 0;
+  font-size: 30px;
   font-weight: 700;
 }
 

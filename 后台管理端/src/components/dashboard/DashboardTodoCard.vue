@@ -24,7 +24,7 @@ defineProps({
 
 <style scoped>
 .todo-card {
-  padding: 20px;
+  padding: 16px;
 }
 
 .todo-card__head {
@@ -36,27 +36,28 @@ defineProps({
 
 .todo-card__head h3 {
   margin: 0;
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .todo-list {
-  margin-top: 16px;
+  margin-top: 14px;
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
 
 .todo-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: #f8fafc;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--app-line);
+  background: var(--app-surface-muted);
   color: #475467;
 }
 
 .todo-item strong {
-  font-size: 20px;
+  font-size: 18px;
   color: #172033;
 }
 </style>

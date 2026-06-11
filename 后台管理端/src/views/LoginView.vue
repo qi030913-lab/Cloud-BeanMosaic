@@ -1,34 +1,50 @@
 <template>
   <div class="login-page">
-    <div class="login-visual panel-card">
-      <div class="login-badge">商城运营后台</div>
-      <h1 class="login-title">商品、库存、订单和趋势图表，一屏掌控。</h1>
-      <p class="login-copy">
-        这一版后台使用 Vue3 + Element Plus + ECharts，
-        首页重点展示订单趋势、成交金额、来源分布和库存预警，联调后直接读取 Spring Boot 接口数据。
-      </p>
-      <div class="login-points">
-        <div>订单趋势图</div>
-        <div>经营看板</div>
-        <div>库存预警</div>
-        <div>履约分析</div>
-      </div>
-    </div>
+    <div class="login-shell">
+      <div class="login-info">
+        <div class="login-badge">商城运营后台</div>
+        <h1 class="login-title">登录后直接进入运营工作台</h1>
+        <p class="login-copy">
+          统一处理商品、库存、订单和客服消息，首屏优先查看待处理事项、库存预警和经营趋势。
+        </p>
 
-    <div class="login-form panel-card">
-      <div class="login-form__title">管理员登录</div>
-      <el-form ref="formRef" label-position="top" :model="form" :rules="rules">
-        <el-form-item label="账号" prop="username">
-          <el-input v-model="form.username" placeholder="请输入管理员账号" @keyup.enter="handleLogin" />
-        </el-form-item>
-        <el-form-item label="密码" prop="password">
-          <el-input v-model="form.password" type="password" show-password placeholder="请输入密码" @keyup.enter="handleLogin" />
-        </el-form-item>
-        <el-button :loading="submitting" type="primary" size="large" class="login-button" @click="handleLogin">
-          登录系统
-        </el-button>
-      </el-form>
-      <p class="login-hint">默认账号：admin，默认密码：123456。</p>
+        <div class="login-brief">
+          <div class="login-brief__item">
+            <span class="login-brief__label">工作范围</span>
+            <strong class="login-brief__value">商品 / 库存 / 订单 / 客服</strong>
+          </div>
+          <div class="login-brief__item">
+            <span class="login-brief__label">当前环境</span>
+            <strong class="login-brief__value">Vue3 + Element Plus + Spring Boot</strong>
+          </div>
+          <div class="login-brief__item">
+            <span class="login-brief__label">进入后重点关注</span>
+            <strong class="login-brief__value">异常订单、库存预警、今日待处理事项</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="login-form panel-card">
+        <div class="login-form__head">
+          <div class="login-form__title">管理员登录</div>
+          <p class="login-form__subtitle">使用后台账号进入工作台</p>
+        </div>
+        <el-form ref="formRef" label-position="top" :model="form" :rules="rules">
+          <el-form-item label="账号" prop="username">
+            <el-input v-model="form.username" placeholder="请输入管理员账号" @keyup.enter="handleLogin" />
+          </el-form-item>
+          <el-form-item label="密码" prop="password">
+            <el-input v-model="form.password" type="password" show-password placeholder="请输入密码" @keyup.enter="handleLogin" />
+          </el-form-item>
+          <el-button :loading="submitting" type="primary" size="large" class="login-button" @click="handleLogin">
+            登录系统
+          </el-button>
+        </el-form>
+        <div class="login-footnote">
+          <span>默认账号：admin</span>
+          <span>默认密码：123456</span>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -42,85 +58,121 @@ const { formRef, form, rules, submitting, handleLogin } = useAdminLogin()
 <style scoped>
 .login-page {
   min-height: 100vh;
-  padding: 28px;
-  display: grid;
-  grid-template-columns: 1.15fr 420px;
-  gap: 24px;
+  padding: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background:
-    radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 30%),
-    radial-gradient(circle at bottom right, rgba(22, 163, 74, 0.12), transparent 28%),
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.08), transparent 28%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0)),
     var(--app-bg);
 }
 
-.login-visual,
-.login-form {
-  padding: 28px;
+.login-shell {
+  width: min(1040px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 388px;
+  gap: 48px;
+  align-items: center;
 }
 
-.login-visual {
-  background: linear-gradient(135deg, #eff6ff, #f8fafc);
+.login-info {
+  max-width: 560px;
 }
 
 .login-badge {
   display: inline-flex;
-  padding: 8px 14px;
+  padding: 6px 10px;
   border-radius: 999px;
-  background: #dbeafe;
+  border: 1px solid #cfe0ff;
+  background: rgba(255, 255, 255, 0.72);
   color: #1d4ed8;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
 }
 
 .login-title {
-  margin: 18px 0 12px;
-  max-width: 520px;
-  font-size: 42px;
-  line-height: 1.18;
+  margin: 18px 0 10px;
+  font-size: 34px;
+  line-height: 1.24;
 }
 
 .login-copy {
-  max-width: 560px;
   color: var(--app-muted);
   font-size: 15px;
-  line-height: 1.8;
+  line-height: 1.75;
 }
 
-.login-points {
+.login-brief {
   margin-top: 26px;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 12px;
 }
 
-.login-points > div {
-  padding: 10px 14px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid #dbe4f0;
-  color: #475467;
-  font-size: 13px;
+.login-brief__item {
+  padding: 12px 0;
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid var(--app-line);
+}
+
+.login-brief__label {
+  color: #98a2b3;
+  font-size: 12px;
+}
+
+.login-brief__value {
+  color: var(--app-text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.login-form {
+  width: 100%;
+  padding: 26px 24px 22px;
+  justify-self: end;
+}
+
+.login-form__head {
+  margin-bottom: 22px;
 }
 
 .login-form__title {
-  margin-bottom: 18px;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
+}
+
+.login-form__subtitle {
+  margin: 6px 0 0;
+  color: var(--app-muted);
+  font-size: 13px;
 }
 
 .login-button {
   width: 100%;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
-.login-hint {
-  margin: 16px 0 0;
+.login-footnote {
+  margin-top: 14px;
+  display: grid;
+  gap: 4px;
   color: var(--app-muted);
   font-size: 13px;
 }
 
-@media (max-width: 1100px) {
-  .login-page {
+@media (max-width: 980px) {
+  .login-shell {
     grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .login-form {
+    justify-self: stretch;
+  }
+
+  .login-title {
+    font-size: 28px;
   }
 }
 </style>

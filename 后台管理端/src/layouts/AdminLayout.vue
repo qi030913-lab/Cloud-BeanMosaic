@@ -1,12 +1,17 @@
 <template>
   <el-container class="admin-shell">
-    <el-aside width="250px" class="admin-aside">
+    <el-aside width="232px" class="admin-aside">
       <div class="brand-block">
         <div class="brand-logo">珠</div>
-        <div>
+        <div class="brand-copy">
           <div class="brand-name">拼豆商城后台</div>
-          <div class="brand-subtitle">Vue3 + Element Plus</div>
+          <div class="brand-subtitle">运营工作台</div>
         </div>
+      </div>
+
+      <div class="workspace-status">
+        <span class="workspace-status__label">工作区</span>
+        <strong class="workspace-status__value">商品 / 库存 / 订单 / 客服</strong>
       </div>
 
       <el-menu
@@ -26,17 +31,18 @@
 
     <el-container class="admin-content">
       <el-header class="admin-header">
-        <div>
+        <div class="header-copy">
+          <div class="header-kicker">运营工作台</div>
           <h1 class="header-title">{{ headerTitle }}</h1>
           <p class="header-subtitle">订单、商品、库存和经营趋势统一管理</p>
         </div>
         <div class="header-actions">
+          <el-tag type="success" effect="plain">接口已联调</el-tag>
           <div class="admin-user">
             <span class="admin-user__label">当前账号</span>
             <strong>{{ profile?.username || '管理员' }}</strong>
           </div>
-          <el-tag type="success" effect="light">接口已联调</el-tag>
-          <el-button round @click="goLogin">退出登录</el-button>
+          <el-button text @click="goLogin">退出登录</el-button>
         </div>
       </el-header>
 
@@ -69,94 +75,151 @@ const goLogin = adminLayout.goLogin
   height: 100vh;
   overflow: hidden;
   flex-shrink: 0;
-  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 12px 12px;
   background: linear-gradient(180deg, #0f172a 0%, #131c31 100%);
-  border-right: 1px solid rgba(148, 163, 184, 0.08);
+  border-right: 1px solid rgba(148, 163, 184, 0.12);
 }
 
 .admin-content {
   height: 100vh;
   overflow: hidden;
+  background: var(--app-shell-bg);
 }
 
 .brand-block {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 8px 12px 22px;
+  gap: 12px;
+  padding: 10px 10px 16px;
+}
+
+.brand-copy {
+  min-width: 0;
 }
 
 .brand-logo {
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: linear-gradient(135deg, #3b82f6, #2563eb);
   color: #ffffff;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
 }
 
 .brand-name {
   color: #ffffff;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
 }
 
 .brand-subtitle {
-  margin-top: 4px;
-  color: #94a3b8;
+  margin-top: 3px;
+  color: #90a1b7;
   font-size: 12px;
+}
+
+.workspace-status {
+  margin: 0 10px 16px;
+  padding: 12px 12px 13px;
+  display: grid;
+  gap: 4px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.24);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.workspace-status__label {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.workspace-status__value {
+  color: #e2e8f0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 .aside-menu {
   border-right: none;
+  flex: 1;
 }
 
 :deep(.el-menu-item) {
-  margin-bottom: 8px;
-  border-radius: 14px;
+  height: 40px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+:deep(.el-menu-item .el-icon) {
+  margin-right: 10px;
+}
+
+:deep(.el-menu-item:hover) {
+  background: rgba(59, 130, 246, 0.1);
 }
 
 :deep(.el-menu-item.is-active) {
-  background: rgba(59, 130, 246, 0.22);
+  background: rgba(59, 130, 246, 0.18);
 }
 
 .admin-header {
   height: auto;
-  min-height: 88px;
-  padding: 24px 28px 10px;
+  min-height: 68px;
+  padding: 14px 20px 12px;
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  background: transparent;
+  background: rgba(244, 247, 251, 0.92);
+  border-bottom: 1px solid var(--app-line);
+}
+
+.header-copy {
+  min-width: 0;
+}
+
+.header-kicker {
+  color: #98a2b3;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .header-title {
-  margin: 0;
-  font-size: 30px;
+  margin: 4px 0 0;
+  font-size: 24px;
   font-weight: 700;
   color: #172033;
 }
 
 .header-subtitle {
-  margin: 8px 0 0;
-  font-size: 14px;
+  margin: 4px 0 0;
+  font-size: 13px;
   color: #667085;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
 .admin-user {
   display: grid;
-  justify-items: end;
+  gap: 2px;
+  padding-left: 12px;
+  border-left: 1px solid var(--app-line);
   color: #475467;
   font-size: 13px;
 }
@@ -168,7 +231,13 @@ const goLogin = adminLayout.goLogin
 .admin-main {
   flex: 1;
   overflow: auto;
-  padding: 12px 28px 28px;
-  background: var(--app-bg);
+  padding: 16px 20px 24px;
+  background: var(--app-shell-bg);
+}
+
+@media (max-width: 1100px) {
+  .admin-header {
+    align-items: stretch;
+  }
 }
 </style>
