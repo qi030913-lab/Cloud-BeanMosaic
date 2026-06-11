@@ -1,18 +1,26 @@
 <template>
   <div class="page-space">
-    <div class="panel-card toolbar-card">
-      <div>
-        <h2 class="page-title">商品管理</h2>
-        <p class="page-subtitle">支持新增商品、上下架切换、分类筛选和库存联动。</p>
+    <section class="panel-card workspace-panel">
+      <div class="workspace-panel__head">
+        <div class="workspace-panel__copy">
+          <div class="workspace-panel__eyebrow">商品目录</div>
+          <h2 class="page-title">商品管理</h2>
+          <p class="page-subtitle">支持新增商品、上下架切换、分类筛选和库存联动。</p>
+        </div>
+        <div class="workspace-panel__side">
+          <div class="workspace-panel__meta">
+            <el-tag effect="plain" :type="selectedRows.length ? 'primary' : 'info'">
+              {{ selectedRows.length ? `已选 ${selectedRows.length} 项` : '支持批量下架' }}
+            </el-tag>
+          </div>
+          <div class="toolbar-actions">
+            <el-button :disabled="!selectedRows.length" @click="handleBatchOffline">批量下架</el-button>
+            <el-button type="primary" @click="openCreateDialog">新增商品</el-button>
+          </div>
+        </div>
       </div>
-      <div class="toolbar-actions">
-        <el-button :disabled="!selectedRows.length" @click="handleBatchOffline">批量下架</el-button>
-        <el-button type="primary" @click="openCreateDialog">新增商品</el-button>
-      </div>
-    </div>
 
-    <div class="panel-card filter-card">
-      <div class="filter-row">
+      <div class="workspace-panel__filters product-filters">
         <el-input v-model="filters.keyword" placeholder="搜索商品名称或描述" clearable @keyup.enter="handleSearch" />
         <el-select v-model="filters.category" placeholder="分类筛选" clearable>
           <el-option label="全部分类" value="" />
@@ -26,9 +34,12 @@
             :value="option.value"
           />
         </el-select>
-        <el-button type="primary" @click="handleSearch">查询</el-button>
+        <div class="workspace-panel__filter-actions">
+          <el-button @click="resetProductFilters">重置</el-button>
+          <el-button type="primary" @click="handleSearch">查询</el-button>
+        </div>
       </div>
-    </div>
+    </section>
 
     <ProductTable
       :loading="loading"
@@ -114,17 +125,33 @@ const toggleProductStatus = productView.toggleProductStatus
 const handleBatchOffline = productView.handleBatchOffline
 const handleSubmitProduct = productView.handleSubmitProduct
 const handleSubmitStock = productView.handleSubmitStock
+
+function resetProductFilters() {
+  filters.keyword = ''
+  filters.category = ''
+  filters.status = ''
+  handleSearch()
+}
 </script>
 
 <style scoped>
-.filter-row {
-  display: grid;
-  grid-template-columns: 1.3fr 0.8fr 0.8fr auto;
-  gap: 12px;
+.product-filters {
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(160px, 0.8fr)) auto;
 }
 
-@media (max-width: 1100px) {
-  .filter-row {
+@media (max-width: 1180px) {
+  .product-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .product-filters > :first-child,
+  .product-filters .workspace-panel__filter-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .product-filters {
     grid-template-columns: 1fr;
   }
 }

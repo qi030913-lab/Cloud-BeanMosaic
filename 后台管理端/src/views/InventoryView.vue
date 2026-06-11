@@ -2,19 +2,21 @@
   <div class="page-space">
     <InventorySummaryGrid :cards="summaryCards" />
 
-    <div class="panel-card toolbar-card">
-      <div>
-        <h2 class="page-title">库存管理</h2>
-        <p class="page-subtitle">集中查看库存预警、在库数量和补货优先级。</p>
+    <section class="panel-card workspace-panel">
+      <div class="workspace-panel__head">
+        <div class="workspace-panel__copy">
+          <div class="workspace-panel__eyebrow">库存预警</div>
+          <h2 class="page-title">库存管理</h2>
+          <p class="page-subtitle">集中查看库存预警、在库数量和补货优先级。</p>
+        </div>
+        <div class="workspace-panel__side">
+          <div class="workspace-panel__meta">
+            <el-tag type="danger" effect="plain">预警商品优先补货</el-tag>
+          </div>
+        </div>
       </div>
-      <div class="toolbar-actions">
-        <el-button @click="applyWarningFilter">仅看预警</el-button>
-        <el-button type="primary" @click="resetFilters">查看全部</el-button>
-      </div>
-    </div>
 
-    <div class="panel-card filter-card">
-      <div class="filter-row">
+      <div class="workspace-panel__filters inventory-filters">
         <el-input v-model="filters.keyword" placeholder="搜索商品名称" clearable @keyup.enter="handleSearch" />
         <el-select v-model="filters.status" placeholder="库存状态" clearable>
           <el-option
@@ -24,9 +26,13 @@
             :value="option.value"
           />
         </el-select>
-        <el-button type="primary" @click="handleSearch">查询</el-button>
+        <div class="workspace-panel__filter-actions">
+          <el-button @click="applyWarningFilter">仅看预警</el-button>
+          <el-button @click="resetFilters">查看全部</el-button>
+          <el-button type="primary" @click="handleSearch">查询</el-button>
+        </div>
       </div>
-    </div>
+    </section>
 
     <InventoryTable
       :loading="loading"
@@ -86,14 +92,12 @@ const handleSubmitStock = inventoryView.handleSubmitStock
 </script>
 
 <style scoped>
-.filter-row {
-  display: grid;
-  grid-template-columns: 1.4fr 0.8fr auto;
-  gap: 12px;
+.inventory-filters {
+  grid-template-columns: minmax(0, 1.4fr) minmax(160px, 0.8fr) auto;
 }
 
-@media (max-width: 1100px) {
-  .filter-row {
+@media (max-width: 980px) {
+  .inventory-filters {
     grid-template-columns: 1fr;
   }
 }

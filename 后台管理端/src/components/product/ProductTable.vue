@@ -93,7 +93,15 @@ defineEmits(['selection-change', 'preview', 'edit', 'toggle-status', 'open-stock
 
 <style scoped>
 .table-card {
-  padding: 20px;
+  padding: 8px 12px 14px;
+}
+
+.table-card :deep(.el-table th.el-table__cell) {
+  padding: 10px 0;
+}
+
+.table-card :deep(.el-table td.el-table__cell) {
+  padding: 12px 0;
 }
 
 .product-name-link {

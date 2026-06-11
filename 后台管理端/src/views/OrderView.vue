@@ -1,25 +1,26 @@
 <template>
   <div class="page-space">
-    <div class="panel-card toolbar-card">
-      <div>
-        <h2 class="page-title">订单管理</h2>
-        <p class="page-subtitle">订单查询、状态流转、趋势分析和履约跟进。</p>
+    <section class="panel-card workspace-panel">
+      <div class="workspace-panel__head">
+        <div class="workspace-panel__copy">
+          <div class="workspace-panel__eyebrow">履约与售后</div>
+          <h2 class="page-title">订单管理</h2>
+          <p class="page-subtitle">订单查询、状态流转、履约处理和趋势分析。</p>
+        </div>
+        <div class="workspace-panel__side">
+          <div class="workspace-panel__meta">
+            <el-tag effect="plain" type="info">
+              {{ total ? `当前结果 ${total} 单` : '支持支付与订单状态筛选' }}
+            </el-tag>
+          </div>
+          <div class="toolbar-actions">
+            <el-button @click="copyAllVisibleOrderNos">复制当前页订单号</el-button>
+            <el-button type="primary" @click="loadOrders">刷新列表</el-button>
+          </div>
+        </div>
       </div>
-      <div class="toolbar-actions">
-        <el-button @click="copyAllVisibleOrderNos">复制当前页订单号</el-button>
-        <el-button type="primary" @click="loadOrders">刷新列表</el-button>
-      </div>
-    </div>
 
-    <EChartCard
-      title="订单状态趋势"
-      subtitle="按日观察待支付、待发货、待收货和已完成订单变化"
-      :option="statusTrendOption"
-      height="360px"
-    />
-
-    <div class="panel-card filter-card">
-      <div class="filter-row">
+      <div class="workspace-panel__filters order-filters">
         <el-input v-model="filters.keyword" placeholder="订单号 / 手机号 / 用户名" clearable @keyup.enter="handleSearch" />
         <el-select v-model="filters.payStatus" placeholder="支付状态" clearable>
           <el-option
@@ -37,9 +38,12 @@
             :value="option.value"
           />
         </el-select>
-        <el-button type="primary" @click="handleSearch">筛选</el-button>
+        <div class="workspace-panel__filter-actions">
+          <el-button @click="resetOrderFilters">重置</el-button>
+          <el-button type="primary" @click="handleSearch">筛选</el-button>
+        </div>
       </div>
-    </div>
+    </section>
 
     <OrderTable
       :loading="loading"
@@ -52,6 +56,13 @@
       @copy-order-no="copyOrderNo"
       @page-change="handlePageChange"
       @size-change="handleSizeChange"
+    />
+
+    <EChartCard
+      title="订单状态趋势"
+      subtitle="按日观察待支付、待发货、待收货和已完成订单变化"
+      :option="statusTrendOption"
+      height="320px"
     />
 
     <OrderDetailDialog
@@ -103,17 +114,33 @@ const openDeliverDialog = orderView.openDeliverDialog
 const copyOrderNo = orderView.copyOrderNo
 const copyAllVisibleOrderNos = orderView.copyAllVisibleOrderNos
 const handleSubmitDeliver = orderView.handleSubmitDeliver
+
+function resetOrderFilters() {
+  filters.keyword = ''
+  filters.payStatus = ''
+  filters.orderStatus = ''
+  handleSearch()
+}
 </script>
 
 <style scoped>
-.filter-row {
-  display: grid;
-  grid-template-columns: 1.3fr 0.8fr 0.8fr auto;
-  gap: 12px;
+.order-filters {
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(160px, 0.8fr)) auto;
 }
 
-@media (max-width: 1100px) {
-  .filter-row {
+@media (max-width: 1180px) {
+  .order-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .order-filters > :first-child,
+  .order-filters .workspace-panel__filter-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .order-filters {
     grid-template-columns: 1fr;
   }
 }
