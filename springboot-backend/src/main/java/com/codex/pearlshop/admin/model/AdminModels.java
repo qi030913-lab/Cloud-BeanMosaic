@@ -83,6 +83,13 @@ public final class AdminModels {
     ) {
     }
 
+    public record CategoryVO(
+            String id,
+            String name,
+            String desc
+    ) {
+    }
+
     public record ProductSaveRequest(
             String id,
             @NotBlank(message = "分类ID不能为空") String categoryId,

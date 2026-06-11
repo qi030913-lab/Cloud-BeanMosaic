@@ -5,7 +5,7 @@ export function login(payload) {
 }
 
 export function fetchCategories() {
-  return get('/api/mini/category/list')
+  return get('/api/admin/category/list')
 }
 
 export function fetchDashboardSummary() {

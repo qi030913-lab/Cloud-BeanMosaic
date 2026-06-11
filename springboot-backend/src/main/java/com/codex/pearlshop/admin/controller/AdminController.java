@@ -72,6 +72,11 @@ public class AdminController {
         return ApiResponse.success(adminService.todoList());
     }
 
+    @GetMapping("/category/list")
+    public ApiResponse<List<AdminModels.CategoryVO>> listCategories() {
+        return ApiResponse.success(adminService.listCategories());
+    }
+
     @GetMapping("/product/page")
     public ApiResponse<PageResponse<AdminModels.ProductPageItemVO>> pageProducts(
             @RequestParam(defaultValue = "1") @Min(1) int pageNum,

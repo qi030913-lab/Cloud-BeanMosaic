@@ -63,6 +63,10 @@ public class AdminService {
         return adminDashboardService.todoList();
     }
 
+    public List<AdminModels.CategoryVO> listCategories() {
+        return adminProductService.listCategories();
+    }
+
     public PageResponse<AdminModels.ProductPageItemVO> pageProducts(int pageNum, int pageSize, String keyword, String category, String status) {
         return adminProductService.pageProducts(pageNum, pageSize, keyword, category, status);
     }

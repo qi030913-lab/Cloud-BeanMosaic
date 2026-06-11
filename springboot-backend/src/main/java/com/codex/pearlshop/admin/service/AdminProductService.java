@@ -2,6 +2,7 @@ package com.codex.pearlshop.admin.service;
 
 import com.codex.pearlshop.admin.model.AdminModels;
 import com.codex.pearlshop.common.api.PageResponse;
+import com.codex.pearlshop.persistence.mapper.CategoryMapper;
 import com.codex.pearlshop.persistence.entity.ProductEntity;
 import com.codex.pearlshop.persistence.mapper.ProductMapper;
 import com.codex.pearlshop.shop.support.PageWindow;
@@ -12,19 +13,30 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.util.List;
+
 @Service
 public class AdminProductService {
 
+    private final CategoryMapper categoryMapper;
     private final ProductMapper productMapper;
     private final ShopEntitySupport shopEntitySupport;
     private final ShopAssembler shopAssembler;
 
-    public AdminProductService(ProductMapper productMapper,
+    public AdminProductService(CategoryMapper categoryMapper,
+                               ProductMapper productMapper,
                                ShopEntitySupport shopEntitySupport,
                                ShopAssembler shopAssembler) {
+        this.categoryMapper = categoryMapper;
         this.productMapper = productMapper;
         this.shopEntitySupport = shopEntitySupport;
         this.shopAssembler = shopAssembler;
+    }
+
+    public List<AdminModels.CategoryVO> listCategories() {
+        return categoryMapper.findAll().stream()
+                .map(item -> new AdminModels.CategoryVO(item.getCategoryCode(), item.getName(), item.getDescription()))
+                .toList();
     }
 
     public PageResponse<AdminModels.ProductPageItemVO> pageProducts(int pageNum, int pageSize, String keyword, String category, String status) {
