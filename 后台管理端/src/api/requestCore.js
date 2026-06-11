@@ -1,3 +1,4 @@
+import { notifyAuthExpired } from './authEvents.js'
 import { clearLoginSession, getStoredToken } from './session.js'
 
 const API_BASE = import.meta.env?.VITE_API_BASE ?? ''
@@ -51,6 +52,10 @@ export async function request(path, options = {}) {
   if (!response.ok) {
     if (response.status === 401) {
       clearLoginSession()
+      notifyAuthExpired({
+        reason: 'unauthorized',
+        source: 'status'
+      })
     }
     throw new Error(payload?.message || `请求失败（${response.status}）`)
   }
@@ -62,6 +67,10 @@ export async function request(path, options = {}) {
   if (payload.code !== 0) {
     if (payload.code === 401) {
       clearLoginSession()
+      notifyAuthExpired({
+        reason: 'unauthorized',
+        source: 'payload'
+      })
     }
     throw new Error(payload.message || '请求失败')
   }

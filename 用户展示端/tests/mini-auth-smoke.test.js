@@ -31,6 +31,7 @@ async function testMiniRequestClearsSessionOn401() {
     mini_token: 'mini-token',
     mini_user_info: { nickname: 'tester' }
   })
+  const calls = []
 
   global.wx = {
     ...wxStub,
@@ -44,6 +45,12 @@ async function testMiniRequestClearsSessionOn401() {
       })
     }
   }
+  global.getCurrentPages = () => [{ route: 'pages/order/order' }]
+  global.getApp = () => ({
+    handleSessionExpired(options) {
+      calls.push(options)
+    }
+  })
 
   clearModule(path.join('utils', 'request.js'))
   const requestModule = require(path.join(projectRoot, 'utils', 'request.js'))
@@ -55,6 +62,9 @@ async function testMiniRequestClearsSessionOn401() {
 
   assert.equal(global.wx.getStorageSync('mini_token'), '')
   assert.equal(global.wx.getStorageSync('mini_user_info'), '')
+  assert.deepEqual(calls[0], {
+    redirect: '/pages/order/order'
+  })
 }
 
 async function testAppEnsureLoginPersistsSessionAndRequireLoginRedirects() {
@@ -131,6 +141,22 @@ async function testAppEnsureLoginPersistsSessionAndRequireLoginRedirects() {
     calls[0].url,
     '/pages/login/login?redirect=%2Fpages%2Forder%2Forder&reason=%E9%9C%80%E8%A6%81%E7%99%BB%E5%BD%95'
   )
+
+  app.handleSessionExpired({
+    redirect: '/pages/cart/cart'
+  })
+  assert.equal(storage.getStorageSync('mini_token'), '')
+  assert.equal(storage.getStorageSync('mini_user_info'), '')
+  assert.equal(
+    calls[1].url,
+    '/pages/login/login?redirect=%2Fpages%2Fcart%2Fcart&reason=%E7%99%BB%E5%BD%95%E5%B7%B2%E8%BF%87%E6%9C%9F%EF%BC%8C%E8%AF%B7%E9%87%8D%E6%96%B0%E7%99%BB%E5%BD%95'
+  )
+
+  app.requireLogin({
+    redirect: '/pages/mine/mine',
+    reason: 'another'
+  })
+  assert.equal(calls.length, 2)
 }
 
 async function run() {

@@ -42,6 +42,11 @@ async function testHttpClearsSessionOn401Status() {
     }
   })
 
+  const authEvents = await importModule(path.join('src', 'api', 'authEvents.js'))
+  let notifiedPayload = null
+  const dispose = authEvents.onAuthExpired(payload => {
+    notifiedPayload = payload
+  })
   const http = await loadHttpModule()
 
   await assert.rejects(
@@ -50,6 +55,13 @@ async function testHttpClearsSessionOn401Status() {
   )
   assert.equal(global.localStorage.getItem('pearlshop-admin-token'), null)
   assert.equal(global.localStorage.getItem('pearlshop-admin-profile'), null)
+  assert.deepEqual(notifiedPayload, {
+    reason: 'unauthorized',
+    source: 'status'
+  })
+  assert.equal(authEvents.__testing__.isAuthExpiredPending(), true)
+  authEvents.resetAuthExpiredState()
+  dispose()
 }
 
 async function testHttpAddsAuthorizationHeaderAndBuildsQuery() {
@@ -94,13 +106,24 @@ async function testGuardRedirectsByLoginState() {
   global.__TEST_HAS_LOGIN_SESSION__ = () =>
     Boolean(global.localStorage.getItem('pearlshop-admin-token'))
   const guard = await import(`data:text/javascript;base64,${Buffer.from(patched, 'utf8').toString('base64')}`)
-  assert.equal(guard.resolveAuthRedirect({ path: '/admin/dashboard' }), '/login')
+  assert.deepEqual(
+    guard.resolveAuthRedirect({ path: '/admin/dashboard', fullPath: '/admin/dashboard', query: {} }),
+    {
+      path: '/login',
+      query: {
+        redirect: '/admin/dashboard'
+      }
+    }
+  )
   assert.equal(guard.resolveAuthRedirect({ path: '/login' }), true)
 
   global.localStorage.setItem('pearlshop-admin-token', 'token-3')
   const guardReloaded = await import(`data:text/javascript;base64,${Buffer.from(patched, 'utf8').toString('base64')}#${Date.now()}`)
-  assert.equal(guardReloaded.resolveAuthRedirect({ path: '/login' }), '/admin/dashboard')
-  assert.equal(guardReloaded.resolveAuthRedirect({ path: '/admin/orders' }), true)
+  assert.equal(
+    guardReloaded.resolveAuthRedirect({ path: '/login', query: { redirect: '/admin/orders' } }),
+    '/admin/orders'
+  )
+  assert.equal(guardReloaded.resolveAuthRedirect({ path: '/admin/orders', fullPath: '/admin/orders' }), true)
 }
 
 async function run() {

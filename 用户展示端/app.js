@@ -36,6 +36,7 @@ App({
     clearToken()
     clearUserInfo()
     this.globalData.userInfo = null
+    this.globalData.loginRedirecting = false
   },
 
   isLoggedIn() {
@@ -51,18 +52,27 @@ App({
       return true
     }
 
-    const redirect = encodeURIComponent(options.redirect || '')
-    const reason = encodeURIComponent(options.reason || '')
-    let url = '/pages/login/login'
+    this.openLoginPage(options)
+    return false
+  },
 
-    if (redirect || reason) {
-      url += `?redirect=${redirect}&reason=${reason}`
+  openLoginPage(options = {}) {
+    if (this.globalData.loginRedirecting) {
+      return
     }
 
+    this.globalData.loginRedirecting = true
     wx.navigateTo({
-      url
+      url: buildLoginUrl(options)
     })
-    return false
+  },
+
+  handleSessionExpired(options = {}) {
+    this.clearSession()
+    this.openLoginPage({
+      ...options,
+      reason: options.reason || '登录已过期，请重新登录'
+    })
   },
 
   getLoginCode() {
@@ -85,6 +95,19 @@ App({
   globalData: {
     appName: '拼豆商城',
     brandColor: '#16a34a',
-    userInfo: null
+    userInfo: null,
+    loginRedirecting: false
   }
 })
+
+function buildLoginUrl(options = {}) {
+  const redirect = encodeURIComponent(options.redirect || '')
+  const reason = encodeURIComponent(options.reason || '')
+  let url = '/pages/login/login'
+
+  if (redirect || reason) {
+    url += `?redirect=${redirect}&reason=${reason}`
+  }
+
+  return url
+}

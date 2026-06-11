@@ -31,6 +31,32 @@ function clearUserInfo() {
   wx.removeStorageSync(USER_INFO_STORAGE_KEY)
 }
 
+function handleSessionExpired() {
+  clearToken()
+  clearUserInfo()
+
+  if (typeof getApp !== 'function') {
+    return
+  }
+
+  try {
+    const app = getApp()
+    if (!app || typeof app.handleSessionExpired !== 'function') {
+      return
+    }
+
+    const pages = typeof getCurrentPages === 'function' ? getCurrentPages() : []
+    const currentPage = pages.length ? pages[pages.length - 1] : null
+    const route = currentPage && currentPage.route ? `/${currentPage.route}` : ''
+
+    app.handleSessionExpired({
+      redirect: route
+    })
+  } catch {
+    // Ignore navigation errors in non-runtime environments.
+  }
+}
+
 function request({ url, method = 'GET', data, header = {} }) {
   return new Promise((resolve, reject) => {
     const token = getToken()
@@ -66,8 +92,7 @@ function request({ url, method = 'GET', data, header = {} }) {
 
         if (payload.code !== 0) {
           if (payload.code === 401) {
-            clearToken()
-            clearUserInfo()
+            handleSessionExpired()
           }
           reject(new Error(payload.message || '请求失败'))
           return
@@ -92,5 +117,6 @@ module.exports = {
   getUserInfo,
   setUserInfo,
   clearUserInfo,
+  handleSessionExpired,
   request
 }

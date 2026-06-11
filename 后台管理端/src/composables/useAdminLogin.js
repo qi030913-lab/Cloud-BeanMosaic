@@ -1,10 +1,11 @@
 import { reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { login } from '../api/admin'
 import { hasLoginSession, persistLoginSession } from '../api/http'
 
 export function useAdminLogin() {
+  const route = useRoute()
   const router = useRouter()
   const formRef = ref(null)
   const submitting = ref(false)
@@ -20,7 +21,7 @@ export function useAdminLogin() {
   }
 
   if (hasLoginSession()) {
-    router.replace('/admin/dashboard')
+    router.replace(resolveRedirectTarget(route.query.redirect))
   }
 
   async function handleLogin() {
@@ -44,7 +45,7 @@ export function useAdminLogin() {
 
       persistLoginSession(result)
       ElMessage.success('登录成功')
-      router.push('/admin/dashboard')
+      router.push(resolveRedirectTarget(route.query.redirect))
     } catch (error) {
       ElMessage.error(error.message || '登录失败')
     } finally {
@@ -59,4 +60,10 @@ export function useAdminLogin() {
     submitting,
     handleLogin
   }
+}
+
+function resolveRedirectTarget(redirect) {
+  return typeof redirect === 'string' && redirect.startsWith('/admin/')
+    ? redirect
+    : '/admin/dashboard'
 }
