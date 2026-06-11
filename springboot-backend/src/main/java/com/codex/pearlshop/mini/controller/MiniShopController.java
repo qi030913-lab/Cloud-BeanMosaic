@@ -57,6 +57,11 @@ public class MiniShopController {
         return ApiResponse.success(miniShopService.listProducts(categoryId, keyword));
     }
 
+    @GetMapping("/product/detail")
+    public ApiResponse<MiniCatalogModels.ProductDetailVO> getProductDetail(@RequestParam String productId) {
+        return ApiResponse.success(miniShopService.getProductDetail(productId));
+    }
+
     @GetMapping("/cart/list")
     public ApiResponse<MiniCartModels.CartListVO> cartList() {
         return ApiResponse.success(miniShopService.getCart());

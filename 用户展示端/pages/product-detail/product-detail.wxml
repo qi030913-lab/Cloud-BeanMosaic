@@ -1,0 +1,38 @@
+<view class="page-shell product-detail-page">
+  <scroll-view class="product-detail-scroll" scroll-y>
+    <view class="product-detail-card">
+      <image
+        wx:if="{{product.detailImageUrl}}"
+        class="product-detail-image"
+        src="{{product.detailImageUrl}}"
+        mode="aspectFill"
+      />
+      <view wx:else class="product-detail-image product-detail-image-fallback">
+        <view class="product-detail-fallback-chip">{{product.tag}}</view>
+      </view>
+
+      <view class="product-detail-body">
+        <view class="product-detail-head">
+          <view class="product-detail-title">{{product.name}}</view>
+          <button class="product-detail-share" bindtap="handleShareGuide">分享</button>
+        </view>
+        <view class="product-detail-price">￥{{product.price}}</view>
+        <view class="product-detail-meta">{{product.tag}} | 库存 {{product.stock}} | 已售 {{product.sales}}</view>
+        <view class="product-detail-desc">{{product.desc}}</view>
+
+        <view class="product-detail-divider"></view>
+
+        <view class="product-detail-section-title">商品详情</view>
+        <view class="product-detail-copy">{{product.detailContent}}</view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class="product-detail-bar">
+    <view class="product-detail-bar-info">
+      <view class="product-detail-bar-price">￥{{product.price}}</view>
+      <view class="product-detail-bar-tag">{{product.tag}}</view>
+    </view>
+    <button class="product-detail-cart-btn" bindtap="addToCart">加入购物车</button>
+  </view>
+</view>

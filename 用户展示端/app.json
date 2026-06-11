@@ -1,6 +1,7 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/product-detail/product-detail",
     "pages/login/login",
     "pages/cart/cart",
     "pages/order/order",

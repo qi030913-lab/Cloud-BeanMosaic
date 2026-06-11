@@ -31,6 +31,25 @@ public class ShopAssembler {
                 entity.getCategoryName(),
                 entity.getName(),
                 entity.getDescription(),
+                entity.getDetailImageUrl(),
+                entity.getDetailContent(),
+                ShopFormatSupport.formatAmount(entity.getPrice()),
+                entity.getStock(),
+                entity.getSales(),
+                entity.getTag(),
+                ShopStatusSupport.buildProductStatus(entity)
+        );
+    }
+
+    public MiniCatalogModels.ProductDetailVO toMiniProductDetail(ProductEntity entity) {
+        return new MiniCatalogModels.ProductDetailVO(
+                entity.getProductCode(),
+                entity.getCategoryCode(),
+                entity.getCategoryName(),
+                entity.getName(),
+                entity.getDescription(),
+                entity.getDetailImageUrl(),
+                entity.getDetailContent(),
                 ShopFormatSupport.formatAmount(entity.getPrice()),
                 entity.getStock(),
                 entity.getSales(),
@@ -108,6 +127,8 @@ public class ShopAssembler {
                 entity.getCategoryName(),
                 entity.getName(),
                 entity.getDescription(),
+                entity.getDetailImageUrl(),
+                entity.getDetailContent(),
                 ShopFormatSupport.formatAmount(entity.getPrice()),
                 entity.getStock(),
                 entity.getSales(),

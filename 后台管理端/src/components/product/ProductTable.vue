@@ -7,7 +7,21 @@
       @selection-change="rows => $emit('selection-change', rows)"
     >
       <el-table-column type="selection" width="48" />
-      <el-table-column prop="name" label="商品名称" min-width="220" />
+      <el-table-column label="详情图" width="108" align="center">
+        <template #default="{ row }">
+          <div v-if="row.detailImageUrl" class="product-thumb">
+            <img :src="row.detailImageUrl" :alt="row.name" class="product-thumb-image" />
+          </div>
+          <div v-else class="product-thumb product-thumb-empty">无图</div>
+        </template>
+      </el-table-column>
+      <el-table-column prop="name" label="商品名称" min-width="220">
+        <template #default="{ row }">
+          <el-button link type="primary" class="product-name-link" @click="$emit('preview', row)">
+            {{ row.name }}
+          </el-button>
+        </template>
+      </el-table-column>
       <el-table-column prop="category" label="分类" min-width="140" />
       <el-table-column prop="price" label="售价" width="110">
         <template #default="{ row }">¥ {{ row.price }}</template>
@@ -74,11 +88,41 @@ defineProps({
   }
 })
 
-defineEmits(['selection-change', 'edit', 'toggle-status', 'open-stock', 'page-change', 'size-change'])
+defineEmits(['selection-change', 'preview', 'edit', 'toggle-status', 'open-stock', 'page-change', 'size-change'])
 </script>
 
 <style scoped>
 .table-card {
   padding: 20px;
+}
+
+.product-name-link {
+  padding: 0;
+  font-weight: 700;
+}
+
+.product-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f5f7fb;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+
+.product-thumb-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-thumb-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #98a2b3;
+  font-size: 12px;
+  font-weight: 600;
 }
 </style>

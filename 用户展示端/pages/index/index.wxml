@@ -64,34 +64,4 @@
       <view class="nav-label">我的</view>
     </view>
   </view>
-
-  <view wx:if="{{showProductDetail}}" class="product-detail-overlay" bindtap="closeProductDetail">
-    <view class="product-detail-sheet" catchtap="stopDetailClose">
-      <view class="product-detail-close" bindtap="closeProductDetail">×</view>
-
-      <view class="product-detail-hero">
-        <view class="product-detail-preview">
-          <view class="product-detail-chip">{{selectedProduct.tag}}</view>
-          <view class="product-detail-grid">
-            <view
-              wx:for="{{selectedProduct.previewDots}}"
-              wx:key="id"
-              class="product-detail-dot product-detail-dot-{{item.tone}}"
-            ></view>
-          </view>
-        </view>
-      </view>
-
-      <view class="product-detail-body">
-        <view class="product-detail-head">
-          <view class="product-detail-title">{{selectedProduct.name}}</view>
-          <button class="product-detail-share" bindtap="handleShareProduct">分享</button>
-        </view>
-        <view class="product-detail-price">￥{{selectedProduct.price}}</view>
-        <view class="product-detail-divider"></view>
-        <view class="product-detail-section-title">商品详情</view>
-        <view class="product-detail-copy">{{selectedProduct.detailDescription}}</view>
-      </view>
-    </view>
-  </view>
 </view>

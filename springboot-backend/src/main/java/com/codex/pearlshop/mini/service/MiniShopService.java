@@ -46,6 +46,10 @@ public class MiniShopService {
         return miniCatalogService.listProducts(categoryId, keyword);
     }
 
+    public MiniCatalogModels.ProductDetailVO getProductDetail(String productId) {
+        return miniCatalogService.getProductDetail(productId);
+    }
+
     public MiniCartModels.CartListVO getCart() {
         return miniCartService.getCart();
     }

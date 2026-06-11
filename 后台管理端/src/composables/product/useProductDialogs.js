@@ -24,6 +24,8 @@ export function useProductDialogs(categoriesRef, selectedRowsRef, refreshProduct
   const stockSaving = ref(false)
   const dialogVisible = ref(false)
   const stockDialogVisible = ref(false)
+  const previewVisible = ref(false)
+  const previewProduct = ref(null)
 
   const productForm = reactive(createEmptyProductForm())
   const stockForm = reactive(createEmptyStockForm())
@@ -43,6 +45,11 @@ export function useProductDialogs(categoriesRef, selectedRowsRef, refreshProduct
   function openStockDialog(row) {
     fillStockForm(stockForm, row)
     stockDialogVisible.value = true
+  }
+
+  function openPreviewDrawer(row) {
+    previewProduct.value = row
+    previewVisible.value = true
   }
 
   async function submitProduct(dialogRef) {
@@ -120,12 +127,15 @@ export function useProductDialogs(categoriesRef, selectedRowsRef, refreshProduct
     stockSaving,
     dialogVisible,
     stockDialogVisible,
+    previewVisible,
+    previewProduct,
     productForm,
     stockForm,
     productDialogTitle,
     openCreateDialog,
     openEditDialog,
     openStockDialog,
+    openPreviewDrawer,
     submitProduct,
     toggleProductStatus,
     submitStock,

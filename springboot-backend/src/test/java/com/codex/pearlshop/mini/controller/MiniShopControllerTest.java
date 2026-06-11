@@ -1,6 +1,7 @@
 package com.codex.pearlshop.mini.controller;
 
 import com.codex.pearlshop.common.exception.BusinessException;
+import com.codex.pearlshop.mini.model.MiniCatalogModels;
 import com.codex.pearlshop.mini.model.MiniPaymentModels;
 import com.codex.pearlshop.mini.service.MiniShopService;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class MiniShopControllerTest {
@@ -24,6 +26,27 @@ class MiniShopControllerTest {
 
     @InjectMocks
     private MiniShopController miniShopController;
+
+    @Test
+    void getProductDetailDelegatesToService() {
+        MiniCatalogModels.ProductDetailVO detailVO = new MiniCatalogModels.ProductDetailVO(
+                "must-1",
+                "must",
+                "必选商品",
+                "B色系补装（32包）",
+                "基础配色覆盖高，适合补库存",
+                "https://example.com/detail.jpg",
+                "详情说明",
+                "32.00",
+                128,
+                316,
+                "热销组合",
+                "上架中"
+        );
+        when(miniShopService.getProductDetail("must-1")).thenReturn(detailVO);
+
+        assertEquals(detailVO, miniShopController.getProductDetail("must-1").data());
+    }
 
     @Test
     void payNotifyReturnsNoContentWhenHandledSuccessfully() {

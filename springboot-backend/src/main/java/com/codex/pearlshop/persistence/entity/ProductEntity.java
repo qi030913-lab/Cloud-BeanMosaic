@@ -10,6 +10,8 @@ public class ProductEntity {
     private String categoryName;
     private String name;
     private String description;
+    private String detailImageUrl;
+    private String detailContent;
     private BigDecimal price;
     private Integer stock;
     private Integer sales;
@@ -62,6 +64,22 @@ public class ProductEntity {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getDetailImageUrl() {
+        return detailImageUrl;
+    }
+
+    public void setDetailImageUrl(String detailImageUrl) {
+        this.detailImageUrl = detailImageUrl;
+    }
+
+    public String getDetailContent() {
+        return detailContent;
+    }
+
+    public void setDetailContent(String detailContent) {
+        this.detailContent = detailContent;
     }
 
     public BigDecimal getPrice() {

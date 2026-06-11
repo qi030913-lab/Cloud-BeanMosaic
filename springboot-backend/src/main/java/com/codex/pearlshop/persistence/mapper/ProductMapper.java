@@ -35,6 +35,8 @@ public interface ProductMapper {
               c.name AS category_name,
               p.name,
               p.description,
+              p.detail_image_url,
+              p.detail_content,
               p.price,
               p.stock,
               p.sales,
@@ -57,6 +59,8 @@ public interface ProductMapper {
               c.name AS category_name,
               p.name,
               p.description,
+              p.detail_image_url,
+              p.detail_content,
               p.price,
               p.stock,
               p.sales,
@@ -87,6 +91,8 @@ public interface ProductMapper {
               c.name AS category_name,
               p.name,
               p.description,
+              p.detail_image_url,
+              p.detail_content,
               p.price,
               p.stock,
               p.sales,
@@ -100,8 +106,8 @@ public interface ProductMapper {
     ProductEntity findByCode(String productCode);
 
     @Insert("""
-            INSERT INTO pms_product (product_code, category_code, name, description, price, stock, sales, tag, on_sale)
-            VALUES (#{productCode}, #{categoryCode}, #{name}, #{description}, #{price}, #{stock}, #{sales}, #{tag}, #{onSale})
+            INSERT INTO pms_product (product_code, category_code, name, description, detail_image_url, detail_content, price, stock, sales, tag, on_sale)
+            VALUES (#{productCode}, #{categoryCode}, #{name}, #{description}, #{detailImageUrl}, #{detailContent}, #{price}, #{stock}, #{sales}, #{tag}, #{onSale})
             """)
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(ProductEntity entity);
@@ -111,6 +117,8 @@ public interface ProductMapper {
             SET category_code = #{categoryCode},
                 name = #{name},
                 description = #{description},
+                detail_image_url = #{detailImageUrl},
+                detail_content = #{detailContent},
                 price = #{price},
                 stock = #{stock},
                 sales = #{sales},

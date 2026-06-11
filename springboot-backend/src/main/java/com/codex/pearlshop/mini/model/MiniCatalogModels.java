@@ -18,6 +18,24 @@ public final class MiniCatalogModels {
             String categoryName,
             String name,
             String desc,
+            String detailImageUrl,
+            String detailContent,
+            String price,
+            int stock,
+            int sales,
+            String tag,
+            String status
+    ) {
+    }
+
+    public record ProductDetailVO(
+            String id,
+            String categoryId,
+            String categoryName,
+            String name,
+            String desc,
+            String detailImageUrl,
+            String detailContent,
             String price,
             int stock,
             int sales,

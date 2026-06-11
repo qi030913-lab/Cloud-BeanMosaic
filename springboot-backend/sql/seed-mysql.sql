@@ -46,23 +46,25 @@ ON DUPLICATE KEY UPDATE
   description = VALUES(description),
   sort_order = VALUES(sort_order);
 
-INSERT INTO pms_product (product_code, category_code, name, description, price, stock, sales, tag, on_sale)
+INSERT INTO pms_product (product_code, category_code, name, description, detail_image_url, detail_content, price, stock, sales, tag, on_sale)
 VALUES
-  ('must-1', 'must', 'B色系补装（32包）', '基础配色覆盖高，适合补库存', 32.00, 128, 316, '热销组合', 1),
-  ('must-2', 'must', 'C色系补装（29包）', '常用冷色系，新手搭配更轻松', 29.00, 76, 188, '新手友好', 1),
-  ('must-3', 'must', 'D色系补装（26包）', '深色系集中补充，适合细节阴影', 26.00, 53, 146, '活动推荐', 1),
-  ('must-4', 'must', 'E色系补装（24包）', '粉紫色系常用套组，少女系作品高频', 24.00, 31, 94, '粉系热卖', 1),
-  ('tool-1', 'tools', '豆针基础装', '常规点豆工具，一套可长期使用', 6.50, 9, 520, '工具', 1),
-  ('tool-2', 'tools', '镊子精细装', '适合精细挪豆与局部修正', 8.80, 12, 204, '细节必备', 1),
-  ('sorted-1', 'sorted', '已收纳暖色拼豆套装', '按色号分装完成，拿到即可直接创作', 45.00, 25, 60, '收纳完成', 1),
-  ('unsorted-1', 'unsorted', '未收纳基础拼豆混装', '适合一次性补货，性价比高', 28.00, 56, 121, '补货装', 1),
-  ('labels-1', 'labels', '纯豆+色号贴基础包', '单色补充，适合色号管理', 18.00, 18, 278, '常备', 1),
-  ('tones-1', 'tones', '9大色系综合补装', '覆盖高频创作场景，适合做主力库存', 69.00, 46, 154, '高复购', 1),
-  ('special-1', 'special', '黑白透肤色补装', '用于人物高光、肤色和边缘勾勒', 21.00, 22, 78, '特殊色', 1)
+  ('must-1', 'must', 'B色系补装（32包）', '基础配色覆盖高，适合补库存', 'https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?auto=format&fit=crop&w=1200&q=80', 'B色系 32 包，每包约 10g，适合做绿色与青色系作品的主力补货。\n\n色系跨度大，适合人物服饰、植物、湖水和像素背景搭配。', 32.00, 128, 316, '热销组合', 1),
+  ('must-2', 'must', 'C色系补装（29包）', '常用冷色系，新手搭配更轻松', 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=1200&q=80', 'C色系偏冷色调，适合天空、海洋、玻璃和科技感拼豆作品。\n\n新手搭配压力小，做渐变也更顺手。', 29.00, 76, 188, '新手友好', 1),
+  ('must-3', 'must', 'D色系补装（26包）', '深色系集中补充，适合细节阴影', 'https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=1200&q=80', 'D色系以深色和过渡色为主，适合轮廓、阴影和立体细节补充。\n\n角色发丝、建筑边缘和夜景题材都很常用。', 26.00, 53, 146, '活动推荐', 1),
+  ('must-4', 'must', 'E色系补装（24包）', '粉紫色系常用套组，少女系作品高频', 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1200&q=80', 'E色系偏粉紫，适合甜品、花束、头像和梦幻风格作品。\n\n适合做高频少女配色库存。', 24.00, 31, 94, '粉系热卖', 1),
+  ('tool-1', 'tools', '豆针基础装', '常规点豆工具，一套可长期使用', 'https://images.unsplash.com/photo-1581547848533-4fcff8aa20e4?auto=format&fit=crop&w=1200&q=80', '基础豆针工具，适合铺豆、微调和局部补位。\n\n新手入门和日常补工具都很合适。', 6.50, 9, 520, '工具', 1),
+  ('tool-2', 'tools', '镊子精细装', '适合精细挪豆与局部修正', 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80', '尖头镊子更适合细节调整、局部修正和成品检查。\n\n处理小面积错位时会轻松很多。', 8.80, 12, 204, '细节必备', 1),
+  ('sorted-1', 'sorted', '已收纳暖色拼豆套装', '按色号分装完成，拿到即可直接创作', 'https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1200&q=80', '暖色拼豆已经按色号完成收纳，开盒即可创作。\n\n适合赶单、上课和线下活动现场使用。', 45.00, 25, 60, '收纳完成', 1),
+  ('unsorted-1', 'unsorted', '未收纳基础拼豆混装', '适合一次性补货，性价比高', 'https://images.unsplash.com/photo-1526721940322-10fb6e3ae94a?auto=format&fit=crop&w=1200&q=80', '基础混装适合一次性补大量库存。\n\n适合有自有收纳体系的老用户。', 28.00, 56, 121, '补货装', 1),
+  ('labels-1', 'labels', '纯豆+色号贴基础包', '单色补充，适合色号管理', 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1200&q=80', '单色补充搭配色号贴，适合整理现有库存和做补货标记。\n\n方便工作室做长期色号管理。', 18.00, 18, 278, '常备', 1),
+  ('tones-1', 'tones', '9大色系综合补装', '覆盖高频创作场景，适合做主力库存', 'https://images.unsplash.com/photo-1517292987719-0369a794ec0f?auto=format&fit=crop&w=1200&q=80', '9大色系统一打包，覆盖高频创作所需的主力颜色。\n\n适合工作室和高频复购用户做核心备货。', 69.00, 46, 154, '高复购', 1),
+  ('special-1', 'special', '黑白透肤色补装', '用于人物高光、肤色和边缘勾勒', 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=80', '黑白透肤色适合人物高光、肤色过渡和边缘勾勒。\n\n做头像、Q版人物和插画风拼豆时非常实用。', 21.00, 22, 78, '特殊色', 1)
 ON DUPLICATE KEY UPDATE
   category_code = VALUES(category_code),
   name = VALUES(name),
   description = VALUES(description),
+  detail_image_url = VALUES(detail_image_url),
+  detail_content = VALUES(detail_content),
   price = VALUES(price),
   stock = VALUES(stock),
   sales = VALUES(sales),

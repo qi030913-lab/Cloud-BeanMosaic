@@ -388,14 +388,17 @@ async function testIndexPageDefersPendingCartUntilLogin() {
   assert.equal(calls.some(item => item.type === 'addCart'), false)
 }
 
-async function testIndexPageOpensAndClosesProductDetail() {
+async function testIndexPageNavigatesToProductDetail() {
   const app = {
     isLoggedIn: () => true,
     requireLogin: async () => true
   }
+  const calls = []
   const wxStub = {
     showToast() {},
-    navigateTo() {},
+    navigateTo(options) {
+      calls.push(options)
+    },
     redirectTo() {},
     showLoading() {},
     hideLoading() {},
@@ -409,20 +412,6 @@ async function testIndexPageOpensAndClosesProductDetail() {
   }
 
   const page = loadPage(path.join('pages', 'index', 'index.js'), app, wxStub, apiStub)
-  page.setData({
-    goodsList: [
-      {
-        id: 'prod-b1',
-        name: 'B色系补充装（32包）',
-        desc: 'B色系32包每包10g1000粒融合豆',
-        price: '32.00',
-        stock: 24,
-        sales: 67,
-        tag: '补货推荐'
-      }
-    ]
-  })
-
   page.openProductDetail({
     currentTarget: {
       dataset: {
@@ -431,15 +420,60 @@ async function testIndexPageOpensAndClosesProductDetail() {
     }
   })
 
-  assert.equal(page.data.showProductDetail, true)
-  assert.equal(page.data.selectedProduct.name, 'B色系补充装（32包）')
-  assert.equal(Array.isArray(page.data.selectedProduct.previewDots), true)
-  assert.equal(page.data.selectedProduct.previewDots.length, 28)
+  assert.equal(calls[0].url, '/pages/product-detail/product-detail?id=prod-b1')
+}
 
-  page.closeProductDetail()
+async function testProductDetailPageLoadsAndAddsCart() {
+  const calls = []
+  let loggedIn = true
+  const app = {
+    isLoggedIn: () => loggedIn,
+    requireLogin: async () => {
+      loggedIn = true
+      calls.push({ type: 'requireLogin' })
+      return true
+    }
+  }
+  const wxStub = {
+    showToast(options) {
+      calls.push({ type: 'toast', options })
+    },
+    showShareMenu(options) {
+      calls.push({ type: 'shareMenu', options })
+    }
+  }
+  const apiStub = {
+    getProductDetail: async ({ productId }) => ({
+      id: productId,
+      name: 'B色系补充装（32包）',
+      desc: 'B色系32包每包10g1000粒融合豆',
+      detailImageUrl: 'https://example.com/detail.jpg',
+      detailContent: '适合绿色和青色系作品补货',
+      price: '32.00',
+      stock: 24,
+      sales: 67,
+      tag: '补货推荐'
+    }),
+    addCart: async payload => {
+      calls.push({ type: 'addCart', payload })
+      return { summary: { count: 1, amount: '32.00' } }
+    }
+  }
 
-  assert.equal(page.data.showProductDetail, false)
-  assert.equal(page.data.selectedProduct, null)
+  const page = loadPage(path.join('pages', 'product-detail', 'product-detail.js'), app, wxStub, apiStub)
+
+  await page.onLoad({ id: 'prod-b1' })
+  assert.equal(page.data.product.name, 'B色系补充装（32包）')
+  assert.equal(page.data.product.detailContent, '适合绿色和青色系作品补货')
+
+  await page.addToCart()
+  assert.deepEqual(
+    calls.find(item => item.type === 'addCart').payload,
+    { productId: 'prod-b1', quantity: 1 }
+  )
+
+  page.handleShareGuide()
+  assert.equal(calls.find(item => item.type === 'shareMenu').options.menus.includes('shareAppMessage'), true)
 }
 
 async function run() {
@@ -449,7 +483,8 @@ async function run() {
   await testCartHelpersBuildSummaryAndPayload()
   await testIndexHelpersBuildStateAndSummary()
   await testIndexPageDefersPendingCartUntilLogin()
-  await testIndexPageOpensAndClosesProductDetail()
+  await testIndexPageNavigatesToProductDetail()
+  await testProductDetailPageLoadsAndAddsCart()
   console.log('mini-page smoke tests passed')
 }
 

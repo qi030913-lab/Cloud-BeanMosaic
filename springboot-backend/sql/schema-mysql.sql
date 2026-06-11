@@ -42,6 +42,8 @@ CREATE TABLE IF NOT EXISTS pms_product (
   category_code VARCHAR(32) NOT NULL,
   name VARCHAR(128) NOT NULL,
   description VARCHAR(255) NOT NULL,
+  detail_image_url VARCHAR(500) NULL,
+  detail_content VARCHAR(2000) NULL,
   price DECIMAL(10,2) NOT NULL,
   stock INT NOT NULL DEFAULT 0,
   sales INT NOT NULL DEFAULT 0,

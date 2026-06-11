@@ -37,11 +37,18 @@
       :page-size="pageSize"
       :total="total"
       @selection-change="handleSelectionChange"
+      @preview="openPreviewDrawer"
       @edit="openEditDialog"
       @toggle-status="toggleProductStatus"
       @open-stock="openStockDialog"
       @page-change="handlePageChange"
       @size-change="handleSizeChange"
+    />
+
+    <ProductPreviewDrawer
+      :visible="previewVisible"
+      :product="previewProduct"
+      @update:visible="value => (previewVisible = value)"
     />
 
     <ProductEditorDialog
@@ -68,6 +75,7 @@
 
 <script setup>
 import ProductEditorDialog from '../components/product/ProductEditorDialog.vue'
+import ProductPreviewDrawer from '../components/product/ProductPreviewDrawer.vue'
 import ProductStockDialog from '../components/product/ProductStockDialog.vue'
 import ProductTable from '../components/product/ProductTable.vue'
 import { useProductViewState } from '../composables/product/useProductViewState'
@@ -82,6 +90,8 @@ const saving = productView.saving
 const stockSaving = productView.stockSaving
 const dialogVisible = productView.dialogVisible
 const stockDialogVisible = productView.stockDialogVisible
+const previewVisible = productView.previewVisible
+const previewProduct = productView.previewProduct
 const pageNum = productView.pageNum
 const pageSize = productView.pageSize
 const total = productView.total
@@ -97,6 +107,7 @@ const handlePageChange = productView.handlePageChange
 const handleSizeChange = productView.handleSizeChange
 const handleSelectionChange = productView.handleSelectionChange
 const openCreateDialog = productView.openCreateDialog
+const openPreviewDrawer = productView.openPreviewDrawer
 const openEditDialog = productView.openEditDialog
 const openStockDialog = productView.openStockDialog
 const toggleProductStatus = productView.toggleProductStatus

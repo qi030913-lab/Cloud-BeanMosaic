@@ -9,8 +9,6 @@ const {
   createLoadingState,
   createLoginState,
   createPendingCartState,
-  createProductDetailState,
-  createProductDetailViewModel,
   resolveInitialCategoryId
 } = require('./index-state')
 const {
@@ -123,54 +121,14 @@ Page({
 
   openProductDetail(event) {
     const { id } = event.currentTarget.dataset
-    const product = this.data.goodsList.find(item => item.id === id)
 
-    if (!product) {
+    if (!id) {
       return
     }
 
-    this.setData(createProductDetailState(createProductDetailViewModel(product)))
-  },
-
-  closeProductDetail() {
-    if (!this.data.showProductDetail) {
-      return
-    }
-
-    this.setData(createProductDetailState(null))
-  },
-
-  stopDetailClose() {},
-
-  handleShareProduct() {
-    const product = this.data.selectedProduct
-
-    if (!product) {
-      return
-    }
-
-    wx.showShareMenu({
-      withShareTicket: true,
-      menus: ['shareAppMessage', 'shareTimeline']
+    wx.navigateTo({
+      url: `/pages/product-detail/product-detail?id=${id}`
     })
-
-    showToast(`可通过右上角分享 ${product.name}`)
-  },
-
-  onShareAppMessage() {
-    const product = this.data.selectedProduct
-
-    if (!product) {
-      return {
-        title: '手作拼豆商城',
-        path: '/pages/index/index'
-      }
-    }
-
-    return {
-      title: `${product.name} - ￥${product.price}`,
-      path: '/pages/index/index'
-    }
   },
 
   async addProductToCart(id) {

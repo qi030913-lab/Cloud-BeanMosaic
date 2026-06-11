@@ -21,6 +21,9 @@ public class SupportSchemaInitializer {
                 if (!supportTablesReady(connection)) {
                     ScriptUtils.executeSqlScript(connection, new ClassPathResource("sql/migration-20260607-support-chat.sql"));
                 }
+                if (!productDetailColumnsReady(connection)) {
+                    ScriptUtils.executeSqlScript(connection, new ClassPathResource("sql/migration-20260610-product-detail.sql"));
+                }
             }
         };
     }
@@ -32,8 +35,21 @@ public class SupportSchemaInitializer {
                 && tableExists(metaData, catalog, "cs_message");
     }
 
+    private boolean productDetailColumnsReady(Connection connection) throws Exception {
+        DatabaseMetaData metaData = connection.getMetaData();
+        String catalog = connection.getCatalog();
+        return columnExists(metaData, catalog, "pms_product", "detail_image_url")
+                && columnExists(metaData, catalog, "pms_product", "detail_content");
+    }
+
     private boolean tableExists(DatabaseMetaData metaData, String catalog, String tableName) throws Exception {
         try (ResultSet resultSet = metaData.getTables(catalog, null, tableName, new String[]{"TABLE"})) {
+            return resultSet.next();
+        }
+    }
+
+    private boolean columnExists(DatabaseMetaData metaData, String catalog, String tableName, String columnName) throws Exception {
+        try (ResultSet resultSet = metaData.getColumns(catalog, null, tableName, columnName)) {
             return resultSet.next();
         }
     }

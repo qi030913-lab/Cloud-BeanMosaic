@@ -55,6 +55,8 @@ public class AdminProductService {
         entity.setCategoryCode(request.categoryId());
         entity.setName(request.name());
         entity.setDescription(request.desc());
+        entity.setDetailImageUrl(ShopFormatSupport.emptyToNull(request.detailImageUrl()));
+        entity.setDetailContent(ShopFormatSupport.emptyToNull(request.detailContent()));
         entity.setPrice(ShopFormatSupport.parsePrice(request.price()));
         entity.setStock(request.stock());
         entity.setSales(request.sales());

@@ -28,6 +28,10 @@ function listProducts(params) {
   return get('/api/mini/product/list', params)
 }
 
+function getProductDetail(params) {
+  return get('/api/mini/product/detail', params)
+}
+
 function getCart() {
   return get('/api/mini/cart/list')
 }
@@ -88,6 +92,7 @@ module.exports = {
   login,
   listCategories,
   listProducts,
+  getProductDetail,
   getCart,
   addCart,
   updateCart,

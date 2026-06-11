@@ -72,6 +72,8 @@ public final class AdminModels {
             String category,
             String name,
             String desc,
+            String detailImageUrl,
+            String detailContent,
             String price,
             Integer stock,
             Integer sales,
@@ -87,6 +89,8 @@ public final class AdminModels {
             String category,
             @NotBlank(message = "商品名称不能为空") String name,
             @NotBlank(message = "商品描述不能为空") String desc,
+            String detailImageUrl,
+            String detailContent,
             @NotBlank(message = "商品价格不能为空") String price,
             @NotNull(message = "库存不能为空")
             @Min(value = 0, message = "库存不能小于0") Integer stock,

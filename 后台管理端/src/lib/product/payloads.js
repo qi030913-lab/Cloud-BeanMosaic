@@ -7,6 +7,8 @@ export function createProductSavePayload(form, categories) {
     category: category?.name || '',
     name: form.name.trim(),
     desc: form.desc.trim(),
+    detailImageUrl: form.detailImageUrl.trim(),
+    detailContent: form.detailContent.trim(),
     price: Number(form.price).toFixed(2),
     stock: Number(form.stock),
     sales: Number(form.sales),

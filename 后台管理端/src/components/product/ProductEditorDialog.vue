@@ -18,6 +18,27 @@
       <el-form-item label="商品描述" prop="desc">
         <el-input v-model="form.desc" type="textarea" :rows="3" maxlength="200" show-word-limit />
       </el-form-item>
+      <el-form-item label="详情图片" prop="detailImageUrl">
+        <el-input v-model="form.detailImageUrl" placeholder="请输入商品详情图片 URL" />
+      </el-form-item>
+      <el-form-item label="图片预览">
+        <div class="image-preview-card">
+          <img
+            v-if="form.detailImageUrl && !imageLoadFailed"
+            :src="form.detailImageUrl"
+            :alt="form.name || '商品详情图预览'"
+            class="image-preview"
+            @error="imageLoadFailed = true"
+            @load="imageLoadFailed = false"
+          />
+          <div v-else class="image-preview image-preview-empty">
+            {{ form.detailImageUrl ? '图片加载失败' : '填写图片 URL 后在这里预览' }}
+          </div>
+        </div>
+      </el-form-item>
+      <el-form-item label="详情内容" prop="detailContent">
+        <el-input v-model="form.detailContent" type="textarea" :rows="5" maxlength="1800" show-word-limit />
+      </el-form-item>
       <div class="form-grid">
         <el-form-item label="售价" prop="price">
           <el-input v-model="form.price" placeholder="例如 32.00" />
@@ -47,11 +68,12 @@
 </template>
 
 <script setup>
+import { ref, watch } from 'vue'
 import { useDialogFormExpose } from '../../composables/useDialogFormExpose'
 import { useDialogVisibility } from '../../composables/useDialogVisibility'
 import { productRules } from './productEditorRules'
 
-defineProps({
+const props = defineProps({
   visible: {
     type: Boolean,
     required: true
@@ -75,9 +97,17 @@ defineProps({
 })
 
 const emit = defineEmits(['update:visible', 'submit'])
+const imageLoadFailed = ref(false)
 
 const { formRef, validate } = useDialogFormExpose()
 const { closeDialog, updateVisible } = useDialogVisibility(emit)
+
+watch(
+  () => props.form.detailImageUrl,
+  () => {
+    imageLoadFailed.value = false
+  }
+)
 
 defineExpose({ validate })
 </script>
@@ -87,6 +117,33 @@ defineExpose({ validate })
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+}
+
+.image-preview-card {
+  width: 100%;
+  max-width: 280px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+  background: #f8fafc;
+}
+
+.image-preview {
+  display: flex;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+
+.image-preview-empty {
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  color: #98a2b3;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  background: linear-gradient(135deg, #f8fafc, #eef2ff);
 }
 
 @media (max-width: 1100px) {
