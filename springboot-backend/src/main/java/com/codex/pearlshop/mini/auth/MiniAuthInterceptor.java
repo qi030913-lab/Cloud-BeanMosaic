@@ -50,6 +50,7 @@ public class MiniAuthInterceptor implements HandlerInterceptor {
                 "/api/mini/auth/login",
                 "/api/mini/category/list",
                 "/api/mini/product/list",
+                "/api/mini/product/detail",
                 "/api/mini/pay/notify"
         );
         return patterns.stream().anyMatch(pattern -> pathMatcher.match(pattern, path));
