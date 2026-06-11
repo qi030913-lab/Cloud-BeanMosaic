@@ -91,10 +91,7 @@ public class PaymentLifecycleService {
 
         List<OrderItemEntity> items = orderItemMapper.findByOrderNo(order.getOrderNo());
         for (OrderItemEntity item : items) {
-            int affected = productMapper.decreaseStock(item.getProductCode(), item.getQuantity());
-            if (affected == 0) {
-                throw new BusinessException(item.getProductName() + " 支付时库存不足");
-            }
+            productMapper.increaseSales(item.getProductCode(), item.getQuantity());
         }
 
         order.setOrderStatus(ShopStatusSupport.ORDER_STATUS_PENDING_SHIP);

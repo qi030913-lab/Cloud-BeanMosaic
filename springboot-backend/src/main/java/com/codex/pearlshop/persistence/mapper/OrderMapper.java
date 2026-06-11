@@ -104,4 +104,17 @@ public interface OrderMapper {
                                    @Param("targetOrderStatus") Integer targetOrderStatus,
                                    @Param("targetPayStatus") Integer targetPayStatus,
                                    @Param("payTime") java.time.LocalDateTime payTime);
+
+    @Update("""
+            UPDATE oms_order
+            SET order_status = #{targetOrderStatus},
+                updated_at = NOW()
+            WHERE order_no = #{orderNo}
+              AND order_status = #{sourceOrderStatus}
+              AND pay_status = #{payStatus}
+            """)
+    int updateOrderStatusIfMatch(@Param("orderNo") String orderNo,
+                                 @Param("sourceOrderStatus") Integer sourceOrderStatus,
+                                 @Param("payStatus") Integer payStatus,
+                                 @Param("targetOrderStatus") Integer targetOrderStatus);
 }

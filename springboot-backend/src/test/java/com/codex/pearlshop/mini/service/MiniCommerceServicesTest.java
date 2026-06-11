@@ -85,6 +85,7 @@ class MiniCommerceServicesTest {
                 cartMapper,
                 orderMapper,
                 orderItemMapper,
+                productMapper,
                 miniSessionSupport,
                 shopEntitySupport,
                 shopAssembler,
@@ -125,6 +126,7 @@ class MiniCommerceServicesTest {
         product.setOnSale(true);
 
         when(productMapper.findByCode("prod-1")).thenReturn(product);
+        when(productMapper.decreaseStock("prod-1", 2)).thenReturn(1);
         doAnswer(invocation -> {
             OrderEntity order = invocation.getArgument(0);
             order.setId(99L);
@@ -161,6 +163,7 @@ class MiniCommerceServicesTest {
         assertEquals("李四", savedOrder.getReceiverName());
         assertEquals("13800000000", savedOrder.getReceiverPhone());
         assertEquals("上海市上海市浦东新区张江路99号", savedOrder.getReceiverAddress());
+        verify(productMapper).decreaseStock("prod-1", 2);
         verify(userMapper, never()).increaseOrderCount(anyLong());
         assertEquals("李四", orderVO.receiver());
         assertEquals("13800000000", orderVO.receiverPhone());
@@ -205,7 +208,6 @@ class MiniCommerceServicesTest {
         transaction.setPrepayId("prepay-id");
 
         when(orderItemMapper.findByOrderNo("202606090001")).thenReturn(List.of(orderItem));
-        when(productMapper.decreaseStock("prod-1", 2)).thenReturn(1);
         when(orderMapper.updatePaymentStatusIfMatch(anyString(), anyInt(), anyInt(), anyInt(), anyInt(), any()))
                 .thenReturn(1);
 
@@ -227,6 +229,7 @@ class MiniCommerceServicesTest {
                 1,
                 LocalDateTime.of(2026, 6, 9, 12, 0)
         );
+        verify(productMapper).increaseSales("prod-1", 2);
         verify(userMapper).increaseOrderCount(7L);
         verify(payTransactionMapper).update(transaction);
         assertEquals(1, order.getPayStatus());
@@ -266,7 +269,6 @@ class MiniCommerceServicesTest {
         when(orderMapper.findByOrderNo("202606090002")).thenReturn(order);
         when(payTransactionMapper.findByOrderNo("202606090002")).thenReturn(payment);
         when(orderItemMapper.findByOrderNo("202606090002")).thenReturn(List.of(orderItem));
-        when(productMapper.decreaseStock("prod-2", 1)).thenReturn(1);
         when(orderMapper.updatePaymentStatusIfMatch(anyString(), anyInt(), anyInt(), anyInt(), anyInt(), any()))
                 .thenReturn(1);
 
@@ -283,6 +285,7 @@ class MiniCommerceServicesTest {
                 1,
                 LocalDateTime.of(2026, 6, 9, 12, 30)
         );
+        verify(productMapper).increaseSales("prod-2", 1);
         verify(userMapper).increaseOrderCount(8L);
         verify(payTransactionMapper).update(payment);
         assertEquals(1, order.getPayStatus());
@@ -326,6 +329,7 @@ class MiniCommerceServicesTest {
         verify(userMapper, never()).increaseOrderCount(anyLong());
         verify(payTransactionMapper, never()).update(any(PayTransactionEntity.class));
         verify(productMapper, never()).decreaseStock(anyString(), any());
+        verify(productMapper, never()).increaseSales(anyString(), any());
     }
 
     @Test
@@ -364,8 +368,38 @@ class MiniCommerceServicesTest {
 
         verify(orderItemMapper, never()).findByOrderNo(anyString());
         verify(productMapper, never()).decreaseStock(anyString(), any());
+        verify(productMapper, never()).increaseSales(anyString(), any());
         verify(userMapper, never()).increaseOrderCount(anyLong());
         verify(payTransactionMapper, never()).update(any(PayTransactionEntity.class));
+    }
+
+    @Test
+    void closePendingOrderRestoresReservedStock() {
+        OrderEntity order = new OrderEntity();
+        order.setOrderNo("202606090006");
+        order.setUserId(1L);
+        order.setPayAmount(new BigDecimal("39.80"));
+        order.setOrderStatus(0);
+        order.setPayStatus(0);
+        order.setCreatedAt(LocalDateTime.of(2026, 6, 9, 15, 0));
+
+        OrderItemEntity orderItem = new OrderItemEntity();
+        orderItem.setOrderNo("202606090006");
+        orderItem.setProductCode("prod-6");
+        orderItem.setQuantity(2);
+        orderItem.setProductName("测试补货");
+        orderItem.setProductTag("补货");
+        orderItem.setPrice(new BigDecimal("19.90"));
+
+        when(orderMapper.findByOrderNo("202606090006")).thenReturn(order);
+        when(orderMapper.updateOrderStatusIfMatch("202606090006", 0, 0, 4)).thenReturn(1);
+        when(orderItemMapper.findByOrderNo("202606090006")).thenReturn(List.of(orderItem));
+
+        miniOrderService.updateOrderStatus("202606090006", "已关闭");
+
+        verify(productMapper).increaseStock("prod-6", 2);
+        verify(orderMapper).updateOrderStatusIfMatch("202606090006", 0, 0, 4);
+        verify(wechatPayGatewayService, never()).closeOrder(anyString());
     }
 
     @Test

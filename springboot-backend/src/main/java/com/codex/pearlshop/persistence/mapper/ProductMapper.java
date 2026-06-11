@@ -145,9 +145,22 @@ public interface ProductMapper {
     @Update("""
             UPDATE pms_product
             SET stock = stock - #{quantity},
-                sales = sales + #{quantity}
             WHERE product_code = #{productCode}
               AND stock >= #{quantity}
             """)
     int decreaseStock(@Param("productCode") String productCode, @Param("quantity") Integer quantity);
+
+    @Update("""
+            UPDATE pms_product
+            SET stock = stock + #{quantity}
+            WHERE product_code = #{productCode}
+            """)
+    int increaseStock(@Param("productCode") String productCode, @Param("quantity") Integer quantity);
+
+    @Update("""
+            UPDATE pms_product
+            SET sales = sales + #{quantity}
+            WHERE product_code = #{productCode}
+            """)
+    int increaseSales(@Param("productCode") String productCode, @Param("quantity") Integer quantity);
 }

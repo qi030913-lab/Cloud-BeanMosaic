@@ -10,6 +10,7 @@ import com.codex.pearlshop.persistence.entity.ProductEntity;
 import com.codex.pearlshop.persistence.mapper.CartMapper;
 import com.codex.pearlshop.persistence.mapper.OrderItemMapper;
 import com.codex.pearlshop.persistence.mapper.OrderMapper;
+import com.codex.pearlshop.persistence.mapper.ProductMapper;
 import com.codex.pearlshop.shop.support.MiniSessionSupport;
 import com.codex.pearlshop.shop.support.ShopAssembler;
 import com.codex.pearlshop.shop.support.ShopEntitySupport;
@@ -29,6 +30,7 @@ public class MiniOrderService {
     private final CartMapper cartMapper;
     private final OrderMapper orderMapper;
     private final OrderItemMapper orderItemMapper;
+    private final ProductMapper productMapper;
     private final MiniSessionSupport miniSessionSupport;
     private final ShopEntitySupport shopEntitySupport;
     private final ShopAssembler shopAssembler;
@@ -37,6 +39,7 @@ public class MiniOrderService {
     public MiniOrderService(CartMapper cartMapper,
                             OrderMapper orderMapper,
                             OrderItemMapper orderItemMapper,
+                            ProductMapper productMapper,
                             MiniSessionSupport miniSessionSupport,
                             ShopEntitySupport shopEntitySupport,
                             ShopAssembler shopAssembler,
@@ -44,6 +47,7 @@ public class MiniOrderService {
         this.cartMapper = cartMapper;
         this.orderMapper = orderMapper;
         this.orderItemMapper = orderItemMapper;
+        this.productMapper = productMapper;
         this.miniSessionSupport = miniSessionSupport;
         this.shopEntitySupport = shopEntitySupport;
         this.shopAssembler = shopAssembler;
@@ -72,7 +76,8 @@ public class MiniOrderService {
             if (!Boolean.TRUE.equals(product.getOnSale())) {
                 throw new BusinessException(product.getName() + " 已下架");
             }
-            if (product.getStock() < submitItem.quantity()) {
+            int reserved = productMapper.decreaseStock(product.getProductCode(), submitItem.quantity());
+            if (reserved == 0) {
                 throw new BusinessException(product.getName() + " 库存不足");
             }
 
@@ -129,11 +134,23 @@ public class MiniOrderService {
             if (order.getOrderStatus() != ShopStatusSupport.ORDER_STATUS_PENDING_PAY) {
                 throw new BusinessException("仅待支付订单可关闭");
             }
+            int updated = orderMapper.updateOrderStatusIfMatch(
+                    order.getOrderNo(),
+                    ShopStatusSupport.ORDER_STATUS_PENDING_PAY,
+                    ShopStatusSupport.PAY_STATUS_UNPAID,
+                    ShopStatusSupport.ORDER_STATUS_CLOSED
+            );
+            if (updated == 0) {
+                OrderEntity latestOrder = shopEntitySupport.requireOrder(order.getOrderNo());
+                if (latestOrder.getPayStatus() != null && latestOrder.getPayStatus() == ShopStatusSupport.PAY_STATUS_PAID) {
+                    return shopAssembler.toMiniOrder(latestOrder);
+                }
+                throw new BusinessException("当前订单状态不允许关闭");
+            }
             if (wechatPayGatewayService.isEnabled()) {
                 wechatPayGatewayService.closeOrder(order.getOrderNo());
             }
-            order.setOrderStatus(ShopStatusSupport.ORDER_STATUS_CLOSED);
-            orderMapper.updateStatus(order);
+            restoreReservedStock(order.getOrderNo());
         } else {
             throw new BusinessException("当前状态不允许由客户端直接更新");
         }
@@ -164,5 +181,11 @@ public class MiniOrderService {
 
     private String joinAddress(AddressEntity entity) {
         return entity.getProvince() + entity.getCity() + entity.getDistrict() + entity.getDetailAddress();
+    }
+
+    private void restoreReservedStock(String orderNo) {
+        for (OrderItemEntity item : orderItemMapper.findByOrderNo(orderNo)) {
+            productMapper.increaseStock(item.getProductCode(), item.getQuantity());
+        }
     }
 }
