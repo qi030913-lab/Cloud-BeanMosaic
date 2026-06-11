@@ -14,8 +14,10 @@ const {
 const {
   redirectToHome,
   redirectToMine,
+  hideLoading,
+  confirmOrderStatus,
   requestPayment,
-  scheduleOrderRefresh,
+  showLoading,
   showErrorToast,
   showToast
 } = require('./order-actions')
@@ -60,8 +62,7 @@ Page({
     this.setData(createLoadingState(true))
 
     try {
-      const status = activeTab === '全部' ? undefined : activeTab
-      const orders = decorateOrders(await api.listOrders({ status }))
+      const orders = await this.loadOrdersByStatus(activeTab)
       const orderList = sortOrdersByHighlight(orders, highlightOrderNo)
 
       this.setData(createOrderListState(orderList))
@@ -72,6 +73,45 @@ Page({
     }
   },
 
+  async loadOrdersByStatus(status) {
+    return decorateOrders(await api.listOrders({
+      status: status === '全部' ? undefined : status
+    }))
+  },
+
+  async refreshOrderList(status) {
+    const { highlightOrderNo } = this.data
+    const orderList = sortOrdersByHighlight(await this.loadOrdersByStatus(status), highlightOrderNo)
+    this.setData({
+      activeTab: status,
+      ...createOrderListState(orderList)
+    })
+    return orderList
+  },
+
+  async confirmPaidOrder(orderNo) {
+    showLoading('支付结果确认中')
+
+    try {
+      const confirmedOrder = await confirmOrderStatus(async () => {
+        const orders = await this.loadOrdersByStatus('全部')
+        return orders.find(item => item.orderNo === orderNo) || null
+      })
+
+      const nextTab = confirmedOrder ? confirmedOrder.status : '全部'
+      await this.refreshOrderList(nextTab)
+
+      if (confirmedOrder) {
+        showToast('支付成功', 'success')
+        return
+      }
+
+      showToast('支付已提交，请稍后刷新订单')
+    } finally {
+      hideLoading()
+    }
+  },
+
   async handlePrimaryAction(event) {
     const { orderNo, status } = event.currentTarget.dataset
 
@@ -79,16 +119,18 @@ Page({
       if (status === '待支付') {
         const payInfo = await api.unifiedOrder({ orderNo })
         await requestPayment(payInfo)
-        showToast('支付结果确认中')
-      } else if (status === '待收货') {
-        await api.updateOrderStatus({ orderNo, status: '已完成' })
-        showToast('已确认收货', 'success')
-      } else {
-        redirectToHome()
+        await this.confirmPaidOrder(orderNo)
         return
       }
 
-      scheduleOrderRefresh(() => this.loadOrders())
+      if (status === '待收货') {
+        await api.updateOrderStatus({ orderNo, status: '已完成' })
+        showToast('已确认收货', 'success')
+        this.loadOrders()
+        return
+      }
+
+      redirectToHome()
     } catch (error) {
       const errMsg = error && error.errMsg ? error.errMsg : error.message
       if (typeof errMsg === 'string' && errMsg.includes('cancel')) {

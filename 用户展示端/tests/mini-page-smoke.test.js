@@ -65,11 +65,33 @@ function loadPage(pageRelativePath, app, wxStub, apiStub) {
 
 async function testOrderPageUsesOrderNo() {
   const calls = []
+  const orderResponses = [
+    [
+      {
+        orderNo: 'ORDER-1001',
+        status: '待支付',
+        items: [{ name: '拼豆花束', quantity: 2 }]
+      }
+    ],
+    [
+      {
+        orderNo: 'ORDER-1001',
+        status: '待发货',
+        items: [{ name: '拼豆花束', quantity: 2 }]
+      }
+    ]
+  ]
   const app = {
     isLoggedIn: () => true,
     requireLogin: async () => true
   }
   const wxStub = {
+    showLoading(options) {
+      calls.push({ type: 'showLoading', options })
+    },
+    hideLoading() {
+      calls.push({ type: 'hideLoading' })
+    },
     showToast(options) {
       calls.push({ type: 'toast', options })
     },
@@ -82,7 +104,10 @@ async function testOrderPageUsesOrderNo() {
     }
   }
   const apiStub = {
-    listOrders: async () => [],
+    listOrders: async payload => {
+      calls.push({ type: 'listOrders', payload })
+      return orderResponses.shift() || []
+    },
     unifiedOrder: async payload => {
       calls.push({ type: 'unifiedOrder', payload })
       return {
@@ -124,8 +149,18 @@ async function testOrderPageUsesOrderNo() {
     { orderNo: 'ORDER-1001' }
   )
   assert.deepEqual(
+    calls.filter(item => item.type === 'listOrders').map(item => item.payload),
+    [{ status: undefined }, { status: undefined }, { status: '待发货' }, { status: '待发货' }]
+  )
+  assert.deepEqual(
     calls.filter(item => item.type === 'updateOrderStatus')[0].payload,
     { orderNo: 'ORDER-1001', status: '已关闭' }
+  )
+  assert.equal(calls.some(item => item.type === 'showLoading'), true)
+  assert.equal(calls.some(item => item.type === 'hideLoading'), true)
+  assert.equal(
+    calls.filter(item => item.type === 'toast').some(item => item.options.title === '支付成功'),
+    true
   )
 }
 
@@ -157,6 +192,42 @@ async function testOrderHelpersDecorateAndHighlightOrders() {
   const sorted = sortOrdersByHighlight(decorated, 'ORDER-1')
   assert.equal(sorted[0].orderNo, 'ORDER-1')
   assert.equal(sorted[1].orderNo, 'ORDER-2')
+}
+
+async function testOrderActionsConfirmStatusUsesPollingBoundary() {
+  const originalSetTimeout = global.setTimeout
+  global.setTimeout = fn => {
+    fn()
+    return 1
+  }
+
+  try {
+    const { confirmOrderStatus } = require(path.join(projectRoot, 'pages', 'order', 'order-actions.js'))
+    let attempt = 0
+
+    const confirmed = await confirmOrderStatus(async () => {
+      attempt += 1
+      return attempt < 3
+        ? { orderNo: 'ORDER-2', status: '待支付' }
+        : { orderNo: 'ORDER-2', status: '待发货' }
+    }, {
+      interval: 1,
+      maxAttempts: 4
+    })
+
+    assert.equal(confirmed.status, '待发货')
+
+    const timeoutResult = await confirmOrderStatus(
+      async () => ({ orderNo: 'ORDER-3', status: '待支付' }),
+      {
+        interval: 1,
+        maxAttempts: 2
+      }
+    )
+    assert.equal(timeoutResult, null)
+  } finally {
+    global.setTimeout = originalSetTimeout
+  }
 }
 
 async function testCartSubmitUsesAddressAndOrderNoRedirect() {
@@ -479,6 +550,7 @@ async function testProductDetailPageLoadsAndAddsCart() {
 async function run() {
   await testOrderPageUsesOrderNo()
   await testOrderHelpersDecorateAndHighlightOrders()
+  await testOrderActionsConfirmStatusUsesPollingBoundary()
   await testCartSubmitUsesAddressAndOrderNoRedirect()
   await testCartHelpersBuildSummaryAndPayload()
   await testIndexHelpersBuildStateAndSummary()

@@ -26,6 +26,25 @@ function showToast(title, icon = 'none') {
   })
 }
 
+function showLoading(title = '订单状态确认中') {
+  if (typeof wx.showLoading !== 'function') {
+    return
+  }
+
+  wx.showLoading({
+    title,
+    mask: true
+  })
+}
+
+function hideLoading() {
+  if (typeof wx.hideLoading !== 'function') {
+    return
+  }
+
+  wx.hideLoading()
+}
+
 function redirectToHome() {
   wx.redirectTo({
     url: '/pages/index/index'
@@ -38,17 +57,50 @@ function redirectToMine() {
   })
 }
 
-function scheduleOrderRefresh(refresh) {
-  setTimeout(() => {
-    refresh()
-  }, 1200)
+function wait(duration) {
+  return new Promise(resolve => {
+    setTimeout(resolve, duration)
+  })
+}
+
+async function confirmOrderStatus(fetchOrder, options = {}) {
+  const {
+    interval = 800,
+    maxAttempts = 6,
+    isConfirmed = order => Boolean(order && order.status && order.status !== '待支付')
+  } = options
+  let lastError = null
+
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    try {
+      const order = await fetchOrder()
+      if (isConfirmed(order)) {
+        return order
+      }
+      lastError = null
+    } catch (error) {
+      lastError = error
+    }
+
+    if (attempt < maxAttempts - 1) {
+      await wait(interval)
+    }
+  }
+
+  if (lastError) {
+    throw lastError
+  }
+
+  return null
 }
 
 module.exports = {
   requestPayment,
   showErrorToast,
   showToast,
+  showLoading,
+  hideLoading,
   redirectToHome,
   redirectToMine,
-  scheduleOrderRefresh
+  confirmOrderStatus
 }
