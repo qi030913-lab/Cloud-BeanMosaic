@@ -122,6 +122,22 @@ class SupportAppServicesTest {
     }
 
     @Test
+    void adminSendMessageRequiresAdminContext() {
+        SupportConversationEntity conversation = buildConversation(22L, 8L, SupportConstants.STATUS_OPEN);
+        when(conversationMapper.findById(22L)).thenReturn(conversation);
+        AdminUserContext.clear();
+
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> adminSupportAppService.sendMessage(new SupportModels.MessageSendRequest(22L, "收到"))
+        );
+
+        assertEquals(401, exception.getCode());
+        verify(messageMapper, never()).insert(any(SupportMessageEntity.class));
+        verify(conversationMapper, never()).touchAfterAgentMessage(anyLong(), anyString());
+    }
+
+    @Test
     void adminListMessagesClearsUnreadCount() {
         when(conversationMapper.findById(22L)).thenReturn(buildConversation(22L, 8L, SupportConstants.STATUS_OPEN));
         when(messageMapper.findLatest(22L, SupportConstants.INITIAL_MESSAGE_LIMIT)).thenReturn(List.of(buildMessage(1L, 22L, "USER", "你好")));

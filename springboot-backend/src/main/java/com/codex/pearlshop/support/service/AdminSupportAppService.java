@@ -1,6 +1,7 @@
 package com.codex.pearlshop.support.service;
 
 import com.codex.pearlshop.admin.auth.AdminUserContext;
+import com.codex.pearlshop.common.exception.BusinessException;
 import com.codex.pearlshop.persistence.entity.SupportConversationEntity;
 import com.codex.pearlshop.support.model.SupportModels;
 import org.springframework.stereotype.Service;
@@ -41,11 +42,14 @@ public class AdminSupportAppService {
     @Transactional
     public SupportModels.MessageVO sendMessage(SupportModels.MessageSendRequest request) {
         if (request.conversationId() == null) {
-            throw new com.codex.pearlshop.common.exception.BusinessException("会话 ID 不能为空");
+            throw new BusinessException("会话 ID 不能为空");
         }
         SupportConversationEntity conversation = supportConversationService.requireConversation(request.conversationId());
         supportConversationService.requireOpen(conversation);
-        Long adminId = AdminUserContext.get() == null ? 0L : AdminUserContext.get().adminId();
+        if (AdminUserContext.get() == null || AdminUserContext.get().adminId() == null) {
+            throw new BusinessException(401, "管理员登录状态已失效");
+        }
+        Long adminId = AdminUserContext.get().adminId();
         return supportMessageService.sendAgentMessage(conversation.getId(), adminId, normalizeContent(request.content()));
     }
 
@@ -60,7 +64,7 @@ public class AdminSupportAppService {
     private String normalizeContent(String content) {
         String normalized = content == null ? "" : content.trim();
         if (!StringUtils.hasText(normalized)) {
-            throw new com.codex.pearlshop.common.exception.BusinessException("消息内容不能为空");
+            throw new BusinessException("消息内容不能为空");
         }
         return normalized;
     }
