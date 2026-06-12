@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test": "node --input-type=module -e \"import { readdir } from 'node:fs/promises'; import { join } from 'node:path'; import { pathToFileURL } from 'node:url'; const files = (await readdir('tests')).filter(name => name.endsWith('.test.mjs')).sort(); for (const file of files) { await import(pathToFileURL(join(process.cwd(), 'tests', file)).href); }\"",
     "build": "vite build",
     "preview": "vite preview"
   },
