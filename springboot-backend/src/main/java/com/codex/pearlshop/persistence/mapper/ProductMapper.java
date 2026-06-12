@@ -144,7 +144,7 @@ public interface ProductMapper {
 
     @Update("""
             UPDATE pms_product
-            SET stock = stock - #{quantity},
+            SET stock = stock - #{quantity}
             WHERE product_code = #{productCode}
               AND stock >= #{quantity}
             """)
