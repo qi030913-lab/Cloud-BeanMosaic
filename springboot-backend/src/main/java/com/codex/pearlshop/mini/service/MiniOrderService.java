@@ -16,8 +16,12 @@ import com.codex.pearlshop.shop.support.ShopAssembler;
 import com.codex.pearlshop.shop.support.ShopEntitySupport;
 import com.codex.pearlshop.shop.support.ShopFormatSupport;
 import com.codex.pearlshop.shop.support.ShopStatusSupport;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -26,6 +30,8 @@ import java.util.List;
 
 @Service
 public class MiniOrderService {
+
+    private static final Logger log = LoggerFactory.getLogger(MiniOrderService.class);
 
     private final CartMapper cartMapper;
     private final OrderMapper orderMapper;
@@ -147,10 +153,8 @@ public class MiniOrderService {
                 }
                 throw new BusinessException("当前订单状态不允许关闭");
             }
-            if (wechatPayGatewayService.isEnabled()) {
-                wechatPayGatewayService.closeOrder(order.getOrderNo());
-            }
             restoreReservedStock(order.getOrderNo());
+            scheduleWechatCloseAfterCommit(order.getOrderNo());
         } else {
             throw new BusinessException("当前状态不允许由客户端直接更新");
         }
@@ -186,6 +190,32 @@ public class MiniOrderService {
     private void restoreReservedStock(String orderNo) {
         for (OrderItemEntity item : orderItemMapper.findByOrderNo(orderNo)) {
             productMapper.increaseStock(item.getProductCode(), item.getQuantity());
+        }
+    }
+
+    private void scheduleWechatCloseAfterCommit(String orderNo) {
+        if (!wechatPayGatewayService.isEnabled()) {
+            return;
+        }
+
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            closeWechatOrderQuietly(orderNo);
+            return;
+        }
+
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                closeWechatOrderQuietly(orderNo);
+            }
+        });
+    }
+
+    private void closeWechatOrderQuietly(String orderNo) {
+        try {
+            wechatPayGatewayService.closeOrder(orderNo);
+        } catch (BusinessException exception) {
+            log.warn("Failed to close Wechat pay order after local order close, orderNo={}", orderNo, exception);
         }
     }
 }

@@ -45,6 +45,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -400,6 +401,37 @@ class MiniCommerceServicesTest {
         verify(productMapper).increaseStock("prod-6", 2);
         verify(orderMapper).updateOrderStatusIfMatch("202606090006", 0, 0, 4);
         verify(wechatPayGatewayService, never()).closeOrder(anyString());
+    }
+
+    @Test
+    void closePendingOrderKeepsLocalCloseWhenWechatCloseFails() {
+        OrderEntity order = new OrderEntity();
+        order.setOrderNo("202606090007");
+        order.setUserId(1L);
+        order.setPayAmount(new BigDecimal("39.80"));
+        order.setOrderStatus(0);
+        order.setPayStatus(0);
+        order.setCreatedAt(LocalDateTime.of(2026, 6, 9, 16, 0));
+
+        OrderItemEntity orderItem = new OrderItemEntity();
+        orderItem.setOrderNo("202606090007");
+        orderItem.setProductCode("prod-7");
+        orderItem.setQuantity(1);
+        orderItem.setProductName("测试补货");
+        orderItem.setProductTag("补货");
+        orderItem.setPrice(new BigDecimal("39.80"));
+
+        when(orderMapper.findByOrderNo("202606090007")).thenReturn(order);
+        when(orderMapper.updateOrderStatusIfMatch("202606090007", 0, 0, 4)).thenReturn(1);
+        when(orderItemMapper.findByOrderNo("202606090007")).thenReturn(List.of(orderItem));
+        when(wechatPayGatewayService.isEnabled()).thenReturn(true);
+        doThrow(new BusinessException(500, "关闭微信支付订单失败")).when(wechatPayGatewayService).closeOrder("202606090007");
+
+        miniOrderService.updateOrderStatus("202606090007", "已关闭");
+
+        verify(orderMapper).updateOrderStatusIfMatch("202606090007", 0, 0, 4);
+        verify(productMapper).increaseStock("prod-7", 1);
+        verify(wechatPayGatewayService).closeOrder("202606090007");
     }
 
     @Test
