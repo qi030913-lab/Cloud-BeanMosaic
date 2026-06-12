@@ -20,7 +20,7 @@ export function useSupportConversationList(state, messageSession) {
 
       if (shouldResetSelectedConversation(list, state.selectedId.value)) {
         state.selectedId.value = null
-        messageSession.clearMessages()
+        messageSession.resetSession()
       }
     } catch (error) {
       if (!silent) {

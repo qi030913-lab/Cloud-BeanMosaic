@@ -1,4 +1,4 @@
-import { get, post } from './http'
+import { get, post } from './http.js'
 
 export function login(payload) {
   return post('/api/admin/auth/login', payload)
