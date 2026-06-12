@@ -17,13 +17,16 @@ CREATE TABLE IF NOT EXISTS sys_admin (
 
 CREATE TABLE IF NOT EXISTS ums_user (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  openid VARCHAR(64) NOT NULL,
+  unionid VARCHAR(64) NULL,
   nickname VARCHAR(64) NOT NULL,
   phone VARCHAR(20) NOT NULL,
   city VARCHAR(64) NOT NULL,
   order_count INT NOT NULL DEFAULT 0,
   level VARCHAR(64) NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_ums_user_openid (openid)
 );
 
 CREATE TABLE IF NOT EXISTS pms_category (
@@ -92,7 +95,7 @@ CREATE TABLE IF NOT EXISTS oms_order (
   pay_amount DECIMAL(10,2) NOT NULL,
   order_status TINYINT NOT NULL,
   pay_status TINYINT NOT NULL,
-  source_type VARCHAR(32) NOT NULL DEFAULT '首页分类页',
+  source_type VARCHAR(32) NOT NULL DEFAULT 'home',
   receiver_name VARCHAR(64) NOT NULL,
   receiver_phone VARCHAR(20) NOT NULL,
   receiver_address VARCHAR(255) NOT NULL,
@@ -127,12 +130,19 @@ CREATE TABLE IF NOT EXISTS oms_order_item (
 CREATE TABLE IF NOT EXISTS pay_transaction (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
   order_no VARCHAR(32) NOT NULL UNIQUE,
-  prepay_id VARCHAR(128) NOT NULL,
+  openid VARCHAR(64) NULL,
+  prepay_id VARCHAR(128) NULL,
   transaction_no VARCHAR(128) NULL,
   pay_amount DECIMAL(10,2) NOT NULL,
   pay_status TINYINT NOT NULL DEFAULT 0,
+  trade_state VARCHAR(32) NULL,
+  success_time DATETIME NULL,
+  notify_time DATETIME NULL,
+  notify_raw LONGTEXT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_pay_transaction_transaction_no (transaction_no),
+  KEY idx_pay_transaction_openid (openid),
   CONSTRAINT fk_pay_transaction_order_no FOREIGN KEY (order_no) REFERENCES oms_order(order_no)
 );
 
