@@ -7,6 +7,7 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -35,7 +36,9 @@ public final class ShopFormatSupport {
     }
 
     public static String generateOrderNo() {
-        return ORDER_NO_FORMATTER.format(LocalDateTime.now());
+        String timestamp = ORDER_NO_FORMATTER.format(LocalDateTime.now());
+        int randomSuffix = ThreadLocalRandom.current().nextInt(1000, 10_000);
+        return timestamp + randomSuffix;
     }
 
     public static String generateProductCode(String categoryId) {
